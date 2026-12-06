@@ -11,6 +11,8 @@ import 'package:cc_core/router/route_names.dart';
 import 'package:cc_core/theme/clinical_colors.dart';
 import 'package:cc_core/theme/surface_theme.dart';
 import 'package:cc_core/widgets/health_ui.dart';
+import 'package:cc_core/widgets/motion/fade_slide_in.dart';
+import 'package:cc_core/widgets/motion/animated_count.dart';
 import 'package:cc_fhir_models/collections/appointment_collection.dart';
 import 'package:cc_fhir_models/collections/fhir_resource_collection.dart';
 import '../../../domain/providers/auth_provider.dart';
@@ -42,9 +44,11 @@ class DoctorDashboardScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _DashTopBar(doctorName: doctorName),
+              FadeSlideIn(index: 0, child: _DashTopBar(doctorName: doctorName)),
               const SizedBox(height: 16),
-              HealthHero(
+              FadeSlideIn(
+                index: 1,
+                child: HealthHero(
                 padding: const EdgeInsets.all(22),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -117,33 +121,34 @@ class DoctorDashboardScreen extends ConsumerWidget {
                       children: [
                         Expanded(
                             child: _HeroStat(
-                                value: '$patientCount', label: 'Patients')),
+                                value: patientCount, label: 'Patients')),
                         const SizedBox(width: 10),
                         Expanded(
                             child: _HeroStat(
-                                value: '${opdAppts.length}',
+                                value: opdAppts.length,
                                 label: 'OPD today')),
                         const SizedBox(width: 10),
                         Expanded(
                             child: _HeroStat(
-                                value: '$completedCount',
+                                value: completedCount,
                                 label: 'Completed')),
                       ],
                     ),
                   ],
                 ),
               ),
+              ),
               const SizedBox(height: 28),
-              _TodaysSchedule(appointments: todayAppts),
+              FadeSlideIn(index: 2, child: _TodaysSchedule(appointments: todayAppts)),
 
               const SizedBox(height: 32),
-              _PatientQueue(opdAppointments: opdAppts),
+              FadeSlideIn(index: 3, child: _PatientQueue(opdAppointments: opdAppts)),
 
               const SizedBox(height: 32),
-              _PendingConsults(),
+              FadeSlideIn(index: 4, child: _PendingConsults()),
 
               const SizedBox(height: 32),
-              _QuickTools(),
+              FadeSlideIn(index: 5, child: _QuickTools()),
             ],
           ),
         ),
@@ -193,7 +198,7 @@ class _DashTopBar extends StatelessWidget {
 }
 
 class _HeroStat extends StatelessWidget {
-  final String value;
+  final num value;
   final String label;
   const _HeroStat({required this.value, required this.label});
 
@@ -209,12 +214,14 @@ class _HeroStat extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(value,
-              style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  height: 1)),
+          AnimatedCount(
+            value: value,
+            style: const TextStyle(
+                color: Colors.white,
+                fontSize: 22,
+                fontWeight: FontWeight.w800,
+                height: 1),
+          ),
           const SizedBox(height: 3),
           Text(label,
               style: TextStyle(

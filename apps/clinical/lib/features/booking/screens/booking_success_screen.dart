@@ -3,9 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 
 import 'package:cc_core/constants/app_spacing.dart';
-import 'package:cc_core/theme/clinical_colors.dart';
 import '../../../domain/providers/booking_flow_provider.dart';
 import 'package:cc_core/widgets/sub_page_scaffold.dart';
+import 'package:cc_core/widgets/motion/fade_slide_in.dart';
+import 'package:cc_core/widgets/motion/success_check.dart';
 import '../../shared/widgets/practitioner_verified_badge.dart';
 
 class BookingSuccessScreen extends ConsumerWidget {
@@ -33,22 +34,13 @@ class BookingSuccessScreen extends ConsumerWidget {
             const Gap(AppSpacing.xxxl),
 
             // Success icon
-            Container(
-              width: 80,
-              height: 80,
-              decoration: BoxDecoration(
-                color: colors.success.withValues(alpha: 0.12),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                LucideIcons.circleCheck,
-                size: 44,
-                color: colors.success,
-              ),
-            ),
+            const SuccessCheck(size: 88),
+
             const Gap(AppSpacing.xxl),
 
-            Text(
+            FadeSlideIn(
+              index: 4,
+              child: Text(
               'Appointment Booked!',
               style: TextStyle(
                 fontSize: 22,
@@ -56,14 +48,18 @@ class BookingSuccessScreen extends ConsumerWidget {
                 color: colors.foreground,
                 letterSpacing: -0.3,
               ),
+              ),
             ),
             const Gap(AppSpacing.sm),
-            Text(
+            FadeSlideIn(
+              index: 5,
+              child: Text(
               'Your appointment has been successfully scheduled',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
                 color: colors.mutedForeground,
+              ),
               ),
             ),
 

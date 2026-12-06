@@ -7,6 +7,8 @@ import 'package:cc_core/theme/clinical_colors.dart';
 import '../../../domain/providers/booking_flow_provider.dart';
 import '../../../domain/providers/slot_availability_provider.dart';
 import 'package:cc_core/widgets/sub_page_scaffold.dart';
+import 'package:cc_core/theme/motion.dart';
+import 'package:cc_core/widgets/step_header.dart';
 
 class SlotPickerScreen extends ConsumerStatefulWidget {
   final String practitionerRef;
@@ -36,6 +38,7 @@ class _SlotPickerScreenState extends ConsumerState<SlotPickerScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          const StepHeader(steps: ['Doctor', 'Time', 'Confirm'], current: 1),
           // Date selector — horizontal scrolling dates for next 14 days
           SizedBox(
             height: 88,
@@ -186,7 +189,8 @@ class _SlotPickerScreenState extends ConsumerState<SlotPickerScreen> {
                           onTap: () {
                             setState(() => _selectedSlotKey = slot.key);
                           },
-                          child: Container(
+                          child: AnimatedContainer(
+                            duration: AppMotion.fast,
                             padding:
                                 const EdgeInsets.all(AppSpacing.lg),
                             decoration: BoxDecoration(

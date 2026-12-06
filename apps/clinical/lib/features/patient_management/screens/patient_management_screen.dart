@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' hide SortDirection;
 import 'package:ultimate_grid/ultimate_grid.dart';
+import 'package:cc_core/widgets/motion/pressable.dart';
 
 import 'package:cc_core/constants/app_spacing.dart';
 import 'package:cc_core/constants/app_radius.dart';
@@ -385,7 +386,7 @@ class _PatientManagementScreenState extends ConsumerState<PatientManagementScree
   Widget _buildPatientGridCard(BuildContext context, _PatientData patient) {
     final colors = Theme.of(context).colorScheme;
 
-    return GestureDetector(
+    return Pressable(
       onTap: () => context.push('/patient-detail/${patient.fhirId}'),
       child: Card(
         padding: const EdgeInsets.all(AppSpacing.md),
@@ -508,7 +509,7 @@ class _PatientManagementScreenState extends ConsumerState<PatientManagementScree
   Widget _buildPatientCard(BuildContext context, _PatientData patient) {
     final colors = Theme.of(context).colorScheme;
 
-    return GestureDetector(
+    return Pressable(
       onTap: () => context.push('/patient-detail/${patient.fhirId}'),
       child: Card(
         padding: const EdgeInsets.all(AppSpacing.md),

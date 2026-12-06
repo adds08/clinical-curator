@@ -6,6 +6,7 @@ import 'package:cc_core/constants/app_spacing.dart';
 import '../../../domain/providers/booking_flow_provider.dart';
 import '../../../domain/providers/doctor_search_provider.dart';
 import 'package:cc_core/widgets/sub_page_scaffold.dart';
+import 'package:cc_core/widgets/step_header.dart';
 import '../../shared/widgets/practitioner_verified_badge.dart';
 
 class DoctorSearchScreen extends ConsumerStatefulWidget {
@@ -56,6 +57,7 @@ class _DoctorSearchScreenState extends ConsumerState<DoctorSearchScreen> {
       title: 'Find a Doctor',
       child: Column(
         children: [
+          const StepHeader(steps: ['Doctor', 'Time', 'Confirm'], current: 0),
           // Search bar
           Padding(
             padding: const EdgeInsets.fromLTRB(

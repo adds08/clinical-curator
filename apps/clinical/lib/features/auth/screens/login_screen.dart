@@ -6,6 +6,8 @@ import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:cc_core/router/route_names.dart';
 import 'package:cc_core/utils/validators.dart';
 import 'package:cc_core/widgets/health_ui.dart';
+import 'package:cc_core/widgets/brand/brand_mark.dart';
+import 'package:cc_core/widgets/motion/fade_slide_in.dart';
 import '../../../domain/providers/auth_provider.dart';
 import '../../../domain/providers/connectivity_provider.dart';
 
@@ -190,8 +192,7 @@ class _BrandPanel extends StatelessWidget {
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
                 ),
-                child: const Icon(LucideIcons.heartPulse,
-                    color: Colors.white, size: 26),
+                child: const BrandMark(size: 32, showTile: false),
               ),
               const SizedBox(width: 12),
               const Column(
@@ -400,8 +401,7 @@ class _NarrowLayout extends StatelessWidget {
                           color: Colors.white.withValues(alpha: 0.16),
                           borderRadius: BorderRadius.circular(14),
                         ),
-                        child: const Icon(LucideIcons.heartPulse,
-                            color: Colors.white, size: 22),
+                        child: const BrandMark(size: 28, showTile: false),
                       ),
                       const SizedBox(width: 10),
                       const Text('Clinical Curator',
@@ -540,7 +540,9 @@ class _LoginCard extends StatelessWidget {
 
     return HealthCard(
       padding: const EdgeInsets.all(26),
-      child: Column(
+      child: FadeSlideIn(
+        index: 0,
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
@@ -739,6 +741,7 @@ class _LoginCard extends StatelessWidget {
             ],
           ),
         ],
+        ),
       ),
     );
   }

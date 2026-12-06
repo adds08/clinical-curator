@@ -6,6 +6,7 @@ import 'package:fhir/r4.dart' as fhir;
 
 import 'package:cc_core/router/route_names.dart';
 import 'package:cc_core/widgets/health_ui.dart';
+import 'package:cc_core/widgets/motion/fade_slide_in.dart';
 import 'package:cc_data/database/isar_service.dart';
 import 'package:cc_fhir_models/collections/appointment_collection.dart';
 import '../../../domain/providers/auth_provider.dart';
@@ -85,32 +86,44 @@ class PatientHomeScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                  _HomeHeader(
-                    greeting: _greeting(),
-                    firstName: firstName,
-                    fullName: userName,
+                  FadeSlideIn(
+                    index: 0,
+                    child: _HomeHeader(
+                      greeting: _greeting(),
+                      firstName: firstName,
+                      fullName: userName,
+                    ),
                   ),
                   const SizedBox(height: 22),
-                  _UpcomingAppointmentCard(
-                    appointment: appointment,
-                    onBook: () => context.push(RouteNames.booking),
+                  FadeSlideIn(
+                    index: 1,
+                    child: _UpcomingAppointmentCard(
+                      appointment: appointment,
+                      onBook: () => context.push(RouteNames.booking),
+                    ),
                   ),
                   const SizedBox(height: 24),
-                  const _QuickActionsGrid(),
+                  const FadeSlideIn(index: 2, child: _QuickActionsGrid()),
                   const SizedBox(height: 28),
-                  _HealthOverview(
-                    heartRate: heartRate,
-                    bloodPressure: bloodPressure,
+                  FadeSlideIn(
+                    index: 3,
+                    child: _HealthOverview(
+                      heartRate: heartRate,
+                      bloodPressure: bloodPressure,
+                    ),
                   ),
                   const SizedBox(height: 28),
-                  _MedicationsCard(
-                    medications: medications,
-                    onOpen: () => context.push(RouteNames.servicePharmacy),
+                  FadeSlideIn(
+                    index: 4,
+                    child: _MedicationsCard(
+                      medications: medications,
+                      onOpen: () => context.push(RouteNames.servicePharmacy),
+                    ),
                   ),
                   const SizedBox(height: 28),
-                  const _HealthAlerts(),
+                  const FadeSlideIn(index: 5, child: _HealthAlerts()),
                   const SizedBox(height: 28),
-                  const _Services(),
+                  const FadeSlideIn(index: 6, child: _Services()),
                   const SizedBox(height: 18),
                     Center(
                       child: Text(

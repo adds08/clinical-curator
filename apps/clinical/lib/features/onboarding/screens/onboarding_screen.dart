@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 
 import 'package:cc_core/router/route_names.dart';
+import 'package:cc_core/theme/motion.dart';
+import 'package:cc_core/widgets/motion/fade_slide_in.dart';
 import 'package:cc_fhir_models/models/user_role.dart';
 import '../../../domain/providers/onboarding_provider.dart';
 import '../../../domain/providers/role_provider.dart';
@@ -92,8 +94,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 onPageChanged: (index) {
                   setState(() => _currentPage = index);
                 },
-                itemBuilder: (_, index) =>
-                    OnboardingPage(data: pages[index]),
+                itemBuilder: (_, index) => FadeSlideIn(
+                  key: ValueKey(index),
+                  child: OnboardingPage(data: pages[index]),
+                ),
               ),
             ),
             // Bottom controls
@@ -108,7 +112,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   ),
                   PrimaryButton(
                     onPressed: _nextPage,
-                    child: Text(_isLastPage ? 'Get Started' : 'Next'),
+                    child: AnimatedSwitcher(
+                      duration: AppMotion.fast,
+                      child: Text(
+                        _isLastPage ? 'Get started' : 'Next',
+                        key: ValueKey(_isLastPage),
+                      ),
+                    ),
                   ),
                 ],
               ),
