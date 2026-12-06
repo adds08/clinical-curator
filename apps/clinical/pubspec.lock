@@ -1413,6 +1413,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.4.0"
+  ultimate_grid:
+    dependency: "direct main"
+    description:
+      name: ultimate_grid
+      sha256: "0a0c091681dc7ba6c310d5722a6a14c41c4cbced90b874d87eabfee01a9e295b"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.3.1"
   unicode:
     dependency: transitive
     description:

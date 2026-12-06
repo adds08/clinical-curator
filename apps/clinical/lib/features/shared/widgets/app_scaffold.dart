@@ -114,7 +114,6 @@ class AppScaffold extends ConsumerWidget {
   }
   Widget _buildDesktop(BuildContext context, WidgetRef ref, List<_NavItem> items, int idx) {
     final colors = Theme.of(context).colorScheme;
-    final activeAmbulance = ref.watch(activeAmbulanceRequestProvider);
     final user = ref.watch(authProvider).user;
     final showBanner = user != null && user.isPractitioner && !user.isVerified;
 
@@ -192,12 +191,7 @@ class AppScaffold extends ConsumerWidget {
                     }),
                   ),
                 ),
-                // Ambulance card at bottom of sidebar on desktop
-                if (activeAmbulance != null)
-                  Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: _ActiveAmbulanceCard(request: activeAmbulance),
-                  ),
+
               ],
             ),
           ),

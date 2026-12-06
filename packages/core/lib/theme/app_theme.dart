@@ -93,7 +93,7 @@ class AppTheme {
         chart5: const Color(0xFF7C3AED),
       ),
       typography: _sansFallbackTypography(),
-      radius: 1.0, // 16px-family corners — warm friendly feel
+      radius: 0.5, // 8px corners: enterprise-sharp, not square
     );
   }
 
@@ -149,7 +149,7 @@ class AppTheme {
         chart5: const Color(0xFF34D399),
       ),
       typography: _sansFallbackTypography(),
-      radius: 1.0,
+      radius: 0.5,
     );
   }
 

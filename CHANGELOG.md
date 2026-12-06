@@ -23,6 +23,8 @@ Format: `YYYY-MM-DD` — scope — summary. Dates are absolute (no "yesterday").
   server image, and gitleaks.
 
 ### Added
+- **UltimateGrid patient table** - added `ultimate_grid` and migrated the clinician Patient Directory desktop table to `UltimateTable` with column headers, header sort/pin/hide menu, column filter dialog and search filtering.
+- **Flat enterprise pass** - removed card/hero shadows and decorative blobs, reduced radii, and kept the shadcn blue base for a calmer enterprise tone.
 - **shadcn_flutter core migration** - `HealthCard` now wraps shadcn `Card`,
   navigation uses `NavigationBar`/`NavigationSidebar`, avatars use `Avatar`,
   and the base theme is a neutral blue shadcn palette. Final colour theming is

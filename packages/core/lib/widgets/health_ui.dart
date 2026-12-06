@@ -31,15 +31,13 @@ class HealthHero extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final Gradient? gradient;
   final double radius;
-  final bool compact;
 
   const HealthHero({
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(24),
     this.gradient,
-    this.radius = 20,
-    this.compact = false,
+    this.radius = 10,
   });
 
   @override
@@ -57,54 +55,15 @@ class HealthHero extends StatelessWidget {
                   : const [Color(0xFF1D4ED8), Color(0xFF2563EB)],
             ),
         borderRadius: BorderRadius.circular(radius),
-        boxShadow: [
-          BoxShadow(
-            color: (isDark ? Colors.black : HealthPalette.primary)
-                .withValues(alpha: isDark ? 0.32 : 0.22),
-            blurRadius: 34,
-            offset: const Offset(0, 16),
-          ),
-        ],
+        boxShadow: const [],
       ),
       clipBehavior: Clip.antiAlias,
-      child: Stack(
-        children: [
-          Positioned(
-            top: compact ? -54 : -80,
-            right: compact ? -40 : -56,
-            child: _Blob(size: compact ? 150 : 220, opacity: 0.16),
-          ),
-          Positioned(
-            bottom: compact ? -70 : -110,
-            left: compact ? -48 : -70,
-            child: _Blob(size: compact ? 170 : 260, opacity: 0.10),
-          ),
-          Padding(padding: padding, child: child),
-        ],
-      ),
+      child: Padding(padding: padding, child: child),
     );
   }
 }
 
-class _Blob extends StatelessWidget {
-  final double size;
-  final double opacity;
-  const _Blob({required this.size, required this.opacity});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: Colors.white.withValues(alpha: opacity),
-      ),
-    );
-  }
-}
-
-/// Elevated content card built on shadcn's [Card] core component.
+/// Flat content card built on shadcn's [Card] core component.
 class HealthCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -117,7 +76,7 @@ class HealthCard extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(18),
     this.color,
-    this.radius = 16,
+    this.radius = 10,
     this.onTap,
   });
 
@@ -135,14 +94,7 @@ class HealthCard extends StatelessWidget {
           : HealthPalette.cardBorder,
       borderWidth: 1,
       clipBehavior: Clip.antiAlias,
-      boxShadow: [
-        BoxShadow(
-          color: (isDark ? Colors.black : HealthPalette.primary)
-              .withValues(alpha: isDark ? 0.24 : 0.06),
-          blurRadius: 24,
-          offset: const Offset(0, 8),
-        ),
-      ],
+      boxShadow: const [],
       child: child,
     );
     if (onTap == null) return card;

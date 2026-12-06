@@ -387,7 +387,6 @@ class _NarrowLayout extends StatelessWidget {
         child: Column(
           children: [
             HealthHero(
-              compact: true,
               padding: const EdgeInsets.all(24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

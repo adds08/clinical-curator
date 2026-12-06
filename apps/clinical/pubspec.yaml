@@ -82,6 +82,7 @@ dependencies:
     path: ../../packages/rbac
 
   json_annotation: ^4.9.0
+  ultimate_grid: ^0.3.1
 
 dev_dependencies:
   flutter_test:

@@ -18,11 +18,15 @@ The UI is built on **shadcn_flutter** core components — `Card`, `Button`,
 bluish base palette (`#2563EB` primary, slate surfaces). Final colour/theming is
 deferred.
 
-`packages/core/lib/widgets/health_ui.dart` is now a thin composition layer over
+`packages/core/lib/widgets/health_ui.dart` is a thin composition layer over
 those primitives: `HealthCard` wraps shadcn `Card`, headers use shadcn tokens,
-and the remaining custom pieces (hero gradient, sparkline, icon badge) are
-composition-only. Plus Jakarta Sans is applied through shadcn typography; Lucide
-icons are used throughout. The same Flutter code drives mobile and web.
+and the remaining custom pieces (hero, sparkline, icon badge) are
+composition-only. The clinician Patient Directory table uses `ultimate_grid`
+(`UltimateTable`) for sortable/filterable column headers, column menus and
+per-column filters. The tone is deliberately flat: no card shadows, no
+decorative blobs, small radii, thin borders. Plus Jakarta Sans is applied
+through shadcn typography; Lucide icons are used throughout. The same Flutter
+code drives mobile and web.
 
 ## Run the demo
 

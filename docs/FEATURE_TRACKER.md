@@ -198,6 +198,8 @@ server test.
 - Routed `/patient-chart/:id` from patient detail and `/clinical/soap/:id`
   from the encounter workspace; fixed add-patient and seeded notification
   routes.
+- **UltimateGrid table** - the Patient Directory desktop table uses `ultimate_grid` with sortable/filterable column headers, column menu, per-column filters and filtered search; card grid/list remains for mobile.
+- **Flat enterprise pass** - reduced radii, removed card/hero shadows and blob decoration, kept shadcn core components.
 - **shadcn_flutter migration** - shared cards/navigation/avatars now use
   shadcn `Card`, `NavigationBar`, `NavigationSidebar` and `Avatar`; base
   theme reset to a bluish shadcn palette, with final colour theming deferred.
