@@ -4,19 +4,32 @@ import 'package:shadcn_flutter/shadcn_flutter.dart';
 
 import 'package:cc_core/router/route_names.dart';
 import 'package:cc_core/theme/clinical_colors.dart';
+import 'package:cc_core/utils/responsive.dart';
+import 'package:cc_core/widgets/motion/fade_slide_in.dart';
+import 'package:cc_core/widgets/motion/shell_fade.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:cc_fhir_models/models/user_role.dart';
 import '../../../domain/providers/ambulance_provider.dart';
 import '../../../domain/providers/auth_provider.dart';
 import '../../../domain/providers/role_provider.dart';
+import '../../../domain/providers/connectivity_provider.dart';
+import '../../../domain/providers/sidebar_provider.dart';
+import 'app_side_nav.dart';
+import 'app_bottom_nav.dart';
+import 'command_palette.dart';
 
 class _NavItem {
   final IconData selectedIcon;
   final IconData unselectedIcon;
   final String label;
-  const _NavItem({required this.selectedIcon, required this.unselectedIcon, required this.label});
+  final String short;
+  const _NavItem({
+    required this.selectedIcon,
+    required this.unselectedIcon,
+    required this.label,
+    this.short = '',
+  });
 }
-
-const _kDesktopBreak = 768.0;
 
 class AppScaffold extends ConsumerWidget {
   final StatefulNavigationShell navigationShell;
@@ -26,26 +39,26 @@ class AppScaffold extends ConsumerWidget {
     switch (role) {
       case UserRole.patient:
         return const [
-          _NavItem(selectedIcon: LucideIcons.house, unselectedIcon: LucideIcons.house, label: 'Home'),
-          _NavItem(selectedIcon: LucideIcons.folder, unselectedIcon: LucideIcons.folder, label: 'Records'),
-          _NavItem(selectedIcon: LucideIcons.briefcaseMedical, unselectedIcon: LucideIcons.briefcaseMedical, label: 'Services'),
-          _NavItem(selectedIcon: LucideIcons.bell, unselectedIcon: LucideIcons.bell, label: 'Alerts'),
-          _NavItem(selectedIcon: LucideIcons.user, unselectedIcon: LucideIcons.user, label: 'Profile'),
+          _NavItem(selectedIcon: LucideIcons.house, unselectedIcon: LucideIcons.house, label: 'Home', short: 'Home'),
+          _NavItem(selectedIcon: LucideIcons.folder, unselectedIcon: LucideIcons.folder, label: 'Records', short: 'Records'),
+          _NavItem(selectedIcon: LucideIcons.briefcaseMedical, unselectedIcon: LucideIcons.briefcaseMedical, label: 'Services', short: 'Services'),
+          _NavItem(selectedIcon: LucideIcons.bell, unselectedIcon: LucideIcons.bell, label: 'Alerts', short: 'Alerts'),
+          _NavItem(selectedIcon: LucideIcons.user, unselectedIcon: LucideIcons.user, label: 'Profile', short: 'Profile'),
         ];
       case UserRole.clinician:
         return const [
-          _NavItem(selectedIcon: LucideIcons.layoutDashboard, unselectedIcon: LucideIcons.layoutDashboard, label: 'Dashboard'),
-          _NavItem(selectedIcon: LucideIcons.users, unselectedIcon: LucideIcons.users, label: 'Patients'),
-          _NavItem(selectedIcon: LucideIcons.calendar, unselectedIcon: LucideIcons.calendar, label: 'Schedule'),
-          _NavItem(selectedIcon: LucideIcons.briefcaseMedical, unselectedIcon: LucideIcons.briefcaseMedical, label: 'Services'),
-          _NavItem(selectedIcon: LucideIcons.bell, unselectedIcon: LucideIcons.bell, label: 'Alerts'),
-          _NavItem(selectedIcon: LucideIcons.user, unselectedIcon: LucideIcons.user, label: 'Profile'),
+          _NavItem(selectedIcon: LucideIcons.layoutDashboard, unselectedIcon: LucideIcons.layoutDashboard, label: 'Dashboard', short: 'Home'),
+          _NavItem(selectedIcon: LucideIcons.users, unselectedIcon: LucideIcons.users, label: 'Patients', short: 'Patients'),
+          _NavItem(selectedIcon: LucideIcons.calendar, unselectedIcon: LucideIcons.calendar, label: 'Schedule', short: 'Schedule'),
+          _NavItem(selectedIcon: LucideIcons.briefcaseMedical, unselectedIcon: LucideIcons.briefcaseMedical, label: 'Services', short: 'Services'),
+          _NavItem(selectedIcon: LucideIcons.bell, unselectedIcon: LucideIcons.bell, label: 'Alerts', short: 'Alerts'),
+          _NavItem(selectedIcon: LucideIcons.user, unselectedIcon: LucideIcons.user, label: 'Profile', short: 'Profile'),
         ];
       case UserRole.admin:
         return const [
-          _NavItem(selectedIcon: LucideIcons.shieldCheck, unselectedIcon: LucideIcons.shieldCheck, label: 'Verify'),
-          _NavItem(selectedIcon: LucideIcons.building, unselectedIcon: LucideIcons.building, label: 'Facilities'),
-          _NavItem(selectedIcon: LucideIcons.lightbulb, unselectedIcon: LucideIcons.lightbulb, label: 'Health Tips'),
+          _NavItem(selectedIcon: LucideIcons.shieldCheck, unselectedIcon: LucideIcons.shieldCheck, label: 'Verify', short: 'Verify'),
+          _NavItem(selectedIcon: LucideIcons.building, unselectedIcon: LucideIcons.building, label: 'Facilities', short: 'Facilities'),
+          _NavItem(selectedIcon: LucideIcons.lightbulb, unselectedIcon: LucideIcons.lightbulb, label: 'Health Tips', short: 'Tips'),
         ];
     }
   }
@@ -53,163 +66,115 @@ class AppScaffold extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final role = ref.watch(roleProvider);
-    final items = _items(role);
+    final entries = _items(role)
+        .map((i) => NavEntry(icon: i.selectedIcon, label: i.label, short: i.short))
+        .toList();
     final idx = navigationShell.currentIndex;
-    final isDesktop = MediaQuery.sizeOf(context).width >= _kDesktopBreak;
-
-    if (isDesktop) return _buildDesktop(context, ref, items, idx);
-    return _buildMobile(context, ref, items, idx);
-  }
-
-  // ── Mobile ──────────────────────────────────────────────────────────────
-
-  Widget _buildMobile(BuildContext context, WidgetRef ref, List<_NavItem> items, int idx) {
+    final size = windowSizeOf(context);
+    final user = ref.watch(authProvider).user;
+    final showUnverified = user != null && user.isPractitioner && !user.isVerified;
     final activeAmbulance = ref.watch(activeAmbulanceRequestProvider);
-    final user = ref.watch(authProvider).user;
-    final showBanner = user != null && user.isPractitioner && !user.isVerified;
+    final offline = ref.watch(connectivityProvider).maybeWhen(
+          data: (r) => r.contains(ConnectivityResult.none),
+          orElse: () => false,
+        );
+    final body = ShellFade(index: idx, child: navigationShell);
 
-    return Scaffold(
-      headers: [
-        if (showBanner) const _UnverifiedBanner(),
-      ],
-      footers: [
-        if (activeAmbulance != null)
-          _ActiveAmbulanceCard(request: activeAmbulance),
-        _buildBottomNav(context, items, idx),
-      ],
-      child: navigationShell,
-    );
-  }
+    void select(int i) => navigationShell.goBranch(i, initialLocation: i == idx);
 
-  Widget _buildBottomNav(BuildContext context, List<_NavItem> items, int idx) {
-    final colors = Theme.of(context).colorScheme;
+    final banners = <Widget>[
+      if (offline) const _OfflineBanner(),
+      if (showUnverified) const _UnverifiedBanner(),
+    ];
 
-    return SafeArea(
-      top: false,
-      child: NavigationBar(
-        backgroundColor: colors.card,
-        labelType: NavigationLabelType.all,
-        labelSize: NavigationLabelSize.small,
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-        children: List.generate(items.length, (i) {
-          final item = items[i];
-          final selected = idx == i;
-          return NavigationItem(
-            label: Text(item.label),
-            selected: selected,
-            selectedStyle: const ButtonStyle.primary(),
-            onChanged: (value) {
-              if (value) {
-                navigationShell.goBranch(i, initialLocation: i == idx);
-              }
-            },
-            child: Icon(
-              selected ? item.selectedIcon : item.unselectedIcon,
-              size: 20,
+    if (size == WindowSize.compact) {
+      return Scaffold(
+        headers: banners,
+        footers: [
+          if (activeAmbulance != null) _ActiveAmbulanceCard(request: activeAmbulance),
+          AppBottomNav(entries: entries, selectedIndex: idx, onSelect: select),
+        ],
+        child: body,
+      );
+    }
+
+    final canToggle = size == WindowSize.expanded;
+    final collapsed = !canToggle || ref.watch(sidebarCollapsedProvider);
+    void openPalette() => showCommandPalette(context, _paletteActions(context, role, entries, select));
+
+    return CommandPaletteShortcut(
+      onOpen: openPalette,
+      child: Scaffold(
+        child: Row(
+          children: [
+            AppSideNav(
+              entries: entries,
+              selectedIndex: idx,
+              onSelect: select,
+              collapsed: collapsed,
+              onToggleCollapsed:
+                  canToggle ? () => ref.read(sidebarCollapsedProvider.notifier).toggle() : null,
+              onSearch: openPalette,
             ),
-          );
-        }),
-      ),
-    );
-  }
-  Widget _buildDesktop(BuildContext context, WidgetRef ref, List<_NavItem> items, int idx) {
-    final colors = Theme.of(context).colorScheme;
-    final user = ref.watch(authProvider).user;
-    final showBanner = user != null && user.isPractitioner && !user.isVerified;
-
-    return Scaffold(
-      child: Row(
-        children: [
-          Container(
-            width: 220,
-            decoration: BoxDecoration(
-              color: colors.card,
-              border: Border(
-                right: BorderSide(
-                  color: colors.border.withValues(alpha: 0.8),
-                ),
+            Expanded(
+              child: Column(
+                children: [
+                  ...banners,
+                  Expanded(child: body),
+                  if (activeAmbulance != null)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 420),
+                        child: _ActiveAmbulanceCard(request: activeAmbulance),
+                      ),
+                    ),
+                ],
               ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFF2563EB), Color(0xFF0EA5E9)],
-                          ),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Icon(LucideIcons.heartPulse,
-                            color: Colors.white, size: 20),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          'Clinical\nCurator',
-                          style: TextStyle(
-                            fontSize: 14, fontWeight: FontWeight.w800,
-                            color: colors.foreground, height: 1.18, letterSpacing: -0.3,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Expanded(
-                  child: NavigationSidebar(
-                    backgroundColor: colors.card,
-                    labelType: NavigationLabelType.all,
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    children: List.generate(items.length, (i) {
-                      final item = items[i];
-                      final selected = idx == i;
-                      return NavigationItem(
-                        label: Text(item.label),
-                        selected: selected,
-                        selectedStyle: const ButtonStyle.primary(),
-                        onChanged: (value) {
-                          if (value) {
-                            navigationShell.goBranch(
-                              i,
-                              initialLocation: i == idx,
-                            );
-                          }
-                        },
-                        child: Icon(
-                          selected ? item.selectedIcon : item.unselectedIcon,
-                          size: 20,
-                        ),
-                      );
-                    }),
-                  ),
-                ),
-
-              ],
-            ),
-          ),
-          Expanded(
-            child: Column(
-              children: [
-                if (showBanner) const _UnverifiedBanner(),
-                Expanded(child: navigationShell),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
-}
 
-/// Floating card that shows when an ambulance request is active.
+  List<PaletteAction> _paletteActions(
+    BuildContext context,
+    UserRole role,
+    List<NavEntry> entries,
+    void Function(int) select,
+  ) {
+    final nav = [
+      for (var i = 0; i < entries.length; i++)
+        PaletteAction(icon: entries[i].icon, label: entries[i].label, run: () => select(i)),
+    ];
+    PaletteAction push(IconData icon, String label, String path) =>
+        PaletteAction(icon: icon, label: label, group: 'Action', run: () => context.push(path));
+    final extra = switch (role) {
+      UserRole.patient => [
+          push(LucideIcons.calendarPlus, 'Book appointment', '/booking'),
+          push(LucideIcons.calendarCheck, 'My appointments', '/booking/my-appointments'),
+          push(LucideIcons.siren, 'Request ambulance', '/service/ambulance'),
+          push(LucideIcons.video, 'Telemedicine', '/service/telemedicine'),
+          push(LucideIcons.hospital, 'Hospitals', '/service/hospitals'),
+          push(LucideIcons.flaskConical, 'Lab booking', '/service/lab-booking'),
+          push(LucideIcons.pill, 'Pharmacy', '/service/pharmacy'),
+          push(LucideIcons.shieldCheck, 'Consent', '/consent'),
+          push(LucideIcons.bookOpen, 'User manual', RouteNames.userManual),
+        ],
+      UserRole.clinician => [
+          push(LucideIcons.userPlus, 'Add patient', '/add-patient'),
+          push(LucideIcons.stethoscope, 'Start encounter', '/clinical/start-encounter'),
+          push(LucideIcons.clipboardList, 'Encounters', '/clinical/encounters'),
+          push(LucideIcons.calendarPlus, 'New schedule entry', '/schedule-entry'),
+          push(LucideIcons.settings, 'Clinician settings', '/clinician-settings'),
+          push(LucideIcons.bookOpen, 'User manual', RouteNames.userManual),
+        ],
+      UserRole.admin => <PaletteAction>[],
+    };
+    return [...nav, ...extra];
+  }
+}
 /// Visible above the bottom nav on all tabbed pages.
 class _ActiveAmbulanceCard extends StatelessWidget {
   final dynamic request; // AmbulanceRequestLocal
@@ -343,7 +308,9 @@ class _UnverifiedBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
-    return Container(
+    return FadeSlideIn(
+      offsetY: -8,
+      child: Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
@@ -367,6 +334,43 @@ class _UnverifiedBanner extends StatelessWidget {
             ),
           ),
         ],
+      ),
+      ),
+    );
+  }
+}
+
+class _OfflineBanner extends StatelessWidget {
+  const _OfflineBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return FadeSlideIn(
+      offsetY: -8,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        decoration: BoxDecoration(
+          color: colors.muted,
+          border: Border(bottom: BorderSide(color: colors.border)),
+        ),
+        child: Row(
+          children: [
+            Icon(LucideIcons.wifiOff, size: 16, color: colors.mutedForeground),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'You are offline. Changes will sync when you reconnect.',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: colors.mutedForeground,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
