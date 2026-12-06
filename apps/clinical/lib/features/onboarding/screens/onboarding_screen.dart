@@ -115,7 +115,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     child: AnimatedSwitcher(
                       duration: AppMotion.fast,
                       child: Text(
-                        _isLastPage ? 'Get started' : 'Next',
+                        _isLastPage ? 'Get Started' : 'Next',
                         key: ValueKey(_isLastPage),
                       ),
                     ),

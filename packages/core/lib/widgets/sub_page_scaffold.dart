@@ -62,12 +62,20 @@ class SubPageScaffold extends StatelessWidget {
         ),
         Container(height: 1, color: colors.border),
       ],
-      child: Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: maxContentWidth),
-          child: child,
-        ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final width = constraints.maxWidth > maxContentWidth
+              ? maxContentWidth
+              : constraints.maxWidth;
+          return Align(
+            alignment: Alignment.topCenter,
+            child: SizedBox(
+              width: width,
+              height: constraints.hasBoundedHeight ? constraints.maxHeight : null,
+              child: child,
+            ),
+          );
+        },
       ),
     );
   }
