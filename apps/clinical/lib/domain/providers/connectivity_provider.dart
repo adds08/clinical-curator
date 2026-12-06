@@ -9,7 +9,9 @@ final isOnlineProvider = Provider<bool>((ref) {
   final connectivity = ref.watch(connectivityProvider);
   return connectivity.when(
     data: (results) => !results.contains(ConnectivityResult.none),
-    loading: () => true,
+    // Fail closed while connectivity is being resolved instead of
+    // optimistically claiming the device is online.
+    loading: () => false,
     error: (_, _) => false,
   );
 });

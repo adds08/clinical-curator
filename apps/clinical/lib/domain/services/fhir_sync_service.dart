@@ -17,6 +17,7 @@ import 'audit_logger.dart';
 /// Resource types supported by [FhirSyncEndpoint.since/push].
 const List<String> kSyncResourceTypes = [
   'Patient',
+  'Practitioner',
   'Observation',
   'MedicationRequest',
   'AllergyIntolerance',
@@ -24,6 +25,8 @@ const List<String> kSyncResourceTypes = [
   'Encounter',
   'Condition',
   'DiagnosticReport',
+  'Consent',
+  'Appointment',
 ];
 
 class SyncReport {
@@ -179,11 +182,32 @@ class FhirSyncService extends StateNotifier<FhirSyncState>
         }
       }
 
-      // Push: collect dirty rows for supported types.
-      final dirty = DatabaseService.fhirResources.values
-          .where((r) =>
-              r.syncStatus != 0 && kSyncResourceTypes.contains(r.resourceType))
+      final local = DatabaseService.fhirResources.values
+          .where((r) => kSyncResourceTypes.contains(r.resourceType))
           .toList();
+
+      // Deletes are tombstones locally (syncStatus == 2). They must be sent
+      // as deletes, never as upserts, or the row is resurrected on the next
+      // pull.
+      for (final row in local.where((r) => r.syncStatus == 2)) {
+        try {
+          final existing = await client.fhirResource.read(
+            row.fhirId,
+            row.resourceType,
+          );
+          if (existing?.id != null) {
+            await client.fhirResource.deleteById(existing!.id!);
+          }
+        } catch (_) {
+          // Server delete failed - keep the tombstone for the next attempt.
+          continue;
+        }
+        await row.delete();
+      }
+
+      // Push: collect dirty (pendingUpload) rows for supported types only.
+      final dirty =
+          local.where((r) => r.syncStatus == 1).toList();
 
       if (dirty.isNotEmpty) {
         // Chunk into manageable pushes.

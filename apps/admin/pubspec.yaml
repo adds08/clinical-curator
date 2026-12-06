@@ -37,6 +37,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  assets:
-    # Root `.env` shared between clinical + admin.
-    - ../../.env
+  # `.env` is intentionally NOT an asset so a clean checkout without the
+  # gitignored file still builds. Use --dart-define for runtime config.

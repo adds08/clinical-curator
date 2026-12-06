@@ -1,5 +1,8 @@
 # Patient Manual
 
+> **Status (2026-12-05):** UI walkthrough only. Server enforcement and some
+> services are not implemented. See [../FEATURE_TRACKER.md](../FEATURE_TRACKER.md).
+
 Welcome to Clinical Curator. This guide walks you through everything you can do
 as a patient — viewing your health summary, managing records, requesting
 services, and controlling who sees your data.

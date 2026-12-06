@@ -33,6 +33,16 @@ class RoleNotifier extends StateNotifier<UserRole> {
     }
   }
 
+  /// Apply the role implied by the signed-in account when the user has not
+  /// explicitly chosen a role yet. Clinicians start in the clinician shell
+  /// instead of the patient shell; an existing preference is preserved so the
+  /// patient/clinician toggle still works.
+  Future<void> applyUserDefault({required bool isPractitioner}) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getString(_roleKey) != null) return;
+    await setRole(isPractitioner ? UserRole.clinician : UserRole.patient);
+  }
+
   /// Set the active role and persist it.
   Future<void> setRole(UserRole role) async {
     state = role;

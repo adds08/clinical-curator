@@ -1,8 +1,62 @@
 # Clinical Curator
 
-A FHIR R4-compliant clinical health application for Nepal's healthcare ecosystem. Built with Flutter, supporting mobile, web, and desktop platforms.
+A Flutter + Serverpod clinical health application prototype for Nepal's
+healthcare ecosystem, targeting FHIR R4 4.0.1.
+
+> **Status:** the app is UI-broad but not yet FHIR R4-compliant or safe for
+> production. There is no HTTP FHIR REST API, no server-side authorization or
+> tenancy, and most clinical writes still go to local Hive boxes. See
+> [docs/FEATURE_TRACKER.md](docs/FEATURE_TRACKER.md) and
+> [docs/FHIR_COMPATIBILITY.md](docs/FHIR_COMPATIBILITY.md) before relying on
+> any feature.
+
+## Design language
+
+The UI is built on **shadcn_flutter** core components — `Card`, `Button`,
+`Badge`, `Avatar`, `Alert`, `TextField`, `NavigationBar`, `NavigationSidebar`,
+`Scaffold`, `Alert` and the shadcn `ThemeData`/`ColorScheme` — with a temporary
+bluish base palette (`#2563EB` primary, slate surfaces). Final colour/theming is
+deferred.
+
+`packages/core/lib/widgets/health_ui.dart` is now a thin composition layer over
+those primitives: `HealthCard` wraps shadcn `Card`, headers use shadcn tokens,
+and the remaining custom pieces (hero gradient, sparkline, icon badge) are
+composition-only. Plus Jakarta Sans is applied through shadcn typography; Lucide
+icons are used throughout. The same Flutter code drives mobile and web.
+
+## Run the demo
+
+Everything (Postgres, Redis, seeded server, clinical web UI) is defined in the
+root compose file:
+
+```bash
+docker compose up -d --build
+```
+
+Open **http://localhost:3000** (hard refresh once to clear an old cached
+bundle). The clinical app reaches the API through the same-origin `/api/`
+proxy, so there is no CORS setup.
+
+| Account | Email | Password |
+| --- | --- | --- |
+| Patient | `arjun@example.com` | `password123` |
+| Clinician | `arpan@example.com` | `password123` |
+
+Other URLs: API `http://localhost:8080`, Serverpod web `http://localhost:8082`,
+Postgres `localhost:8090`, Redis `localhost:8091`.
+
+Rebuild only the UI after Flutter changes:
+
+```bash
+docker compose up -d --build web
+```
+
+Stop everything with `docker compose down` (add `-v` to wipe demo data).
 
 ## Test Credentials
+
+These accounts exist in the `ENV=mock` demo seed. `dev`/`staging`/`prod` only
+create the admin account locally (plus Hive reference data).
 
 | Email | Password | Role | Description |
 |-------|----------|------|-------------|
@@ -14,27 +68,51 @@ A FHIR R4-compliant clinical health application for Nepal's healthcare ecosystem
 | `bikesh@example.com` | `password123` | Doctor (pending) | Submitted for admin verification, NOT yet approved |
 | `admin@example.com` | `admin123` | Admin | Dedicated admin account for practitioner verification |
 
-## Configuration (`.env`)
+## Configuration
 
-Runtime config for both Flutter apps (clinical + admin) and docker-compose lives in a single `.env` at the repo root. Copy the template on first checkout:
+Runtime configuration precedence is:
+
+1. `--dart-define=KEY=value` (highest)
+2. optional `.env` loaded through `flutter_dotenv`
+3. development defaults
+
+`.env` is **not** a bundled Flutter asset, so a clean checkout without the
+gitignored file still builds. Use `--dart-define` for anything beyond local
+defaults:
 
 ```bash
-cp .env.example .env
+flutter run -d chrome --dart-define=ENV=mock \
+  --dart-define=SERVERPOD_URL=http://localhost:8080/
 ```
 
-The Flutter apps bundle `../../.env` as an asset (see `apps/clinical/pubspec.yaml` + `apps/admin/pubspec.yaml`) and load it via `flutter_dotenv` in `main.dart` before `runApp`. Both apps read the SAME file — this is what keeps admin approvals flowing to the clinical app's backend.
-
-Keys consumed by the Flutter apps (via `package:cc_core/config/app_config.dart`):
+Keys consumed by the Flutter apps (via
+`package:cc_core/config/app_config.dart`):
 
 | Key | Default | Used by |
 | --- | ------- | ------- |
 | `ENV` | `dev` | Seed picker + debug banner (mock/dev/staging/prod) |
-| `SERVERPOD_URL` | `http://localhost:8080/` | Clinical + admin Serverpod `Client(...)` — must match! |
+| `SERVERPOD_URL` | `http://localhost:8080/` | Clinical + admin Serverpod `Client(...)` - must match |
 | `SERVERPOD_HOST` / `SERVERPOD_PORT` | `localhost` / `8080` | Reserved for tooling |
 | `GOOGLE_CLIENT_ID` | (empty) | Drive backup (feature disabled when blank) |
 | `KHALTI_PUBLIC_KEY`, `ESEWA_PUBLIC_KEY` | (empty) | Payment gateways |
 
-`.env` is gitignored; `.env.example` is committed. `AppConfig.<key>` falls back to `--dart-define=<KEY>=...` when `.env` is missing, so CI pipelines without a `.env` still work.
+Docker Compose reads `DB_PASSWORD`, `DB_TEST_PASSWORD`, `REDIS_PASSWORD`, and
+`REDIS_TEST_PASSWORD` from the environment or repo-root `.env`. There are no
+committed password fallbacks; copy `.env.example` to `.env` and set them before
+`docker compose up`.
+
+The server reads `clinical_curator_server/config/passwords.yaml`, which is
+gitignored. The container entrypoint generates it from `DB_PASSWORD`,
+`REDIS_PASSWORD`, and `SERVICE_SECRET`. For local `dart bin/main.dart`, copy
+`clinical_curator_server/config/passwords.example.yaml` to
+`config/passwords.yaml` and fill it in.
+
+Server image (build from the repo root because the server depends on the
+sibling client package):
+
+```bash
+docker build -f clinical_curator_server/Dockerfile -t clinical-curator-server .
+```
 
 ## Quick Start
 
@@ -45,9 +123,9 @@ All day-to-day commands run through the top-level `Makefile`. Run `make help` fo
 | Value | Client seed | Server seed | Typical use |
 | ----- | ----------- | ----------- | ----------- |
 | `mock` | Full `MockSeed` — Arjun, Sunita, 60+ FHIR resources | `--mode mock` via `make seed-mock` | Demos / screenshots |
-| `dev` *(default)* | `ReferenceSeed` — admin + RBAC + 5 hospitals only | `--mode reference` via `make seed` | Local dev |
-| `staging` | `ReferenceSeed` | `--mode reference` | Pre-prod QA |
-| `prod` | `ReferenceSeed` | `--mode reference` | Production |
+| `dev` *(default)* | `ReferenceSeed` Hive data: admin + RBAC + 5 hospitals (server: admin only) | `--mode reference` via `make seed` (admin only) | Local dev |
+| `staging` | `ReferenceSeed` Hive data | `--mode reference` (admin only) | Pre-prod QA |
+| `prod` | `ReferenceSeed` Hive data | `--mode reference` (admin only) | Production |
 
 `dev`, `staging`, and `prod` never create phantom patients / practitioners / observations.
 
@@ -77,7 +155,7 @@ make app DEVICE=chrome  # pick a device
 # Admin app
 make admin-web
 
-# Seed reference data only (admin + RBAC + 5 hospitals)
+# Seed server reference data (admin only; client Hive seed adds RBAC/hospitals)
 make server-stop && make seed
 
 # Seed the full mock/demo dataset
@@ -101,11 +179,13 @@ make server-repair    # dev escape hatch — forces DB to match target
 
 | Layer | Technology |
 |-------|-----------|
-| UI Framework | Flutter + shadcn_flutter v0.0.52 |
-| State Management | flutter_riverpod |
-| Local Database | Hive CE (works on mobile, desktop, web) |
-| FHIR Standard | fhir ^0.12.1 (R4) |
-| Routing | go_router with role-based redirects |
+| UI Framework | Flutter + shadcn_flutter ^0.0.52 |
+| State Management | flutter_riverpod ^2.6.1 |
+| Local Database | Hive CE (unencrypted; typed boxes) |
+| Backend | Serverpod 3.4.5 (Dart ^3.9.0) |
+| Server Database | PostgreSQL 16 + Redis 6.2.6 |
+| FHIR models | fhir ^0.12.1 (discontinued; R4 target, L1 partial) |
+| Routing | go_router ^17.0.0 with role-based redirects |
 | Charts | fl_chart |
 | Maps | flutter_map + latlong2 |
 | Persistence | shared_preferences (role/theme) |
@@ -149,7 +229,11 @@ lib/
     shared/                    -- Scaffold, bottom nav, services hub
 ```
 
-## Screens (24 total)
+## Screens
+
+The app contains roughly two dozen screen files, but not all are reachable.
+See the porting tables in the feature tracker for which routes are live,
+which are orphaned, and which read/write canonical data.
 
 ### Auth (3)
 - **Login** -- Email/password with HIPAA notice
@@ -219,6 +303,9 @@ lib/
 
 ## Documentation
 
+- [Feature Tracker](docs/FEATURE_TRACKER.md) -- Verified status, work log, porting stages
+- [FHIR Compatibility](docs/FHIR_COMPATIBILITY.md) -- L0-L6 conformance matrix
+- [Implementation Overview](docs/plan/00-implementation-overview.md) -- Current architecture and gaps
 - [User Guide](docs/USER_GUIDE.md) -- Patient and doctor workflows
 - [Admin Guide](docs/ADMIN_GUIDE.md) -- Practitioner verification
 - [Architecture](docs/ARCHITECTURE.md) -- Technical deep dive
@@ -230,11 +317,13 @@ All data is stored locally in Hive CE. The app works fully offline. FHIR resourc
 ### Offline sync
 
 The clinical app ships a **FHIR `_since` sync service** (`apps/clinical/lib/domain/services/fhir_sync_service.dart`):
-- **Per-resource watermarks** — `lastSyncTimestamp_<ResourceType>` lives in `SharedPreferences`. On each tick the client pulls resources with `lastUpdated > since` from `FhirSyncEndpoint.since(...)` in 500-row batches (`hasMore`/`nextSince`) and pushes any local rows where `syncStatus != 0` via `FhirSyncEndpoint.push(...)`.
+- **Per-resource watermarks** — `lastSyncTimestamp_<ResourceType>` lives in `SharedPreferences`. On each tick the client pulls resources with `lastUpdated > since` from `FhirSyncEndpoint.since(...)` in 500-row batches (`hasMore`/`nextSince`) and pushes local rows with `syncStatus == 1` via `FhirSyncEndpoint.push(...)`. Rows with `syncStatus == 2` are deleted explicitly and are never pushed as upserts.
 - **Conflict resolution** — `meta.lastUpdated` wins. Server keeps the newer copy; if the local row is newer it is kept and a `dataConflict` AuditEvent is written.
 - **Triggers** — 5-minute timer, `AppLifecycleState.resumed`, online-transition via `connectivity_plus`. 30-second debounce prevents thrashing.
 - **Status UI** — shadcn `SyncChip` (AppBar pill) shows `Offline` / `Syncing…` / `Synced Xm ago`; tap → drawer with per-type counts and a "Sync now" button.
-- **Supported types** — `Patient`, `Observation`, `MedicationRequest`, `AllergyIntolerance`, `Immunization`, `Encounter`, `Condition`, `DiagnosticReport`.
+- **Supported types** - `Patient`, `Practitioner`, `Observation`, `MedicationRequest`, `AllergyIntolerance`, `Immunization`, `Encounter`, `Condition`, `DiagnosticReport`, `Consent`, `Appointment`.
+- **Not synced** - the typed Hive boxes (appointment workflow rows, pharmacy orders, lab bookings, claims, notifications, schedule slots). These still stay local-only.
+- **Deletes** - the server hard-deletes; other clients only learn about a delete if they re-pull the missing row. Tombstones are still missing.
 
 ### Backups
 

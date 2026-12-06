@@ -22,8 +22,9 @@ class AuthEndpoint extends Endpoint {
 
     final account = accounts.first;
 
-    // Support both bcrypt hashed and legacy plaintext passwords
+    // Support both bcrypt hashed and legacy plaintext passwords.
     final storedHash = account.passwordHash;
+    if (storedHash == null) return null;
     bool passwordValid;
     if (storedHash.startsWith('\$2')) {
       // bcrypt hash
@@ -118,12 +119,27 @@ class AuthEndpoint extends Endpoint {
     return await UserAccount.db.findById(session, id);
   }
 
-  /// Update user profile fields.
+  /// Update user-editable profile fields only.
+  ///
+  /// The client-supplied row is treated as a patch for a fixed allowlist;
+  /// privilege fields (`accountType`, `isVerified`, `isPractitioner`,
+  /// `passwordHash`, FHIR ids) can never be mass-assigned here.
   Future<UserAccount> updateProfile(
     Session session,
     UserAccount account,
   ) async {
-    final updated = account.copyWith(updatedAt: DateTime.now());
+    if (account.id == null) {
+      throw ValidationException('A user id is required to update a profile.');
+    }
+    final existing = await UserAccount.db.findById(session, account.id!);
+    if (existing == null) throw NotFoundException('User not found.');
+
+    final updated = existing.copyWith(
+      displayName: account.displayName.trim(),
+      avatarUrl: account.avatarUrl,
+      healthId: account.healthId,
+      updatedAt: DateTime.now(),
+    );
     return await UserAccount.db.updateRow(session, updated);
   }
 
@@ -142,7 +158,9 @@ class AuthEndpoint extends Endpoint {
     // Verify current password
     final storedHash = account.passwordHash;
     bool currentValid;
-    if (storedHash.startsWith('\$2')) {
+    if (storedHash == null) {
+      currentValid = false;
+    } else if (storedHash.startsWith('\$2')) {
       currentValid = BCrypt.checkpw(currentPassword, storedHash);
     } else {
       currentValid = storedHash == currentPassword;

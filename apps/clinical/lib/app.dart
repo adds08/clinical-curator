@@ -5,10 +5,10 @@ import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:cc_core/config/app_environment.dart';
 import 'package:cc_core/theme/app_theme.dart';
 import 'core/router/app_router.dart';
-import 'domain/providers/auto_sync_provider.dart';
 import 'domain/services/fhir_sync_service.dart';
 import 'domain/providers/theme_provider.dart';
 import 'domain/providers/auth_provider.dart';
+import 'domain/providers/role_provider.dart';
 import 'domain/services/verification_watcher.dart';
 
 class ClinicalCuratorApp extends ConsumerStatefulWidget {
@@ -24,7 +24,23 @@ class _ClinicalCuratorAppState extends ConsumerState<ClinicalCuratorApp>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _checkVerification());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _bootstrap());
+  }
+
+  Future<void> _bootstrap() async {
+    if (!mounted) return;
+    // Restore the previous session and the user's explicit role choice
+    // before the router makes its first redirect decision.
+    await ref.read(roleProvider.notifier).loadSavedRole();
+    await ref.read(authProvider.notifier).checkAuthStatus();
+    if (!mounted) return;
+    final user = ref.read(authProvider).user;
+    if (user != null) {
+      await ref
+          .read(roleProvider.notifier)
+          .applyUserDefault(isPractitioner: user.isPractitioner);
+    }
+    _checkVerification();
   }
 
   @override
@@ -53,13 +69,18 @@ class _ClinicalCuratorAppState extends ConsumerState<ClinicalCuratorApp>
     // previous session.
     ref.listen(authProvider, (prev, next) {
       if (next.isAuthenticated && (prev?.isAuthenticated != true)) {
+        final user = next.user;
+        if (user != null) {
+          ref
+              .read(roleProvider.notifier)
+              .applyUserDefault(isPractitioner: user.isPractitioner);
+        }
         WidgetsBinding.instance
             .addPostFrameCallback((_) => _checkVerification());
       }
     });
 
-    ref.watch(autoSyncProvider);
-    // Eagerly instantiate the FHIR sync service so the timer + lifecycle
+    // Eagerly instantiate the canonical FHIR sync service so the timer + lifecycle
     // observer start immediately.
     ref.watch(fhirSyncServiceProvider);
 
@@ -73,7 +94,7 @@ class _ClinicalCuratorAppState extends ConsumerState<ClinicalCuratorApp>
       builder: _wrapWithSystemChrome,
     );
 
-    if (AppEnvironment.showDebugBanner) {
+    if (AppEnvironment.showDebugBanner && !AppEnvironment.isDev) {
       app = Directionality(
         textDirection: TextDirection.ltr,
         child: Banner(

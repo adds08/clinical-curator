@@ -6,8 +6,6 @@ import 'package:shadcn_flutter/shadcn_flutter.dart';
 
 import 'package:cc_core/constants/app_spacing.dart';
 import 'package:cc_core/constants/app_radius.dart';
-import 'package:cc_core/theme/surface_theme.dart';
-import 'package:cc_core/theme/clinical_colors.dart';
 import '../../../domain/providers/patient_data_provider.dart';
 import 'package:cc_data/providers/practitioner_data_provider.dart';
 
@@ -21,6 +19,7 @@ class PatientManagementScreen extends ConsumerStatefulWidget {
 class _PatientManagementScreenState extends ConsumerState<PatientManagementScreen> {
   String _searchQuery = '';
   String _sortBy = 'latest';
+  bool _gridView = false;
   final _searchController = TextEditingController();
 
   @override
@@ -84,30 +83,47 @@ class _PatientManagementScreenState extends ConsumerState<PatientManagementScree
                   Expanded(child: _buildSearchBar()),
                   const SizedBox(width: AppSpacing.sm),
                   _buildSortRow(),
+                  const SizedBox(width: AppSpacing.sm),
+                  _buildViewToggle(),
                 ],
               ),
               const SizedBox(height: AppSpacing.xl),
               Expanded(
-                child: SingleChildScrollView(
-                  child: displayPatients.isEmpty
-                      ? _buildEmptyState()
-                      : Column(
-                          children:
-                              displayPatients
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    if (displayPatients.isEmpty) {
+                      return SingleChildScrollView(
+                        child: _buildEmptyState(),
+                      );
+                    }
+                    if (_gridView) {
+                      return SingleChildScrollView(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+                        child: _buildPatientGrid(
+                          context,
+                          displayPatients,
+                          constraints.maxWidth,
+                        ),
+                      );
+                    }
+                    final wide = constraints.maxWidth >= 900;
+                    return SingleChildScrollView(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+                      child: wide
+                          ? _buildPatientTable(context, displayPatients)
+                          : Column(
+                              children: displayPatients
                                   .map(
                                     (p) => Padding(
-                                      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                                      padding: const EdgeInsets.only(
+                                          bottom: AppSpacing.md),
                                       child: _buildPatientCard(context, p),
                                     ),
                                   )
-                                  .toList()
-                                ..add(
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxl),
-                                    child: Container(),
-                                  ),
-                                ),
-                        ),
+                                  .toList(),
+                            ),
+                    );
+                  },
                 ),
               ),
             ],
@@ -180,35 +196,60 @@ class _PatientManagementScreenState extends ConsumerState<PatientManagementScree
 
   static const _sortCycle = ['latest', 'name_asc', 'name_desc'];
 
+  // Shared type scale for every directory layout (table, grid, mobile list).
+  static const double _nameFont = 14;
+  static const double _metaFont = 11.5;
+  static const double _buttonFont = 13;
+
   Widget _buildSortRow() {
+    return OutlineButton(
+      density: ButtonDensity.normal,
+      onPressed: () {
+        final i = _sortCycle.indexOf(_sortBy);
+        setState(() => _sortBy = _sortCycle[(i + 1) % _sortCycle.length]);
+      },
+      leading: const Icon(LucideIcons.arrowUpDown, size: 14),
+      child: Text(_sortLabel,
+          style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+    );
+  }
+
+  Widget _buildViewToggle() {
     final colors = Theme.of(context).colorScheme;
-    return Row(
-      children: [
-        GestureDetector(
-          onTap: () {
-            final i = _sortCycle.indexOf(_sortBy);
-            setState(() => _sortBy = _sortCycle[(i + 1) % _sortCycle.length]);
-          },
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: colors.border),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(LucideIcons.arrowUpDown, size: 14, color: colors.mutedForeground),
-                const SizedBox(width: 4),
-                Text(
-                  _sortLabel,
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: colors.mutedForeground),
+    return Card(
+      padding: const EdgeInsets.all(3),
+      filled: true,
+      fillColor: colors.card,
+      borderRadius: BorderRadius.circular(AppRadius.md),
+      borderColor: colors.border,
+      borderWidth: 1,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _gridView
+              ? IconButton.ghost(
+                  icon: const Icon(LucideIcons.list, size: 16),
+                  density: ButtonDensity.icon,
+                  onPressed: () => setState(() => _gridView = false),
+                )
+              : IconButton.primary(
+                  icon: const Icon(LucideIcons.list, size: 16),
+                  density: ButtonDensity.icon,
+                  onPressed: () => setState(() => _gridView = false),
                 ),
-              ],
-            ),
-          ),
-        ),
-      ],
+          _gridView
+              ? IconButton.primary(
+                  icon: const Icon(LucideIcons.layoutGrid, size: 16),
+                  density: ButtonDensity.icon,
+                  onPressed: () => setState(() => _gridView = true),
+                )
+              : IconButton.ghost(
+                  icon: const Icon(LucideIcons.layoutGrid, size: 16),
+                  density: ButtonDensity.icon,
+                  onPressed: () => setState(() => _gridView = true),
+                ),
+        ],
+      ),
     );
   }
 
@@ -216,7 +257,7 @@ class _PatientManagementScreenState extends ConsumerState<PatientManagementScree
     final colors = Theme.of(context).colorScheme;
     return Card(
       padding: const EdgeInsets.all(AppSpacing.xxl),
-      fillColor: SurfaceTheme.colorFor(SurfaceLevel.lowest, context),
+      fillColor: colors.card,
       borderRadius: AppRadius.cardRadius,
       child: Center(
         child: Column(
@@ -235,84 +276,115 @@ class _PatientManagementScreenState extends ConsumerState<PatientManagementScree
     );
   }
 
-  Widget _buildPatientCard(BuildContext context, _PatientData patient) {
+  // ── Grid view (web + mobile) ───────────────────────────────────────────
+  Widget _buildPatientGrid(
+    BuildContext context,
+    List<_PatientData> patients,
+    double width,
+  ) {
+    final columns = width >= 1280
+        ? 4
+        : width >= 980
+            ? 3
+            : width >= 600
+                ? 2
+                : 1;
+
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: patients.length,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: columns,
+        mainAxisSpacing: AppSpacing.md,
+        crossAxisSpacing: AppSpacing.md,
+        mainAxisExtent: 196,
+      ),
+      itemBuilder: (context, i) => _buildPatientGridCard(context, patients[i]),
+    );
+  }
+
+  Widget _buildPatientGridCard(BuildContext context, _PatientData patient) {
     final colors = Theme.of(context).colorScheme;
-    final hasVitals = patient.hr != '--' || patient.bp != '--/--';
 
     return GestureDetector(
       onTap: () => context.push('/patient-detail/${patient.fhirId}'),
       child: Card(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        fillColor: SurfaceTheme.colorFor(SurfaceLevel.lowest, context),
-        borderRadius: AppRadius.cardRadius,
+        padding: const EdgeInsets.all(AppSpacing.md),
+        filled: true,
+        fillColor: colors.card,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        borderColor: colors.border,
+        borderWidth: 1,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Avatar(initials: patient.initials, size: 40, backgroundColor: colors.primary.withValues(alpha: 0.1)),
-                const SizedBox(width: AppSpacing.md),
+                Avatar(
+                  initials: patient.initials,
+                  size: 40,
+                  backgroundColor: colors.primary.withValues(alpha: 0.1),
+                ),
+                const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         patient.name,
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: colors.foreground),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: _nameFont,
+                          fontWeight: FontWeight.w700,
+                          color: colors.foreground,
+                        ),
                       ),
                       const SizedBox(height: 2),
-                      Row(
-                        children: [
-                          Text(
-                            patient.pid,
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: colors.mutedForeground),
-                          ),
-                          if (patient.gender.isNotEmpty) ...[
-                            const SizedBox(width: 8),
-                            Text(
-                              patient.gender[0].toUpperCase() + patient.gender.substring(1),
-                              style: TextStyle(fontSize: 11, color: colors.mutedForeground),
-                            ),
-                          ],
-                        ],
+                      Text(
+                        patient.gender.isEmpty
+                            ? patient.pid
+                            : '${patient.pid} · ${patient.gender[0].toUpperCase()}${patient.gender.substring(1)}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: _metaFont,
+                          color: colors.mutedForeground,
+                        ),
                       ),
                     ],
                   ),
                 ),
               ],
             ),
-            if (hasVitals) ...[
-              const SizedBox(height: AppSpacing.md),
-              Container(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                decoration: BoxDecoration(color: SurfaceTheme.colorFor(SurfaceLevel.low, context), borderRadius: AppRadius.inputRadius),
-                child: Row(
-                  children: [
-                    if (patient.hr != '--') _buildVitalPill('HR', patient.hr, _hrColor(patient.hr, colors)),
-                    if (patient.hr != '--' && patient.bp != '--/--') const SizedBox(width: AppSpacing.sm),
-                    if (patient.bp != '--/--') _buildVitalPill('BP', patient.bp, colors.foreground),
-                  ],
-                ),
-              ),
-            ],
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.sm),
+            _buildVitalsBadges(patient),
+            const Spacer(),
             Row(
               children: [
                 Expanded(
-                  child: OutlineButton(
-                    density: ButtonDensity.normal,
-                    onPressed: () => context.push('/patient-detail/${patient.fhirId}'),
-                    leading: const Icon(LucideIcons.fileText, size: 13),
-                    child: const Text('View Summary', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+                  child: SizedBox(
+                    height: 38,
+                    child: OutlineButton(
+                      density: ButtonDensity.normal,
+                      onPressed: () =>
+                          context.push('/patient-detail/${patient.fhirId}'),
+                      child: _buttonContent(LucideIcons.fileText, 'Summary'),
+                    ),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
-                  child: PrimaryButton(
-                    density: ButtonDensity.normal,
-                    onPressed: () => context.push('/patient-detail/${patient.fhirId}'),
-                    leading: const Icon(LucideIcons.briefcaseMedical, size: 13),
-                    child: const Text('Checkup', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+                  child: SizedBox(
+                    height: 38,
+                    child: PrimaryButton(
+                      density: ButtonDensity.normal,
+                      onPressed: () =>
+                          context.push('/patient-detail/${patient.fhirId}'),
+                      child:
+                          _buttonContent(LucideIcons.briefcaseMedical, 'Checkup'),
+                    ),
                   ),
                 ),
               ],
@@ -323,34 +395,272 @@ class _PatientManagementScreenState extends ConsumerState<PatientManagementScree
     );
   }
 
-  Widget _buildVitalPill(String label, String value, Color valueColor) {
+  Widget _buttonContent(IconData icon, String label) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Icon(icon, size: 16),
+        const SizedBox(width: 8),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: _buttonFont,
+            fontWeight: FontWeight.w600,
+            height: 1.1,
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ── Desktop: one table-like card, compact rows (web-friendly) ──────────
+  Widget _buildPatientTable(BuildContext context, List<_PatientData> patients) {
     final colors = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
-      decoration: BoxDecoration(color: SurfaceTheme.colorFor(SurfaceLevel.lowest, context), borderRadius: AppRadius.chipRadius),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+
+    return Card(
+      padding: EdgeInsets.zero,
+      filled: true,
+      fillColor: colors.card,
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      borderColor: colors.border,
+      borderWidth: 1,
+      clipBehavior: Clip.antiAlias,
+      child: Column(
         children: [
-          Text(
-            '$label ',
-            style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: colors.mutedForeground),
+          Container(
+            padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+            color: colors.muted.withValues(alpha: 0.55),
+            child: Row(
+              children: [
+                const Expanded(flex: 4, child: _TableHeading('Patient')),
+                const Expanded(flex: 2, child: _TableHeading('ID / Sex')),
+                const Expanded(flex: 3, child: _TableHeading('Latest vitals')),
+                SizedBox(
+                  width: 290,
+                  child: _TableHeading('Actions', alignRight: true),
+                ),
+              ],
+            ),
           ),
-          Text(
-            value,
-            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: valueColor),
-          ),
+          for (var i = 0; i < patients.length; i++) ...[
+            _buildPatientRow(context, patients[i]),
+            if (i != patients.length - 1)
+              Divider(height: 1, color: colors.border.withValues(alpha: 0.6)),
+          ],
         ],
       ),
     );
   }
 
-  Color _hrColor(String hr, ColorScheme colors) {
-    final val = int.tryParse(hr);
-    if (val == null) return colors.foreground;
-    if (val > 100 || val < 50) return colors.destructive;
-    return colors.success;
+  Widget _buildPatientRow(BuildContext context, _PatientData patient) {
+    final colors = Theme.of(context).colorScheme;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => context.push('/patient-detail/${patient.fhirId}'),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+        child: Row(
+          children: [
+            Expanded(
+              flex: 4,
+              child: Row(
+                children: [
+                  Avatar(
+                    initials: patient.initials,
+                    size: 38,
+                    backgroundColor: colors.primary.withValues(alpha: 0.1),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(patient.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                fontSize: _nameFont,
+                                fontWeight: FontWeight.w700,
+                                color: colors.foreground)),
+                        const SizedBox(height: 2),
+                        Text(
+                          patient.gender.isEmpty
+                              ? patient.pid
+                              : '${patient.pid}  ·  ${patient.gender[0].toUpperCase()}${patient.gender.substring(1)}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              fontSize: _metaFont, color: colors.mutedForeground),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              flex: 2,
+              child: Text(patient.birthDate.isEmpty ? '—' : patient.birthDate,
+                  style: TextStyle(
+                      fontSize: _metaFont, color: colors.mutedForeground)),
+            ),
+            Expanded(
+              flex: 3,
+              child: _buildVitalsBadges(patient),
+            ),
+            SizedBox(
+              width: 290,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  SizedBox(
+                    width: 128,
+                    height: 40,
+                    child: OutlineButton(
+                      density: ButtonDensity.normal,
+                      onPressed: () =>
+                          context.push('/patient-detail/${patient.fhirId}'),
+                      child: _buttonContent(LucideIcons.fileText, 'Summary'),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  SizedBox(
+                    width: 128,
+                    height: 40,
+                    child: PrimaryButton(
+                      density: ButtonDensity.normal,
+                      onPressed: () =>
+                          context.push('/patient-detail/${patient.fhirId}'),
+                      child: _buttonContent(LucideIcons.briefcaseMedical, 'Checkup'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
+  // ── Mobile: compact card list ──────────────────────────────────────────
+  Widget _buildPatientCard(BuildContext context, _PatientData patient) {
+    final colors = Theme.of(context).colorScheme;
+
+    return GestureDetector(
+      onTap: () => context.push('/patient-detail/${patient.fhirId}'),
+      child: Card(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        filled: true,
+        fillColor: colors.card,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        borderColor: colors.border,
+        borderWidth: 1,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Avatar(
+                  initials: patient.initials,
+                  size: 38,
+                  backgroundColor: colors.primary.withValues(alpha: 0.1),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(patient.name,
+                          style: TextStyle(
+                              fontSize: _nameFont,
+                              fontWeight: FontWeight.w700,
+                              color: colors.foreground)),
+                      const SizedBox(height: 2),
+                      Text(
+                        patient.gender.isEmpty
+                            ? patient.pid
+                            : '${patient.pid}  ·  ${patient.gender[0].toUpperCase()}${patient.gender.substring(1)}',
+                        style: TextStyle(
+                            fontSize: _metaFont, color: colors.mutedForeground),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            if (patient.hr != '--' || patient.bp != '--/--') ...[
+              const SizedBox(height: AppSpacing.sm),
+              _buildVitalsBadges(patient),
+            ],
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              children: [
+                Expanded(
+                  child: SizedBox(
+                    height: 42,
+                    child: OutlineButton(
+                      density: ButtonDensity.normal,
+                      onPressed: () =>
+                          context.push('/patient-detail/${patient.fhirId}'),
+                      child: _buttonContent(LucideIcons.fileText, 'Summary'),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: SizedBox(
+                    height: 42,
+                    child: PrimaryButton(
+                      density: ButtonDensity.normal,
+                      onPressed: () =>
+                          context.push('/patient-detail/${patient.fhirId}'),
+                      child:
+                          _buttonContent(LucideIcons.briefcaseMedical, 'Checkup'),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildVitalsBadges(_PatientData patient) {
+    final colors = Theme.of(context).colorScheme;
+    final hr = int.tryParse(patient.hr);
+    final abnormal = hr != null && (hr > 100 || hr < 50);
+
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        if (patient.hr != '--')
+          abnormal
+              ? DestructiveBadge(child: Text('HR ${patient.hr}'))
+              : SecondaryBadge(child: Text('HR ${patient.hr}')),
+        if (patient.bp != '--/--')
+          OutlineBadge(
+            child: Text(
+              'BP ${patient.bp}',
+              style: TextStyle(
+                  color: colors.foreground,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700),
+            ),
+          ),
+        if (patient.hr == '--' && patient.bp == '--/--')
+          Text('No vitals recorded',
+              style: TextStyle(fontSize: 11, color: colors.mutedForeground)),
+      ],
+    );
+  }
   String _extractName(fhir.Patient p) {
     if (p.name != null && p.name!.isNotEmpty) {
       final n = p.name!.first;
@@ -374,6 +684,25 @@ class _PatientManagementScreenState extends ConsumerState<PatientManagementScree
   }
 }
 
+class _TableHeading extends StatelessWidget {
+  final String label;
+  final bool alignRight;
+  const _TableHeading(this.label, {this.alignRight = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      label.toUpperCase(),
+      textAlign: alignRight ? TextAlign.right : TextAlign.left,
+      style: TextStyle(
+        fontSize: 10,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.7,
+        color: Theme.of(context).colorScheme.mutedForeground,
+      ),
+    );
+  }
+}
 class _PatientData {
   final String fhirId;
   final String name;

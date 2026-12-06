@@ -29,7 +29,7 @@ class AppUser extends Equatable {
     this.healthId,
   });
 
-  bool get canToggleRole => isPractitioner;
+  bool get canToggleRole => isPractitioner && isVerified;
 
   bool get canReceiveConsent => isPractitioner && isVerified;
 

@@ -10,6 +10,7 @@
 // ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+
 import 'package:serverpod_client/serverpod_client.dart' as _i1;
 
 /// User account for authentication and profile management.
@@ -17,7 +18,6 @@ abstract class UserAccount implements _i1.SerializableModel {
   UserAccount._({
     this.id,
     required this.email,
-    required this.passwordHash,
     required this.displayName,
     this.fhirPatientId,
     this.fhirPractitionerId,
@@ -34,7 +34,6 @@ abstract class UserAccount implements _i1.SerializableModel {
   factory UserAccount({
     int? id,
     required String email,
-    required String passwordHash,
     required String displayName,
     String? fhirPatientId,
     String? fhirPractitionerId,
@@ -52,7 +51,6 @@ abstract class UserAccount implements _i1.SerializableModel {
     return UserAccount(
       id: jsonSerialization['id'] as int?,
       email: jsonSerialization['email'] as String,
-      passwordHash: jsonSerialization['passwordHash'] as String,
       displayName: jsonSerialization['displayName'] as String,
       fhirPatientId: jsonSerialization['fhirPatientId'] as String?,
       fhirPractitionerId: jsonSerialization['fhirPractitionerId'] as String?,
@@ -82,8 +80,6 @@ abstract class UserAccount implements _i1.SerializableModel {
 
   String email;
 
-  String passwordHash;
-
   String displayName;
 
   String? fhirPatientId;
@@ -112,7 +108,6 @@ abstract class UserAccount implements _i1.SerializableModel {
   UserAccount copyWith({
     int? id,
     String? email,
-    String? passwordHash,
     String? displayName,
     String? fhirPatientId,
     String? fhirPractitionerId,
@@ -131,7 +126,6 @@ abstract class UserAccount implements _i1.SerializableModel {
       '__className__': 'UserAccount',
       if (id != null) 'id': id,
       'email': email,
-      'passwordHash': passwordHash,
       'displayName': displayName,
       if (fhirPatientId != null) 'fhirPatientId': fhirPatientId,
       if (fhirPractitionerId != null) 'fhirPractitionerId': fhirPractitionerId,
@@ -158,7 +152,6 @@ class _UserAccountImpl extends UserAccount {
   _UserAccountImpl({
     int? id,
     required String email,
-    required String passwordHash,
     required String displayName,
     String? fhirPatientId,
     String? fhirPractitionerId,
@@ -173,7 +166,6 @@ class _UserAccountImpl extends UserAccount {
   }) : super._(
          id: id,
          email: email,
-         passwordHash: passwordHash,
          displayName: displayName,
          fhirPatientId: fhirPatientId,
          fhirPractitionerId: fhirPractitionerId,
@@ -194,7 +186,6 @@ class _UserAccountImpl extends UserAccount {
   UserAccount copyWith({
     Object? id = _Undefined,
     String? email,
-    String? passwordHash,
     String? displayName,
     Object? fhirPatientId = _Undefined,
     Object? fhirPractitionerId = _Undefined,
@@ -210,7 +201,6 @@ class _UserAccountImpl extends UserAccount {
     return UserAccount(
       id: id is int? ? id : this.id,
       email: email ?? this.email,
-      passwordHash: passwordHash ?? this.passwordHash,
       displayName: displayName ?? this.displayName,
       fhirPatientId: fhirPatientId is String?
           ? fhirPatientId

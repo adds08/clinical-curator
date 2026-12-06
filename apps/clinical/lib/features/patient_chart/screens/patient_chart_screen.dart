@@ -1,4 +1,3 @@
-import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,8 +9,6 @@ import 'package:cc_core/constants/app_spacing.dart';
 import 'package:cc_core/theme/clinical_colors.dart';
 import 'package:cc_core/theme/surface_theme.dart';
 import 'package:cc_data/providers/emr_providers.dart';
-import 'package:cc_data/database/isar_service.dart';
-import 'package:cc_fhir_models/collections/fhir_resource_collection.dart';
 
 /// Tabbed EMR Patient Chart — matches design spec Screen 2
 class PatientChartScreen extends ConsumerStatefulWidget {
@@ -604,6 +601,28 @@ class _VitalsSummaryRow extends StatelessWidget {
 
     for (final v in vitals) {
       final code = v['code']?['coding']?.first?['code'] ?? '';
+      if (code == '85354-9') {
+        // Blood pressure is stored as a panel; project its components so the
+        // systolic/diastolic cards read the same canonical representation as
+        // every other surface.
+        final components = v['component'];
+        if (components is List) {
+          for (final component in components) {
+            if (component is! Map) continue;
+            final codeable = component['code'];
+            final coding = codeable is Map ? codeable['coding'] : null;
+            if (coding is! List || coding.isEmpty) continue;
+            final first = coding.first;
+            if (first is! Map) continue;
+            final compCode = first['code'];
+            if (compCode is! String || latest.containsKey(compCode)) continue;
+            latest[compCode] = {
+              'valueQuantity': component['valueQuantity'],
+            };
+          }
+        }
+        continue;
+      }
       if (code.isNotEmpty && !latest.containsKey(code)) {
         latest[code] = v;
       }

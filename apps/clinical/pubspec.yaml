@@ -98,9 +98,9 @@ flutter:
   assets:
     - assets/images/
     - assets/icons/
-    # Root `.env` shared between clinical + admin. Keeps a single source of
-    # truth for SERVERPOD_URL so both apps hit the same backend.
-    - ../../.env
+    # `.env` is intentionally NOT an asset. A gitignored, missing .env must
+    # not break a clean-checkout build; runtime configuration is supplied
+    # through --dart-define (see packages/core/lib/config/app_config.dart).
     # In-app user manuals, rendered by flutter_markdown_plus. Source of
     # truth lives in docs/manual/ so prose can be edited without rebuilding.
     - ../../docs/manual/PATIENT_MANUAL.md

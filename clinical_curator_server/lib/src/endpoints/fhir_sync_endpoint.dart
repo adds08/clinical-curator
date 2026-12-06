@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:serverpod/serverpod.dart';
 
+import '../errors/app_exceptions.dart';
 import '../generated/protocol.dart';
 
 /// FHIR offline/online sync endpoint.
@@ -14,6 +15,7 @@ import '../generated/protocol.dart';
 class FhirSyncEndpoint extends Endpoint {
   static const _supportedTypes = {
     'Patient',
+    'Practitioner',
     'Observation',
     'MedicationRequest',
     'AllergyIntolerance',
@@ -21,6 +23,8 @@ class FhirSyncEndpoint extends Endpoint {
     'Encounter',
     'Condition',
     'DiagnosticReport',
+    'Consent',
+    'Appointment',
   };
 
   /// Demo patient FHIR ids — kept in sync with packages/data/lib/mock/mock_seed.dart.
@@ -78,6 +82,11 @@ class FhirSyncEndpoint extends Endpoint {
     List<FhirResourceRecord> resources,
   ) async {
     for (final incoming in resources) {
+      if (!_supportedTypes.contains(incoming.resourceType)) {
+        throw ValidationException(
+          'Unsupported resource type for sync: ${incoming.resourceType}',
+        );
+      }
       final existing = await FhirResourceRecord.db.find(
         session,
         where: (t) =>
@@ -119,21 +128,22 @@ class FhirSyncEndpoint extends Endpoint {
   }
 
   /// Admin-only. Deletes every FhirResourceRecord whose `patientReference`
-  /// matches one of the demo patient ids. The optional [adminEmail] is
-  /// cross-checked against `UserAccount.accountType == 'admin'` — if the
-  /// caller isn't an admin, the call throws. Pass `null` to bypass (trust
-  /// the transport, e.g. a local dev tool). Real RBAC middleware should
-  /// replace this once Serverpod Auth is fully wired.
+  /// matches one of the demo patient ids. The [adminEmail] is required and
+  /// cross-checked against `UserAccount.accountType == 'admin'`; there is no
+  /// null bypass. This is still client-asserted until session auth is wired,
+  /// so it must not be treated as a security boundary yet.
   Future<int> purgeDemoData(Session session, {String? adminEmail}) async {
-    if (adminEmail != null) {
-      final accounts = await UserAccount.db.find(
-        session,
-        where: (t) => t.email.equals(adminEmail),
-        limit: 1,
-      );
-      if (accounts.isEmpty || accounts.first.accountType != 'admin') {
-        throw Exception('purgeDemoData: admin role required');
-      }
+    final email = adminEmail?.trim().toLowerCase() ?? '';
+    if (email.isEmpty) {
+      throw Exception('purgeDemoData: admin role required');
+    }
+    final accounts = await UserAccount.db.find(
+      session,
+      where: (t) => t.email.equals(email),
+      limit: 1,
+    );
+    if (accounts.isEmpty || accounts.first.accountType != 'admin') {
+      throw Exception('purgeDemoData: admin role required');
     }
     var total = 0;
     for (final ref in _demoPatientRefs) {

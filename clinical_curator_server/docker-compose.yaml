@@ -1,5 +1,9 @@
+# Local Postgres/Redis for the Serverpod server.
+#
+# Credentials are read from the environment (or the repo-root .env when
+# invoked from the repository root). Copy .env.example to .env and set the
+# *_PASSWORD values first; no secrets are committed.
 services:
-  # Development services
   postgres:
     image: pgvector/pgvector:pg16
     ports:
@@ -7,19 +11,29 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_DB: clinical_curator
-      POSTGRES_PASSWORD: "SddxDlOPHETpUN2o3_h5Ok9SOU9Z7mZU"
+      POSTGRES_PASSWORD: "${DB_PASSWORD:?Set DB_PASSWORD in .env (see .env.example)}"
     volumes:
       - clinical_curator_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d clinical_curator"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   redis:
     image: redis:6.2.6
     ports:
       - "8091:6379"
-    command: redis-server --requirepass "RgqfHWoIcGb2g5aCns7WWz3CJAhS7EX7"
+    command: redis-server --requirepass "${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env (see .env.example)}"
     environment:
       - REDIS_REPLICATION_MODE=master
+      - REDIS_PASSWORD=${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env (see .env.example)}
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$${REDIS_PASSWORD}\" ping | grep PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
-  # Test services
   postgres_test:
     image: pgvector/pgvector:pg16
     ports:
@@ -27,17 +41,21 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_DB: clinical_curator_test
-      POSTGRES_PASSWORD: "4Owe4mZco8rOGR0qYtr51mhvIZai1T_B"
+      POSTGRES_PASSWORD: "${DB_TEST_PASSWORD:?Set DB_TEST_PASSWORD in .env (see .env.example)}"
     volumes:
       - clinical_curator_test_data:/var/lib/postgresql/data
+    profiles:
+      - test
 
   redis_test:
     image: redis:6.2.6
     ports:
       - "9091:6379"
-    command: redis-server --requirepass "-QsrkbBye3kMefgHcTrb1sLG0UtMrSGf"
+    command: redis-server --requirepass "${REDIS_TEST_PASSWORD:?Set REDIS_TEST_PASSWORD in .env (see .env.example)}"
     environment:
       - REDIS_REPLICATION_MODE=master
+    profiles:
+      - test
 
 volumes:
   clinical_curator_data:

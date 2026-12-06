@@ -7,6 +7,7 @@ import 'package:shadcn_flutter/shadcn_flutter.dart';
 
 import 'package:cc_core/constants/app_spacing.dart';
 import 'package:cc_core/constants/app_radius.dart';
+import 'package:cc_core/router/route_names.dart';
 import 'package:cc_data/database/isar_service.dart';
 import 'package:cc_core/theme/surface_theme.dart';
 import 'package:cc_fhir_models/collections/appointment_collection.dart';
@@ -183,7 +184,7 @@ class _AddPatientScreenState extends ConsumerState<AddPatientScreen> {
     if (context.canPop()) {
       context.pop();
     } else {
-      context.go('/doctor/patients');
+      context.go(RouteNames.clinicianPatients);
     }
   }
 

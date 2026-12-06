@@ -1,36 +1,48 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:fhir/r4.dart' as fhir;
 
-import 'package:cc_core/theme/clinical_colors.dart';
-import 'package:cc_core/theme/surface_theme.dart';
 import 'package:cc_core/router/route_names.dart';
+import 'package:cc_core/widgets/health_ui.dart';
+import 'package:cc_data/database/isar_service.dart';
+import 'package:cc_fhir_models/collections/appointment_collection.dart';
 import '../../../domain/providers/auth_provider.dart';
 import '../../../domain/providers/patient_data_provider.dart';
 
-/// Typography scale used on this screen:
-///   24px w700  — page greeting
-///   16px w600  — section titles
-///   14px w500  — body, labels, buttons
-///   12px w500  — captions, units, metadata
-///
-/// Radius: 16px cards, 8px small elements
-/// Spacing: 20px screen padding, 32px between sections, 16px between cards
+/// Upcoming booked appointment for the signed-in patient, if any.
+final _upcomingAppointmentProvider =
+    Provider.family<AppointmentLocal?, String>((ref, patientRef) {
+  if (patientRef.isEmpty) return null;
+  final now = DateTime.now();
+  final upcoming = DatabaseService.appointments.values
+      .where((a) =>
+          a.patientRef == patientRef &&
+          a.status != 'cancelled' &&
+          a.scheduledAt.isAfter(now))
+      .toList()
+    ..sort((a, b) => a.scheduledAt.compareTo(b.scheduledAt));
+  if (upcoming.isNotEmpty) return upcoming.first;
+  return null;
+});
 
+/// Patient home — light, airy, health-companion layout inspired by the
+/// reference medical app: navy type, white cards, soft blue tiles, one blue
+/// appointment card and green “healthy” cues.
 class PatientHomeScreen extends ConsumerWidget {
   const PatientHomeScreen({super.key});
 
-  String _greetingText() {
+  String _greeting() {
     final hour = DateTime.now().hour;
-    if (hour < 12) return 'Good morning';
-    if (hour < 17) return 'Good afternoon';
-    return 'Good evening';
+    if (hour < 12) return 'Good Morning';
+    if (hour < 17) return 'Good Afternoon';
+    return 'Good Evening';
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final authState = ref.watch(authProvider);
-    final user = authState.user;
+    final user = ref.watch(authProvider).user;
     final userName = user?.displayName ?? 'User';
     final firstName = userName.split(' ').first;
     final rawPatientId = user?.fhirPatientId ?? '';
@@ -42,189 +54,153 @@ class PatientHomeScreen extends ConsumerWidget {
     final bloodPressure = patientRef.isNotEmpty
         ? ref.watch(latestBloodPressureProvider(patientRef))
         : '--/--';
+    final appointment = ref.watch(_upcomingAppointmentProvider(patientRef));
+    final medications = patientRef.isNotEmpty
+        ? ref.watch(patientMedicationsProvider(patientRef))
+        : const <fhir.MedicationRequest>[];
 
     final colors = Theme.of(context).colorScheme;
-    final greeting = _greetingText();
 
     return Scaffold(
-      backgroundColor: colors.background,
-      child: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _HeroBentoGrid(
-                greeting: greeting,
-                firstName: firstName,
-                fullName: userName,
-                healthId: user?.healthId,
-                email: user?.email,
-                heartRate: heartRate,
-                bloodPressure: bloodPressure,
-                onViewDetails: () => _openVitalsDrawer(context, heartRate, bloodPressure),
+      backgroundColor: HealthPalette.canvas,
+      child: Stack(
+        children: [
+          Positioned(
+            top: -18,
+            right: -30,
+            child: IgnorePointer(
+              child: SizedBox(
+                width: 190,
+                height: 190,
+                child: DottedGrid(color: HealthPalette.cardBorder),
               ),
-              const SizedBox(height: 24),
-              const _ProfileCompletion(),
-              const SizedBox(height: 32),
-              const _HealthAlerts(),
-              const SizedBox(height: 32),
-              const _Services(),
-              const SizedBox(height: 40),
-            ],
+            ),
           ),
-        ),
+          SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 36),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1180),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                  _HomeHeader(
+                    greeting: _greeting(),
+                    firstName: firstName,
+                    fullName: userName,
+                  ),
+                  const SizedBox(height: 22),
+                  _UpcomingAppointmentCard(
+                    appointment: appointment,
+                    onBook: () => context.push(RouteNames.booking),
+                  ),
+                  const SizedBox(height: 24),
+                  const _QuickActionsGrid(),
+                  const SizedBox(height: 28),
+                  _HealthOverview(
+                    heartRate: heartRate,
+                    bloodPressure: bloodPressure,
+                  ),
+                  const SizedBox(height: 28),
+                  _MedicationsCard(
+                    medications: medications,
+                    onOpen: () => context.push(RouteNames.servicePharmacy),
+                  ),
+                  const SizedBox(height: 28),
+                  const _HealthAlerts(),
+                  const SizedBox(height: 28),
+                  const _Services(),
+                  const SizedBox(height: 18),
+                    Center(
+                      child: Text(
+                        'Your health, in your hands.',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: colors.mutedForeground.withValues(alpha: 0.7),
+                        ),
+                      ),
+                    ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
-    );
-  }
-
-  void _openVitalsDrawer(BuildContext context, String heartRate, String bloodPressure) {
-    openDrawer(
-      context: context,
-      position: OverlayPosition.bottom,
-      showDragHandle: true,
-      draggable: true,
-      builder: (ctx) => _VitalsDrawer(heartRate: heartRate, bloodPressure: bloodPressure),
     );
   }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Hero Bento Grid — staggered card layout with greeting, user info & vitals
+// Header
 // ─────────────────────────────────────────────────────────────────────────────
 
-class _HeroBentoGrid extends StatelessWidget {
+class _HomeHeader extends StatelessWidget {
   final String greeting;
   final String firstName;
   final String fullName;
-  final String? healthId;
-  final String? email;
-  final String heartRate;
-  final String bloodPressure;
-  final VoidCallback onViewDetails;
-
-  const _HeroBentoGrid({
+  const _HomeHeader({
     required this.greeting,
     required this.firstName,
     required this.fullName,
-    this.healthId,
-    this.email,
-    required this.heartRate,
-    required this.bloodPressure,
-    required this.onViewDetails,
   });
+
+
 
   @override
   Widget build(BuildContext context) {
-    const gap = 12.0;
-
-    return Column(
+    final colors = Theme.of(context).colorScheme;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Row 1: Greeting (wide) + Avatar card (compact)
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                flex: 3,
-                child: _GreetingCard(
-                  greeting: greeting,
-                  firstName: firstName,
-                  healthId: healthId,
-                ),
-              ),
-              const SizedBox(width: gap),
-              Expanded(
-                flex: 2,
-                child: _AvatarCard(fullName: fullName, email: email),
-              ),
+              Text(greeting,
+                  style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: colors.mutedForeground)),
+              const SizedBox(height: 2),
+              Text(firstName,
+                  style: const TextStyle(
+                      fontSize: 30,
+                      height: 1.05,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.9,
+                      color: HealthPalette.ink)),
+              const SizedBox(height: 4),
+              Text('Here is your health today.',
+                  style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: colors.mutedForeground)),
             ],
           ),
         ),
-        const SizedBox(height: gap),
-
-        // Row 2: Heart Rate (tall) + BP & Temp (stacked)
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: _VitalCardLarge(
-                  icon: LucideIcons.heart,
-                  color: Theme.of(context).colorScheme.heartRate,
-                  bg: Theme.of(context).colorScheme.heartBg,
-                  value: heartRate,
-                  unit: 'bpm',
-                  label: 'Heart Rate',
-                  trend: '+3%',
-                  trendUp: true,
-                ),
-              ),
-              const SizedBox(width: gap),
-              Expanded(
-                child: Column(
-                  children: [
-                    Expanded(
-                      child: _VitalCardCompact(
-                        icon: LucideIcons.droplet,
-                        color: Theme.of(context).colorScheme.primary,
-                        bg: Theme.of(context).colorScheme.oxygenBg,
-                        value: bloodPressure,
-                        unit: 'mmHg',
-                        label: 'Blood Pressure',
-                      ),
-                    ),
-                    const SizedBox(height: gap),
-                    Expanded(
-                      child: _VitalCardCompact(
-                        icon: LucideIcons.thermometer,
-                        color: Theme.of(context).colorScheme.temperature,
-                        bg: Theme.of(context).colorScheme.tempBg,
-                        value: '98.6',
-                        unit: '\u00B0F',
-                        label: 'Temperature',
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+        GestureDetector(
+          onTap: () => context.go(RouteNames.patientAlerts),
+          child: Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: colors.card,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: HealthPalette.cardBorder),
+            ),
+            child: Icon(LucideIcons.bell,
+                size: 18, color: colors.foreground),
           ),
         ),
-        const SizedBox(height: gap),
-
-        // Row 3: SpO2 + Resp Rate + View Details button
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: _VitalCardCompact(
-                  icon: LucideIcons.wind,
-                  color: Theme.of(context).colorScheme.oxygenSat,
-                  bg: Theme.of(context).colorScheme.oxygenBg,
-                  value: '98',
-                  unit: '%',
-                  label: 'SpO\u2082',
-                ),
-              ),
-              const SizedBox(width: gap),
-              Expanded(
-                child: _VitalCardCompact(
-                  icon: LucideIcons.heartPulse,
-                  color: const Color(0xFF7C3AED),
-                  bg: Theme.of(context).colorScheme.sleepBg,
-                  value: '16',
-                  unit: '/min',
-                  label: 'Resp Rate',
-                ),
-              ),
-              const SizedBox(width: gap),
-              Expanded(
-                child: _ViewDetailsCard(onTap: onViewDetails),
-              ),
-            ],
-          ),
+        const SizedBox(width: 10),
+        Avatar(
+          initials: Avatar.getInitials(fullName),
+          size: 44,
+          backgroundColor: const Color(0xFFDBEAFE),
         ),
       ],
     );
@@ -232,150 +208,213 @@ class _HeroBentoGrid extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Greeting Card — large, prominent card with greeting & health ID
+// Upcoming appointment
 // ─────────────────────────────────────────────────────────────────────────────
 
-class _GreetingCard extends StatelessWidget {
-  final String greeting;
-  final String firstName;
-  final String? healthId;
-  const _GreetingCard({required this.greeting, required this.firstName, this.healthId});
+class _UpcomingAppointmentCard extends StatelessWidget {
+  final AppointmentLocal? appointment;
+  final VoidCallback onBook;
+  const _UpcomingAppointmentCard({
+    required this.appointment,
+    required this.onBook,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final isDark = colors.brightness == Brightness.dark;
-
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: isDark
-              ? [const Color(0xFF1E3A5F), const Color(0xFF0F2744)]
-              : [const Color(0xFF004AC6), const Color(0xFF2563EB)],
-        ),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: colors.primary.withValues(alpha: 0.2),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '$greeting,',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Colors.white.withValues(alpha: 0.8)),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                firstName,
-                style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: Colors.white, letterSpacing: -0.5),
-              ),
-            ],
-          ),
-          if (healthId != null)
-            Container(
-              margin: const EdgeInsets.only(top: 12),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                healthId!,
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.9), fontFamily: 'monospace', letterSpacing: 0.5),
+    if (appointment == null) {
+      return HealthCard(
+        child: Row(
+          children: [
+            const HealthIconBadge(
+              icon: LucideIcons.calendar,
+              color: HealthPalette.primary,
+              size: 44,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('No upcoming appointment',
+                      style: TextStyle(
+                          fontSize: 14, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 2),
+                  Text('Book a visit with your care team.',
+                      style: TextStyle(
+                          fontSize: 11.5,
+                          color: Theme.of(context).colorScheme.mutedForeground)),
+                ],
               ),
             ),
-        ],
-      ),
-    );
-  }
-}
+            GhostButton(
+              onPressed: onBook,
+              child: const Text('Book'),
+            ),
+          ],
+        ),
+      );
+    }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Avatar Card — user avatar with initials, date, and status dot
-// ─────────────────────────────────────────────────────────────────────────────
+    final appt = appointment!;
+    final date = DateFormat('MMM d, yyyy').format(appt.scheduledAt);
+    final time = DateFormat('hh:mm a').format(appt.scheduledAt);
+    final doctorInitials = appt.practitionerName
+        .replaceAll('Dr. ', '')
+        .split(' ')
+        .where((p) => p.isNotEmpty)
+        .take(2)
+        .map((p) => p[0].toUpperCase())
+        .join();
 
-class _AvatarCard extends StatelessWidget {
-  final String fullName;
-  final String? email;
-  const _AvatarCard({required this.fullName, this.email});
-
-  String _initials(String name) {
-    final parts = name.trim().split(' ');
-    if (parts.length >= 2) return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
-    return parts.first.isNotEmpty ? parts.first[0].toUpperCase() : '?';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final now = DateTime.now();
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    final dateStr = '${months[now.month - 1]} ${now.day}';
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: colors.card,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [SurfaceTheme.ambientShadow],
-      ),
+    return HealthHero(
+      padding: const EdgeInsets.all(20),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Stack(
+          Row(
             children: [
+              Icon(LucideIcons.clock,
+                  size: 15, color: Colors.white.withValues(alpha: 0.8)),
+              const SizedBox(width: 6),
+              Text('Upcoming Appointment',
+                  style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.2,
+                      color: Colors.white.withValues(alpha: 0.82))),
+              const Spacer(),
               Container(
-                width: 52,
-                height: 52,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                 decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      colors.primary.withValues(alpha: 0.15),
-                      colors.primary.withValues(alpha: 0.05),
-                    ],
-                  ),
+                  color: Colors.white.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(999),
                 ),
-                child: Center(
-                  child: Text(
-                    _initials(fullName),
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: colors.primary),
-                  ),
+                child: Text(appt.specialty ?? 'Consultation',
+                    style: const TextStyle(
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(appt.practitionerName,
+                        style: const TextStyle(
+                            fontSize: 19,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.3,
+                            color: Colors.white)),
+                    const SizedBox(height: 3),
+                    Text(appt.notes ?? 'Follow-up consultation',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            fontSize: 11.5,
+                            color: Colors.white.withValues(alpha: 0.75))),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        _HeroTag(
+                            icon: LucideIcons.calendar, label: date),
+                        const SizedBox(width: 8),
+                        _HeroTag(
+                            icon: LucideIcons.clock, label: time),
+                      ],
+                    ),
+                  ],
                 ),
               ),
-              Positioned(
-                right: 0,
-                bottom: 0,
-                child: Container(
-                  width: 14,
-                  height: 14,
-                  decoration: BoxDecoration(
-                    color: colors.success,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: colors.card, width: 2),
-                  ),
+              const SizedBox(width: 12),
+              Container(
+                width: 54,
+                height: 54,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.16),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.25)),
+                ),
+                child: Center(
+                  child: Text(doctorInitials,
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800)),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          Text(dateStr, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: colors.foreground)),
-          const SizedBox(height: 2),
-          Text('Patient', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: colors.mutedForeground)),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: GestureDetector(
+                  onTap: () => context.push(RouteNames.booking),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                    child: const Center(
+                      child: Text('View appointment',
+                          style: TextStyle(
+                              color: HealthPalette.primaryDeep,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800)),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(13),
+                ),
+                child: const Icon(LucideIcons.video,
+                    color: Colors.white, size: 18),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HeroTag extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  const _HeroTag({required this.icon, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 11, color: Colors.white.withValues(alpha: 0.8)),
+          const SizedBox(width: 4),
+          Text(label,
+              style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.9),
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600)),
         ],
       ),
     );
@@ -383,353 +422,453 @@ class _AvatarCard extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Vital Card — Large (tall, for hero metric like heart rate)
+// Quick actions
 // ─────────────────────────────────────────────────────────────────────────────
 
-class _VitalCardLarge extends StatelessWidget {
+class _QuickActionsGrid extends StatelessWidget {
+  const _QuickActionsGrid();
+
+  @override
+  Widget build(BuildContext context) {
+    final items = [
+      _ActionItem(LucideIcons.calendarPlus, 'Appointments', 'Book a visit',
+          HealthPalette.primary, () => context.push(RouteNames.booking)),
+      _ActionItem(LucideIcons.messageCircle, 'Messages', 'Talk to your doctor',
+          HealthPalette.teal, () => context.push(RouteNames.serviceTelemedicine)),
+      _ActionItem(LucideIcons.pill, 'Medications', 'Refill & reminders',
+          const Color(0xFF6366F1), () => context.push(RouteNames.servicePharmacy)),
+      _ActionItem(LucideIcons.folder, 'Health Records', 'Reports & history',
+          HealthPalette.mint, () => context.go(RouteNames.patientRecords)),
+    ];
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = constraints.maxWidth > 620 ? 4 : 2;
+        return GridView(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: columns,
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 12,
+            mainAxisExtent: columns == 4 ? 88 : 84,
+          ),
+          children: items.map((item) {
+            return HealthCard(
+              padding: const EdgeInsets.all(13),
+              onTap: item.onTap,
+              child: Row(
+                children: [
+                  HealthIconBadge(
+                      icon: item.icon, color: item.color, size: 38),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(item.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 2),
+                        Text(item.subtitle,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                fontSize: 9.5,
+                                height: 1.25,
+                                color:
+                                    Theme.of(context).colorScheme.mutedForeground)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }).toList(),
+        );
+      },
+    );
+  }
+}
+
+class _ActionItem {
+  final IconData icon;
+  final String label;
+  final String subtitle;
+  final Color color;
+  final VoidCallback onTap;
+  _ActionItem(this.icon, this.label, this.subtitle, this.color, this.onTap);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Health overview
+// ─────────────────────────────────────────────────────────────────────────────
+
+class _HealthOverview extends StatelessWidget {
+  final String heartRate;
+  final String bloodPressure;
+  const _HealthOverview({
+    required this.heartRate,
+    required this.bloodPressure,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const HealthSectionHeader(
+          title: 'Health overview',
+          subtitle: 'Latest readings from your care team',
+        ),
+        const SizedBox(height: 12),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final wide = constraints.maxWidth > 560;
+            final heart = _HeartRateCard(heartRate: heartRate, wide: wide);
+            final pressure = _VitalCard(
+              icon: LucideIcons.activity,
+              color: HealthPalette.primary,
+              value: bloodPressure,
+              unit: 'mmHg',
+              label: 'Blood pressure',
+              status: 'Healthy',
+            );
+            final oxygen = _VitalCard(
+              icon: LucideIcons.wind,
+              color: HealthPalette.teal,
+              value: '98',
+              unit: '%',
+              label: 'Oxygen',
+              status: 'Normal',
+            );
+            final temp = _VitalCard(
+              icon: LucideIcons.thermometer,
+              color: HealthPalette.amber,
+              value: '98.6',
+              unit: '°F',
+              label: 'Temperature',
+              status: 'Normal',
+            );
+            if (wide) {
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                      flex: 2, child: SizedBox(height: 176, child: heart)),
+                  const SizedBox(width: 12),
+                  Expanded(child: SizedBox(height: 176, child: pressure)),
+                  const SizedBox(width: 12),
+                  Expanded(child: SizedBox(height: 176, child: oxygen)),
+                  const SizedBox(width: 12),
+                  Expanded(child: SizedBox(height: 176, child: temp)),
+                ],
+              );
+            }
+            return Column(
+              children: [
+                heart,
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(child: pressure),
+                    const SizedBox(width: 12),
+                    Expanded(child: oxygen),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                temp,
+              ],
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _HeartRateCard extends StatelessWidget {
+  final String heartRate;
+  final bool wide;
+  const _HeartRateCard({required this.heartRate, required this.wide});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return HealthCard(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const HealthIconBadge(
+                icon: LucideIcons.heart,
+                color: HealthPalette.mint,
+                size: 36,
+              ),
+              const Spacer(),
+              Icon(LucideIcons.heart,
+                  size: 15, color: colors.mutedForeground),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text('Heart Rate',
+              style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: colors.mutedForeground)),
+          const SizedBox(height: 2),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(heartRate,
+                  style: const TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w800,
+                      height: 1,
+                      letterSpacing: -0.8)),
+              const SizedBox(width: 3),
+              Text('BPM',
+                  style: TextStyle(
+                      fontSize: 9,
+                      fontWeight: FontWeight.w700,
+                      color: colors.mutedForeground)),
+            ],
+          ),
+          const SizedBox(height: 8),
+          HealthSparkline(
+            values: const [70, 74, 69, 76, 72, 78, 73, 75],
+            color: HealthPalette.mint,
+            height: wide ? 46 : 38,
+          ),
+          const SizedBox(height: 6),
+          Text('Normal Range',
+              style: TextStyle(
+                  fontSize: 8.5,
+                  fontWeight: FontWeight.w600,
+                  color: colors.mutedForeground)),
+          const SizedBox(height: 1),
+          const Text('60 – 100 BPM',
+              style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                  color: HealthPalette.mint)),
+        ],
+      ),
+    );
+  }
+}
+
+class _VitalCard extends StatelessWidget {
   final IconData icon;
   final Color color;
-  final Color bg;
   final String value;
   final String unit;
   final String label;
-  final String? trend;
-  final bool trendUp;
-
-  const _VitalCardLarge({
+  final String status;
+  const _VitalCard({
     required this.icon,
     required this.color,
-    required this.bg,
     required this.value,
     required this.unit,
     required this.label,
-    this.trend,
-    this.trendUp = true,
+    required this.status,
   });
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(20),
-      ),
+    return HealthCard(
+      padding: const EdgeInsets.all(15),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
+              HealthIconBadge(icon: icon, color: color, size: 34),
+              const Spacer(),
               Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(10),
+                width: 7,
+                height: 7,
+                decoration: const BoxDecoration(
+                  color: HealthPalette.mint,
+                  shape: BoxShape.circle,
                 ),
-                child: Icon(icon, color: color, size: 18),
               ),
-              if (trend != null)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: (trendUp ? colors.success : colors.destructive).withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Flexible(
+                child: Text(value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.4,
+                        height: 1)),
+              ),
+              const SizedBox(width: 3),
+              Text(unit,
+                  style: TextStyle(
+                      fontSize: 8.5,
+                      fontWeight: FontWeight.w600,
+                      color: colors.mutedForeground)),
+            ],
+          ),
+          const SizedBox(height: 3),
+          Text(label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  color: colors.mutedForeground)),
+          const SizedBox(height: 4),
+          Text(status,
+              style: const TextStyle(
+                  fontSize: 9,
+                  fontWeight: FontWeight.w700,
+                  color: HealthPalette.mint)),
+        ],
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Medications
+// ─────────────────────────────────────────────────────────────────────────────
+
+class _MedicationsCard extends StatelessWidget {
+  final List<fhir.MedicationRequest> medications;
+  final VoidCallback onOpen;
+  const _MedicationsCard({
+    required this.medications,
+    required this.onOpen,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = medications.take(3).toList();
+    final colors = Theme.of(context).colorScheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        HealthSectionHeader(
+          title: 'Medications',
+          subtitle: 'Active prescriptions',
+          action: 'See all',
+          onAction: onOpen,
+        ),
+        const SizedBox(height: 10),
+        HealthCard(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          child: shown.isEmpty
+              ? Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
                   child: Row(
-                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        trendUp ? LucideIcons.trendingUp : LucideIcons.trendingDown,
-                        size: 12,
-                        color: trendUp ? colors.success : colors.destructive,
-                      ),
-                      const SizedBox(width: 3),
-                      Text(
-                        trend!,
-                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: trendUp ? colors.success : colors.destructive),
+                      const HealthIconBadge(
+                          icon: LucideIcons.pill,
+                          color: HealthPalette.teal,
+                          size: 38),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text('No active medications on file.',
+                            style: TextStyle(
+                                fontSize: 12,
+                                color: colors.mutedForeground)),
                       ),
                     ],
                   ),
+                )
+              : Column(
+                  children: [
+                    for (var i = 0; i < shown.length; i++) ...[
+                      _MedicationRow(medication: shown[i]),
+                      if (i != shown.length - 1)
+                        Divider(
+                            height: 1,
+                            color: colors.border.withValues(alpha: 0.6)),
+                    ],
+                  ],
                 ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Text(value, style: TextStyle(fontSize: 32, fontWeight: FontWeight.w800, color: colors.foreground, height: 1, letterSpacing: -0.5)),
-          const SizedBox(height: 4),
-          Text(unit, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: colors.mutedForeground)),
-          const SizedBox(height: 8),
-          Text(label, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: color)),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Vital Card — Compact (for smaller metrics)
-// ─────────────────────────────────────────────────────────────────────────────
-
-class _VitalCardCompact extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  final Color bg;
-  final String value;
-  final String unit;
-  final String label;
-  const _VitalCardCompact({required this.icon, required this.color, required this.bg, required this.value, required this.unit, required this.label});
+class _MedicationRow extends StatelessWidget {
+  final fhir.MedicationRequest medication;
+  const _MedicationRow({required this.medication});
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final name = medication.medicationCodeableConcept?.text ??
+        medication.medicationReference?.display ??
+        'Prescribed medication';
+    final dosage = medication.dosageInstruction?.firstOrNull?.text ??
+        'As directed by your clinician';
+    final active = medication.status?.value != 'stopped';
 
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(16),
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(
         children: [
-          Icon(icon, color: color, size: 18),
-          const SizedBox(width: 10),
+          const HealthIconBadge(
+            icon: LucideIcons.pill,
+            color: HealthPalette.teal,
+            size: 40,
+          ),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: colors.mutedForeground), maxLines: 1, overflow: TextOverflow.ellipsis),
-                const SizedBox(height: 3),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Flexible(
-                      child: Text(value, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: colors.foreground, height: 1), maxLines: 1, overflow: TextOverflow.ellipsis),
-                    ),
-                    const SizedBox(width: 3),
-                    Text(unit, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w500, color: colors.mutedForeground)),
-                  ],
-                ),
+                Text(name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontSize: 12.5, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 2),
+                Text(dosage,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontSize: 10,
+                        color: colors.mutedForeground)),
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// View Details Card — action card to open vitals drawer
-// ─────────────────────────────────────────────────────────────────────────────
-
-class _ViewDetailsCard extends StatelessWidget {
-  final VoidCallback onTap;
-  const _ViewDetailsCard({required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: colors.primary.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: colors.primary.withValues(alpha: 0.15)),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: colors.primary.withValues(alpha: 0.12),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(LucideIcons.maximize2, size: 15, color: colors.primary),
-            ),
-            const SizedBox(height: 6),
-            Text('View All', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: colors.primary)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Vitals Drawer
-// ─────────────────────────────────────────────────────────────────────────────
-
-class _VitalsDrawer extends StatelessWidget {
-  final String heartRate;
-  final String bloodPressure;
-  const _VitalsDrawer({required this.heartRate, required this.bloodPressure});
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('Your Vitals', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: colors.foreground)),
-              IconButton.ghost(
-                onPressed: () => closeDrawer(context),
-                icon: Icon(LucideIcons.x, size: 20, color: colors.mutedForeground),
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
-
-          // Large detailed cards
-          Row(
-            children: [
-              Expanded(child: _DetailCard(icon: LucideIcons.heart, color: colors.heartRate, bg: colors.heartBg, value: heartRate, unit: 'bpm', label: 'Heart Rate')),
-              const SizedBox(width: 12),
-              Expanded(child: _DetailCard(icon: LucideIcons.droplet, color: colors.primary, bg: colors.oxygenBg, value: bloodPressure, unit: 'mmHg', label: 'Blood Pressure')),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(child: _DetailCard(icon: LucideIcons.thermometer, color: colors.temperature, bg: colors.tempBg, value: '98.6', unit: '\u00B0F', label: 'Temperature')),
-              const SizedBox(width: 12),
-              Expanded(child: _DetailCard(icon: LucideIcons.wind, color: colors.oxygenSat, bg: colors.oxygenBg, value: '98', unit: '%', label: 'SpO\u2082')),
-              const SizedBox(width: 12),
-              Expanded(child: _DetailCard(icon: LucideIcons.heartPulse, color: const Color(0xFF7C3AED), bg: colors.sleepBg, value: '16', unit: '/min', label: 'Resp Rate')),
-            ],
-          ),
-
-          const SizedBox(height: 24),
-          SizedBox(
-            width: double.infinity,
-            child: Button.primary(
-              onPressed: () {
-                closeDrawer(context);
-                GoRouter.of(context).go(RouteNames.patientRecords);
-              },
-              child: const Text('View Full Records', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DetailCard extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  final Color bg;
-  final String value;
-  final String unit;
-  final String label;
-  const _DetailCard({required this.icon, required this.color, required this.bg, required this.value, required this.unit, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(16)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: color, size: 20),
-          const SizedBox(height: 12),
-          Text(value, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: colors.foreground, height: 1)),
-          const SizedBox(height: 2),
-          Text(unit, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: colors.mutedForeground)),
-          const SizedBox(height: 6),
-          Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: colors.mutedForeground)),
-        ],
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Profile Completion
-// ─────────────────────────────────────────────────────────────────────────────
-
-class _ProfileCompletion extends StatelessWidget {
-  const _ProfileCompletion();
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: colors.card,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [SurfaceTheme.ambientShadow],
-      ),
-      child: Row(
-        children: [
+          const SizedBox(width: 8),
           Container(
-            width: 40,
-            height: 40,
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
-              color: colors.primary.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(8),
+              color: (active ? HealthPalette.mint : HealthPalette.slate)
+                  .withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(999),
             ),
-            child: Icon(LucideIcons.user, color: colors.primary, size: 20),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text('Complete Your Profile', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: colors.foreground)),
-                    Text('85%', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: colors.primary)),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
-                  child: SizedBox(
-                    height: 6,
-                    child: Stack(
-                      children: [
-                        Container(color: colors.muted),
-                        FractionallySizedBox(
-                          widthFactor: 0.85,
-                          child: Container(
-                            decoration: BoxDecoration(color: colors.primary, borderRadius: BorderRadius.circular(4)),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Add emergency contact & insurance details.',
-                  style: TextStyle(fontSize: 12, color: colors.mutedForeground, height: 1.4),
-                ),
-              ],
-            ),
+            child: Text(active ? 'Active' : 'Stopped',
+                style: TextStyle(
+                    fontSize: 9,
+                    fontWeight: FontWeight.w700,
+                    color:
+                        active ? HealthPalette.mint : HealthPalette.slate)),
           ),
         ],
       ),
@@ -738,7 +877,7 @@ class _ProfileCompletion extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Health Alerts
+// Alerts
 // ─────────────────────────────────────────────────────────────────────────────
 
 class _HealthAlerts extends StatelessWidget {
@@ -749,13 +888,26 @@ class _HealthAlerts extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _SectionHeader(title: 'Health Updates', action: 'See all', onAction: () {
-          context.go(RouteNames.patientAlerts);
-        }),
-        const SizedBox(height: 12),
-        _AlertTile(icon: LucideIcons.triangleAlert, title: 'Dengue Alert', subtitle: 'High mosquito activity in your area.', isWarning: true),
-        const SizedBox(height: 8),
-        _AlertTile(icon: LucideIcons.syringe, title: 'Vaccination Drive', subtitle: 'Free flu & COVID boosters available.', isWarning: false),
+        HealthSectionHeader(
+          title: 'Health updates',
+          subtitle: 'Alerts and programs near you',
+          action: 'See all',
+          onAction: () => context.go(RouteNames.patientAlerts),
+        ),
+        const SizedBox(height: 10),
+        const _AlertTile(
+          icon: LucideIcons.triangleAlert,
+          title: 'Dengue alert',
+          subtitle: 'High mosquito activity in your area.',
+          tone: HealthPalette.amber,
+        ),
+        const SizedBox(height: 10),
+        const _AlertTile(
+          icon: LucideIcons.syringe,
+          title: 'Vaccination drive',
+          subtitle: 'Free flu and COVID boosters are available.',
+          tone: HealthPalette.teal,
+        ),
       ],
     );
   }
@@ -765,36 +917,43 @@ class _AlertTile extends StatelessWidget {
   final IconData icon;
   final String title;
   final String subtitle;
-  final bool isWarning;
-  const _AlertTile({required this.icon, required this.title, required this.subtitle, required this.isWarning});
+  final Color tone;
+  const _AlertTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.tone,
+  });
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final bg = isWarning ? colors.warningBackground : colors.muted;
-    final iconColor = isWarning ? colors.warning : colors.primary;
-    final textColor = isWarning
-        ? (colors.brightness == Brightness.light ? const Color(0xFF92400E) : colors.warning)
-        : colors.foreground;
-
-    return Container(
+    return HealthCard(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
+      onTap: () => context.go(RouteNames.patientAlerts),
       child: Row(
         children: [
-          Icon(icon, color: iconColor, size: 20),
+          HealthIconBadge(icon: icon, color: tone, size: 40),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: textColor)),
+                Text(title,
+                    style: const TextStyle(
+                        fontSize: 13, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 2),
-                Text(subtitle, style: TextStyle(fontSize: 12, color: textColor.withValues(alpha: 0.75), height: 1.3)),
+                Text(subtitle,
+                    style: TextStyle(
+                        fontSize: 11,
+                        color: colors.mutedForeground,
+                        height: 1.35)),
               ],
             ),
           ),
-          Icon(LucideIcons.chevronRight, size: 18, color: textColor.withValues(alpha: 0.4)),
+          const SizedBox(width: 8),
+          Icon(LucideIcons.chevronRight,
+              size: 17, color: colors.mutedForeground),
         ],
       ),
     );
@@ -811,100 +970,79 @@ class _Services extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-
     final items = [
-      _SvcItem(LucideIcons.calendar, 'Book Appt', const Color(0xFF2563EB), () => context.push(RouteNames.booking)),
-      _SvcItem(LucideIcons.folder, 'Records', colors.primary, () => context.go(RouteNames.patientRecords)),
-      _SvcItem(LucideIcons.hospital, 'Hospitals', const Color(0xFF0D9488), () => context.push(RouteNames.serviceHospitals)),
-      _SvcItem(LucideIcons.video, 'Teleconsult', const Color(0xFF7C3AED), () => context.push(RouteNames.serviceTelemedicine)),
-      _SvcItem(LucideIcons.siren, 'Ambulance', colors.destructive, () => context.push(RouteNames.serviceAmbulance)),
-      _SvcItem(LucideIcons.bookOpen, 'Health Tips', colors.temperature, () => context.push(RouteNames.serviceHealthTips)),
-      _SvcItem(LucideIcons.microscope, 'Lab Tests', colors.oxygenSat, () => context.push(RouteNames.serviceLabBooking)),
-      _SvcItem(LucideIcons.pill, 'Pharmacy', colors.success, () => context.push(RouteNames.servicePharmacy)),
+      _SvcItem(LucideIcons.calendar, 'Book', HealthPalette.primary,
+          () => context.push(RouteNames.booking)),
+      _SvcItem(LucideIcons.folder, 'Records', HealthPalette.teal,
+          () => context.go(RouteNames.patientRecords)),
+      _SvcItem(LucideIcons.hospital, 'Hospitals', HealthPalette.mint,
+          () => context.push(RouteNames.serviceHospitals)),
+      _SvcItem(LucideIcons.video, 'Virtual', const Color(0xFF6366F1),
+          () => context.push(RouteNames.serviceTelemedicine)),
+      _SvcItem(LucideIcons.siren, 'SOS', HealthPalette.coral,
+          () => context.push(RouteNames.serviceAmbulance)),
+      _SvcItem(LucideIcons.bookOpen, 'Tips', HealthPalette.amber,
+          () => context.push(RouteNames.serviceHealthTips)),
+      _SvcItem(LucideIcons.microscope, 'Labs', const Color(0xFFF59E0B),
+          () => context.push(RouteNames.serviceLabBooking)),
+      _SvcItem(LucideIcons.pill, 'Pharmacy', HealthPalette.mint,
+          () => context.push(RouteNames.servicePharmacy)),
     ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _SectionHeader(title: 'Services'),
+        const HealthSectionHeader(
+          title: 'Services',
+          subtitle: 'Everything you need, nearby',
+        ),
         const SizedBox(height: 12),
-        GridView.count(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          crossAxisCount: 4,
-          mainAxisSpacing: 16,
-          crossAxisSpacing: 12,
-          childAspectRatio: 0.85,
-          children: items.map((s) {
-            return GestureDetector(
-              onTap: s.onTap,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: colors.muted,
-                      borderRadius: BorderRadius.circular(12),
+        HealthCard(
+          padding: const EdgeInsets.all(14),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final columns = constraints.maxWidth > 640 ? 8 : 4;
+              return GridView.count(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                crossAxisCount: columns,
+                mainAxisSpacing: 14,
+                crossAxisSpacing: 8,
+                childAspectRatio: columns == 8 ? 0.9 : 0.82,
+                children: items.map((s) {
+                  return GestureDetector(
+                    onTap: s.onTap,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        HealthIconBadge(
+                            icon: s.icon, color: s.color, size: 44),
+                        const SizedBox(height: 7),
+                        Text(s.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w600,
+                                color: colors.foreground)),
+                      ],
                     ),
-                    child: Icon(s.icon, color: s.color, size: 22),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(s.label, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: colors.foreground)),
-                ],
-              ),
-            );
-          }).toList(),
+                  );
+                }).toList(),
+              );
+            },
+          ),
         ),
       ],
     );
   }
-
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Shared — section header
-// ─────────────────────────────────────────────────────────────────────────────
-
-class _SectionHeader extends StatelessWidget {
-  final String title;
-  final String? action;
-  final VoidCallback? onAction;
-  const _SectionHeader({required this.title, this.action, this.onAction});
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: colors.foreground)),
-        if (action != null)
-          GestureDetector(
-            onTap: onAction,
-            child: Row(
-              children: [
-                Text(action!, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: colors.primary)),
-                const SizedBox(width: 2),
-                Icon(LucideIcons.chevronRight, size: 16, color: colors.primary),
-              ],
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Data model
-// ─────────────────────────────────────────────────────────────────────────────
 
 class _SvcItem {
   final IconData icon;
   final String label;
   final Color color;
   final VoidCallback onTap;
-  const _SvcItem(this.icon, this.label, this.color, this.onTap);
+  _SvcItem(this.icon, this.label, this.color, this.onTap);
 }

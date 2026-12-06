@@ -7,9 +7,6 @@ import 'package:shadcn_flutter/shadcn_flutter.dart';
 
 import 'package:cc_core/constants/app_spacing.dart';
 import 'package:cc_core/theme/clinical_colors.dart';
-import 'package:cc_core/theme/surface_theme.dart';
-import 'package:cc_data/database/isar_service.dart';
-import 'package:cc_fhir_models/collections/fhir_resource_collection.dart';
 import '../../../domain/providers/ncd_provider.dart';
 
 class NcdTrackingScreen extends ConsumerStatefulWidget {

@@ -1,9 +1,11 @@
+# WARNING: passwordHash is an internal credential. It is scoped to server
+# code only so it is never serialized into protocol responses or the client.
 ### User account for authentication and profile management.
 class: UserAccount
 table: user_accounts
 fields:
   email: String
-  passwordHash: String
+  passwordHash: String?, scope=serverOnly
   displayName: String
   fhirPatientId: String?
   fhirPractitionerId: String?

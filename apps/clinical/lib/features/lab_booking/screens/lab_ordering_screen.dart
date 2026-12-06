@@ -1,13 +1,11 @@
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 
 import 'package:cc_core/constants/app_radius.dart';
 import 'package:cc_core/constants/app_spacing.dart';
 import 'package:cc_core/theme/clinical_colors.dart';
-import 'package:cc_core/theme/surface_theme.dart';
 import 'package:cc_data/database/isar_service.dart';
 import 'package:cc_fhir_models/collections/fhir_resource_collection.dart';
 

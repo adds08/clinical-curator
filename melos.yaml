@@ -13,6 +13,7 @@ ide:
 ignore:
   - "**/build/**"
   - "**/.dart_tool/**"
+  - "designs/**"
 
 command:
   bootstrap:
@@ -24,8 +25,12 @@ scripts:
     run: melos exec -c 1 -- "dart analyze ."
 
   test:
-    description: Run flutter/dart tests in packages that have a test/ dir
-    run: melos exec --dir-exists=test -- "flutter test"
+    description: Run Flutter tests in apps/packages (excludes the Dart server)
+    run: melos exec --dir-exists=test --ignore=clinical_curator_server -- "flutter test"
+
+  test-server:
+    description: Run the Serverpod server test suite against Postgres
+    run: melos exec --scope=clinical_curator_server -- "dart test"
 
   format:
     description: Format all dart code

@@ -56,6 +56,7 @@ import '../../features/clinical/screens/encounter_list_screen.dart';
 import '../../features/clinical/screens/start_encounter_screen.dart';
 import '../../features/clinical/screens/encounter_workspace_screen.dart';
 import '../../features/clinical/screens/encounter_summary_screen.dart';
+import '../../features/clinical/screens/soap_encounter_screen.dart';
 import '../../features/clinical/screens/add_condition_screen.dart';
 // Patient Chart (EMR)
 import '../../features/patient_chart/screens/patient_chart_screen.dart';
@@ -223,6 +224,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, state) {
           final id = state.pathParameters['id'] ?? '';
           return EncounterSummaryScreen(encounterId: id);
+        },
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: '/clinical/soap/:id',
+        builder: (_, state) {
+          final id = state.pathParameters['id'] ?? '';
+          return SoapEncounterScreen(encounterId: id);
         },
       ),
       GoRoute(

@@ -10,7 +10,7 @@ class RouteNames {
   // Patient
   static const patientHome = '/patient/home';
   static const patientRecords = '/patient/records';
-  static const patientRecordsCardiovascular = '/patient/records/cardiovascular';
+  static const patientRecordsCardiovascular = '/cardiovascular';
   static const patientServices = '/patient/services';
   static const patientAmbulance = '/patient/services/ambulance';
   static const patientAmbulanceConfirmation =
@@ -22,7 +22,7 @@ class RouteNames {
   static const patientHealthTips = '/patient/services/health-tips';
   static const patientAlerts = '/patient/alerts';
   static const patientProfile = '/patient/profile';
-  static const patientConsent = '/patient/profile/consent';
+  static const patientConsent = '/consent';
 
   // Clinician (doctor + nurse — gated by RBAC, not route)
   static const clinicianHome = '/clinician/home';
@@ -58,7 +58,7 @@ class RouteNames {
   static const scheduleEntry = '/schedule-entry';
   static const cardiovascular = '/cardiovascular';
   static const verificationDetail = '/verification/:id';
-  static const notifications = '/notifications';
+  static const notifications = '/patient/alerts';
 
   // New service screens
   static const serviceHospitals = '/service/hospitals';

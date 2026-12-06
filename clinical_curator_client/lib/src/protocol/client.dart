@@ -10,6 +10,7 @@
 // ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
     as _i1;
 import 'package:serverpod_client/serverpod_client.dart' as _i2;
@@ -611,7 +612,11 @@ class EndpointAuth extends _i2.EndpointRef {
         {'id': id},
       );
 
-  /// Update user profile fields.
+  /// Update user-editable profile fields only.
+  ///
+  /// The client-supplied row is treated as a patch for a fixed allowlist;
+  /// privilege fields (`accountType`, `isVerified`, `isPractitioner`,
+  /// `passwordHash`, FHIR ids) can never be mass-assigned here.
   _i3.Future<_i5.UserAccount> updateProfile(_i5.UserAccount account) =>
       caller.callServerEndpoint<_i5.UserAccount>(
         'auth',
@@ -774,11 +779,10 @@ class EndpointFhirSync extends _i2.EndpointRef {
       );
 
   /// Admin-only. Deletes every FhirResourceRecord whose `patientReference`
-  /// matches one of the demo patient ids. The optional [adminEmail] is
-  /// cross-checked against `UserAccount.accountType == 'admin'` — if the
-  /// caller isn't an admin, the call throws. Pass `null` to bypass (trust
-  /// the transport, e.g. a local dev tool). Real RBAC middleware should
-  /// replace this once Serverpod Auth is fully wired.
+  /// matches one of the demo patient ids. The [adminEmail] is required and
+  /// cross-checked against `UserAccount.accountType == 'admin'`; there is no
+  /// null bypass. This is still client-asserted until session auth is wired,
+  /// so it must not be treated as a security boundary yet.
   _i3.Future<int> purgeDemoData({String? adminEmail}) =>
       caller.callServerEndpoint<int>(
         'fhirSync',
@@ -1266,8 +1270,6 @@ class EndpointWebrtcSignaling extends _i2.EndpointRef {
   );
 }
 
-/// This is an example endpoint that returns a greeting message through
-/// its [hello] method.
 /// {@category Endpoint}
 class EndpointGreeting extends _i2.EndpointRef {
   EndpointGreeting(_i2.EndpointCaller caller) : super(caller);
@@ -1275,7 +1277,6 @@ class EndpointGreeting extends _i2.EndpointRef {
   @override
   String get name => 'greeting';
 
-  /// Returns a personalized greeting message: "Hello {name}".
   _i3.Future<_i19.Greeting> hello(String name) =>
       caller.callServerEndpoint<_i19.Greeting>(
         'greeting',

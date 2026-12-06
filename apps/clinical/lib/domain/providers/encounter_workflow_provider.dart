@@ -47,17 +47,16 @@ class EncounterWorkflowNotifier extends StateNotifier<EncounterWorkflowState> {
 
   void _loadActiveEncounter() {
     final box = DatabaseService.encounters;
-    try {
-      final active = box.values.firstWhere(
-        (e) =>
-            e.status == EncounterStatus.inProgress.code && e.syncStatus != 2,
-      );
-      state = EncounterWorkflowState(
-        status: EncounterWorkflowStatus.active,
-        activeEncounter: active,
-      );
-    } catch (_) {
-      // No active encounter
+    for (final encounter in box.values) {
+      if (encounter.syncStatus == 2) continue;
+      if (EncounterStatus.tryFromCode(encounter.status) ==
+          EncounterStatus.inProgress) {
+        state = EncounterWorkflowState(
+          status: EncounterWorkflowStatus.active,
+          activeEncounter: encounter,
+        );
+        return;
+      }
     }
   }
 
@@ -78,6 +77,24 @@ class EncounterWorkflowNotifier extends StateNotifier<EncounterWorkflowState> {
 
     try {
       final box = DatabaseService.encounters;
+
+      // One active encounter per clinician/patient context: return the
+      // existing in-progress row instead of creating a duplicate that the
+      // finalize path could pick incorrectly.
+      for (final existing in box.values) {
+        if (existing.syncStatus != 2 &&
+            existing.patientRef == patientRef &&
+            existing.practitionerRef == practitionerRef &&
+            EncounterStatus.tryFromCode(existing.status) ==
+                EncounterStatus.inProgress) {
+          state = EncounterWorkflowState(
+            status: EncounterWorkflowStatus.active,
+            activeEncounter: existing,
+          );
+          return existing;
+        }
+      }
+
       final now = DateTime.now();
       final fhirId = 'enc-${now.millisecondsSinceEpoch}';
 
@@ -125,7 +142,14 @@ class EncounterWorkflowNotifier extends StateNotifier<EncounterWorkflowState> {
   Future<void> transitionTo(EncounterStatus next) async {
     final encounter = state.activeEncounter;
     if (encounter == null) return;
-    final current = EncounterStatus.fromCode(encounter.status);
+    final current = EncounterStatus.tryFromCode(encounter.status);
+    if (current == null) {
+      state = state.copyWith(
+        errorMessage:
+            'Encounter ${encounter.fhirId} has an invalid status: ${encounter.status}',
+      );
+      return;
+    }
     if (!current.canTransitionTo(next)) {
       throw EncounterStatusTransitionException(current, next);
     }
@@ -136,16 +160,42 @@ class EncounterWorkflowNotifier extends StateNotifier<EncounterWorkflowState> {
     await encounter.save();
   }
 
-  Future<void> finalizeEncounter({String? notes}) async {
-    final encounter = state.activeEncounter;
+  Future<void> finalizeEncounter({String? encounterId, String? notes}) async {
+    final EncounterLocal? encounter;
+    if (encounterId != null) {
+      EncounterLocal? match;
+      for (final row in DatabaseService.encounters.values) {
+        if (row.fhirId == encounterId) {
+          match = row;
+          break;
+        }
+      }
+      encounter = match;
+      if (encounter == null) {
+        state = state.copyWith(
+          errorMessage: 'Encounter $encounterId was not found.',
+        );
+        return;
+      }
+    } else {
+      encounter = state.activeEncounter;
+    }
     if (encounter == null) return;
 
-    final current = EncounterStatus.fromCode(encounter.status);
+    final current = EncounterStatus.tryFromCode(encounter.status);
+    if (current == null) {
+      state = state.copyWith(
+        status: EncounterWorkflowStatus.active,
+        errorMessage:
+            'Encounter ${encounter.fhirId} has an invalid status and cannot be finalized.',
+      );
+      return;
+    }
     if (!current.canTransitionTo(EncounterStatus.finished)) {
       state = state.copyWith(
         status: EncounterWorkflowStatus.active,
         errorMessage:
-            'Cannot finalize from ${current.code} — invalid FHIR transition.',
+            'Cannot finalize from ${current.code} - invalid FHIR transition.',
       );
       return;
     }
@@ -220,11 +270,18 @@ class EncounterWorkflowNotifier extends StateNotifier<EncounterWorkflowState> {
     final encounter = state.activeEncounter;
     if (encounter == null) return;
 
-    final current = EncounterStatus.fromCode(encounter.status);
+    final current = EncounterStatus.tryFromCode(encounter.status);
+    if (current == null) {
+      state = state.copyWith(
+        errorMessage:
+            'Encounter ${encounter.fhirId} has an invalid status and cannot be cancelled.',
+      );
+      return;
+    }
     if (!current.canTransitionTo(EncounterStatus.cancelled)) {
       state = state.copyWith(
         errorMessage:
-            'Cannot cancel from ${current.code} — invalid FHIR transition.',
+            'Cannot cancel from ${current.code} - invalid FHIR transition.',
       );
       return;
     }

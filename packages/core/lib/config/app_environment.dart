@@ -2,9 +2,8 @@ import 'app_config.dart';
 
 /// Compile-time / runtime environment configuration.
 ///
-/// Reads `ENV` from `.env` (via [AppConfig]) first, then falls back to
-/// `--dart-define=ENV=dev|staging|prod`. Both Flutter apps load the same
-/// `.env` at startup so this returns the same value in clinical + admin.
+/// Reads `ENV` through [AppConfig], whose precedence is
+/// `--dart-define` > optional `.env` > development default.
 enum Environment { dev, staging, prod }
 
 class AppEnvironment {
@@ -25,13 +24,6 @@ class AppEnvironment {
     final url = AppConfig.serverpodUrl;
     return url.endsWith('/') ? url.substring(0, url.length - 1) : url;
   }
-
-  /// FHIR R4 endpoint (dev uses public HAPI server).
-  static String get fhirBaseUrl => switch (current) {
-        Environment.dev => 'https://hapi.fhir.org/baseR4',
-        Environment.staging => 'https://api-staging.clinicalcurator.com/fhir',
-        Environment.prod => 'https://api.clinicalcurator.com/fhir',
-      };
 
   static bool get isDev => current == Environment.dev;
   static bool get isStaging => current == Environment.staging;

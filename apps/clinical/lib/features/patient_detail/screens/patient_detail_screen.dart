@@ -89,6 +89,12 @@ class PatientDetailScreen extends ConsumerWidget {
 
     return SubPageScaffold(
       title: 'Patient Detail',
+      trailing: [
+        IconButton.ghost(
+          icon: const Icon(LucideIcons.folder, size: 18),
+          onPressed: () => context.push('/patient-chart/$patientId'),
+        ),
+      ],
       child: SingleChildScrollView(
                 padding: const EdgeInsets.all(AppSpacing.xl),
                 child: Column(

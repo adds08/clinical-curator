@@ -1,5 +1,8 @@
 # Clinician Manual
 
+> **Status (2026-12-05):** UI walkthrough only. Server enforcement and some
+> services are not implemented. See [../FEATURE_TRACKER.md](../FEATURE_TRACKER.md).
+
 This guide covers the Doctor and Nurse experience in Clinical Curator — how
 to register, what appears in Doctor View, and how to manage patients,
 schedules, and consents day-to-day.

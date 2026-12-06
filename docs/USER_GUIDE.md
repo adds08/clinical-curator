@@ -1,5 +1,9 @@
 # Clinical Curator -- User Guide
 
+> **Status (2026-12-05):** this guide describes UI intent. Server-side
+> authorization, consent enforcement, and some integrations are not implemented.
+> See [FEATURE_TRACKER.md](FEATURE_TRACKER.md) for verified status.
+
 ## Demo Login Credentials
 
 | Email | Password | Role | What you can do |

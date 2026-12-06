@@ -16,17 +16,18 @@ void main() async {
   // Load .env (bundled as an asset — see pubspec.yaml `assets:`). Done
   // before anything that may read AppConfig (DB path, seed picker, the
   // Serverpod client provider).
+  // .env is optional and is not bundled as an asset. A clean checkout
+  // therefore falls back to --dart-define and development defaults.
   try {
     await dotenv.load(fileName: '.env');
   } catch (_) {
-    // Running without a .env file — AppConfig falls back to
-    // --dart-define values / hard-coded defaults.
+    // No .env asset - expected on a clean checkout.
   }
 
   await DatabaseService.initialize();
 
-  // ENV ∈ {mock, dev, staging, prod}. AppConfig.env checks .env first,
-  // then --dart-define=ENV=..., then defaults to 'dev'.
+  // ENV is one of {mock, dev, staging, prod}. AppConfig.env checks
+  // --dart-define first, then an optional .env, then defaults to 'dev'.
   final env = AppConfig.env;
   if (env == 'mock') {
     await MockSeed.seedIfEmpty();

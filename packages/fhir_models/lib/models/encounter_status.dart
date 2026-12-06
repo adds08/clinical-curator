@@ -26,6 +26,17 @@ enum EncounterStatus {
     );
   }
 
+  /// Non-throwing variant for persisted rows whose `status` may be blank or
+  /// hold a legacy/non-FHIR value. UI code should use this and surface a
+  /// validation error instead of crashing on stale data.
+  static EncounterStatus? tryFromCode(String? code) {
+    if (code == null) return null;
+    for (final status in EncounterStatus.values) {
+      if (status.code == code) return status;
+    }
+    return null;
+  }
+
   bool canTransitionTo(EncounterStatus next) {
     if (next == cancelled) {
       return this != finished && this != cancelled;

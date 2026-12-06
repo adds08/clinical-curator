@@ -10,6 +10,7 @@ import 'package:cc_data/database/isar_service.dart';
 import 'package:cc_core/router/route_names.dart';
 import 'package:cc_core/theme/clinical_colors.dart';
 import 'package:cc_core/theme/surface_theme.dart';
+import 'package:cc_core/widgets/health_ui.dart';
 import 'package:cc_fhir_models/collections/appointment_collection.dart';
 import 'package:cc_fhir_models/collections/fhir_resource_collection.dart';
 import '../../../domain/providers/auth_provider.dart';
@@ -41,41 +42,98 @@ class DoctorDashboardScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Greeting + sync chip
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+              _DashTopBar(doctorName: doctorName),
+              const SizedBox(height: 16),
+              HealthHero(
+                padding: const EdgeInsets.all(22),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
                       children: [
-                        Text('Good morning,',
-                            style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                                color: colors.mutedForeground)),
-                        const SizedBox(height: 2),
-                        Text('Dr. $doctorName',
-                            style: TextStyle(
-                                fontSize: 24,
-                                fontWeight: FontWeight.w700,
-                                color: colors.foreground,
-                                letterSpacing: -0.3)),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('TODAY AT A GLANCE',
+                                  style: TextStyle(
+                                      color:
+                                          Colors.white.withValues(alpha: 0.65),
+                                      fontSize: 9.5,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 1.2)),
+                              const SizedBox(height: 6),
+                              Text('Good morning, Dr. $doctorName',
+                                  style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: -0.5,
+                                      height: 1.1)),
+                              const SizedBox(height: 4),
+                              Text(
+                                  'You have ${opdAppts.length} OPD visits and '
+                                  '${todayAppts.length} appointments today.',
+                                  style: TextStyle(
+                                      color:
+                                          Colors.white.withValues(alpha: 0.75),
+                                      fontSize: 12,
+                                      height: 1.4)),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 7,
+                                height: 7,
+                                decoration: const BoxDecoration(
+                                  color: HealthPalette.mint,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              const SizedBox(width: 5),
+                              const Text('On duty',
+                                  style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w700)),
+                            ],
+                          ),
+                        ),
                       ],
                     ),
-                  ),
-                  const SyncChip(),
-                ],
+                    const SizedBox(height: 20),
+                    Row(
+                      children: [
+                        Expanded(
+                            child: _HeroStat(
+                                value: '$patientCount', label: 'Patients')),
+                        const SizedBox(width: 10),
+                        Expanded(
+                            child: _HeroStat(
+                                value: '${opdAppts.length}',
+                                label: 'OPD today')),
+                        const SizedBox(width: 10),
+                        Expanded(
+                            child: _HeroStat(
+                                value: '$completedCount',
+                                label: 'Completed')),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-
-              const SizedBox(height: 24),
-              _StatsRow(
-                patientCount: patientCount,
-                opdCount: opdAppts.length,
-                completedCount: completedCount,
-              ),
-
-              const SizedBox(height: 32),
+              const SizedBox(height: 28),
               _TodaysSchedule(appointments: todayAppts),
 
               const SizedBox(height: 32),
@@ -96,93 +154,78 @@ class DoctorDashboardScreen extends ConsumerWidget {
 
 // ─────────────────────────────────────────────────────────────────────────────
 
-class _StatsRow extends StatelessWidget {
-  final int patientCount;
-  final int opdCount;
-  final int completedCount;
-  const _StatsRow({
-    required this.patientCount,
-    required this.opdCount,
-    required this.completedCount,
-  });
+class _DashTopBar extends StatelessWidget {
+  final String doctorName;
+  const _DashTopBar({required this.doctorName});
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Row(
       children: [
+        Avatar(
+          initials: Avatar.getInitials(doctorName),
+          size: 42,
+          backgroundColor: const Color(0xFFDBEAFE),
+        ),
+        const SizedBox(width: 11),
         Expanded(
-            child: _StatCard(
-                icon: LucideIcons.users,
-                value: '$patientCount',
-                label: 'Patients',
-                bg: colors.oxygenBg,
-                iconColor: colors.primary)),
-        const SizedBox(width: 12),
-        Expanded(
-            child: _StatCard(
-                icon: LucideIcons.calendarDays,
-                value: '$opdCount',
-                label: 'OPD Today',
-                bg: colors.stepsBg,
-                iconColor: colors.success)),
-        const SizedBox(width: 12),
-        Expanded(
-            child: _StatCard(
-                icon: LucideIcons.circleCheck,
-                value: '$completedCount',
-                label: 'Completed',
-                bg: colors.sleepBg,
-                iconColor: const Color(0xFF7C3AED))),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Clinician workspace',
+                  style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.2)),
+              Text('Dr. $doctorName',
+                  style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                      color: colors.mutedForeground)),
+            ],
+          ),
+        ),
+        const SyncChip(),
       ],
     );
   }
 }
 
-class _StatCard extends StatelessWidget {
-  final IconData icon;
+class _HeroStat extends StatelessWidget {
   final String value;
   final String label;
-  final Color bg;
-  final Color iconColor;
-  const _StatCard(
-      {required this.icon,
-      required this.value,
-      required this.label,
-      required this.bg,
-      required this.iconColor});
+  const _HeroStat({required this.value, required this.label});
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.all(16),
-      decoration:
-          BoxDecoration(color: bg, borderRadius: BorderRadius.circular(16)),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: iconColor, size: 20),
-          const SizedBox(height: 12),
           Text(value,
-              style: TextStyle(
+              style: const TextStyle(
+                  color: Colors.white,
                   fontSize: 22,
-                  fontWeight: FontWeight.w700,
-                  color: colors.foreground)),
-          const SizedBox(height: 2),
+                  fontWeight: FontWeight.w800,
+                  height: 1)),
+          const SizedBox(height: 3),
           Text(label,
               style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: colors.mutedForeground)),
+                  color: Colors.white.withValues(alpha: 0.7),
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600)),
         ],
       ),
     );
   }
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-
 class _TodaysSchedule extends StatelessWidget {
   final List<AppointmentLocal> appointments;
   const _TodaysSchedule({required this.appointments});

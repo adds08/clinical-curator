@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:serverpod/serverpod.dart';
 
 import '../errors/app_exceptions.dart';
@@ -127,26 +129,27 @@ class AdminEndpoint extends Endpoint {
     final today = DateTime.now();
     final dayStart = DateTime(today.year, today.month, today.day);
     final dayEnd = dayStart.add(const Duration(days: 1));
-    int appointmentsToday = 0;
-    try {
-      appointmentsToday = await Appointment.db.count(
-        session,
-        where: (t) =>
-            t.scheduledAt.between(dayStart, dayEnd),
-      );
-    } catch (_) {
-      appointmentsToday = 0;
-    }
+    final appointmentsToday = await Appointment.db.count(
+      session,
+      where: (t) => t.scheduledAt.between(dayStart, dayEnd),
+    );
 
-    // Active encounters.
-    int activeEncounters = 0;
-    try {
-      activeEncounters = await Encounter.db.count(
-        session,
-        where: (t) => t.status.equals('in-progress'),
-      );
-    } catch (_) {
-      activeEncounters = 0;
+    // Active encounters come from the canonical FHIR store (the dedicated
+    // Encounter table is a workflow projection that seed does not populate).
+    final encounterRows = await FhirResourceRecord.db.find(
+      session,
+      where: (t) => t.resourceType.equals('Encounter'),
+    );
+    var activeEncounters = 0;
+    for (final row in encounterRows) {
+      try {
+        final json = jsonDecode(row.jsonData);
+        if (json is Map && json['status'] == 'in-progress') {
+          activeEncounters++;
+        }
+      } catch (_) {
+        // Ignore malformed rows rather than reporting a false negative.
+      }
     }
 
     return {

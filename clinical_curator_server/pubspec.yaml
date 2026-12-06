@@ -4,7 +4,7 @@ description: Starting point for a Serverpod server.
 # homepage: https://www.example.com
 
 environment:
-  sdk: '^3.8.0'
+  sdk: '^3.9.0'
 
 dependencies:
   serverpod: 3.4.5
@@ -29,9 +29,9 @@ serverpod:
     flutter_build:
       windows: >-
         (if exist web\app rmdir /S /Q web\app)
-        & cd /D ..\clinical_curator_flutter
+        & cd /D ..\apps\clinical
         && flutter build web --base-href /app/ --wasm
-        && xcopy /E /I /Y build\web ..\clinical_curator_server\web\app
+        && xcopy /E /I /Y build\web ..\..\clinical_curator_server\web\app
       posix: |
-        cd ../clinical_curator_flutter
-        flutter build web --base-href /app/ --wasm --output ../clinical_curator_server/web/app
+        cd ../apps/clinical
+        flutter build web --base-href /app/ --wasm --output ../../clinical_curator_server/web/app

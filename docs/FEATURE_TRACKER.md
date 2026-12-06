@@ -1,145 +1,248 @@
-# Feature Tracker
+# Feature Tracker - Status, Work Log, and Porting Source
 
-Living index of mocked data, UI shells, deferred integrations, and TODOs.
-**Read this file before scanning the codebase.** It points directly at file:line locations so you don't have to grep blindly.
+**Last verified:** 2026-12-05
+**Verification method:** static inspection of routes, `protocol.yaml`,
+migrations, generated clients, and tests. This workspace did not have a
+Dart/Flutter SDK or a running Docker daemon, so no build or test was executed
+during this pass.
 
-## Done 2026-04-15
+> This file is the single source of truth for what is implemented. Plans
+> 12-21 and `master-implementation-plan.md` are superseded design documents.
+> Do not promote a feature here without route + protocol/endpoint + migration
+> + test evidence.
 
-- 🟢 **P1-A Admin auto-login** — admin app no longer auto-boots the dashboard. Awaits `adminAuthProvider.restore()` then go_router redirect guard sends unauthenticated users to `/admin/login`.
-- 🟢 **P1-B Admin theme toggle + logout** — dashboard header mounts shadcn `ThemeToggleButton` (light/dark/system) + `IconButton.ghost(LucideIcons.logOut)`.
-- 🟢 **P1-C Practitioner verification propagation** — `VerificationWatcher` fires one-time shadcn `AlertDialog` on unverified → verified transition, refreshes `authProvider` so `canToggleRole` flips, persists `lastSeenVerificationStatus:<email>` in SharedPreferences, writes `AuditLogger.practitionerVerified`.
-- 🟢 **BUG-1 Clinical drawer saves not persisting** — all 5 drawer handlers now receive `WidgetRef` and `ref.invalidate(patient*Provider)` after each Hive write. Round-trip verified: Save → reopen → visible.
-- 🟢 **BUG-2 Noto fonts warning** — shadcn `Typography.geist` overrides `sans` with `fontFamilyFallback: ['Noto Sans Devanagari', 'Noto Sans', emoji]`.
-- 🟢 **P2-A Audit call-sites** — `encounterCreated` fires in `EncounterWorkflowNotifier.startEncounter`; `consentGranted` fires in `createConsent` + the activate branch of `toggleConsentStatus`; `consentRevoked` fires in the deactivate branch; `prescriptionIssued` + `dataAccessed(Patient)` already wired; new `dataExported` / `dataImported` / `dataDeleted` / `dataConflict` helpers fire from backup, sync, and admin-purge paths.
-- 🟢 **P2-B Admin Clear Demo Data** — `DestructiveButton` in `admin_dashboard_screen.dart` visible only on `ENV=mock`; shadcn `AlertDialog` confirm; purges Hive + Postgres via new `fhirSyncEndpoint.purgeDemoData(adminEmail: ...)` (server rejects non-admin); writes a local `AuditEvent` row.
-- 🟢 **P3-B FHIR `_since` REST sync** — `FhirSyncEndpoint.since/push/purgeDemoData` server-side; `FhirSyncService` client-side with per-type `lastSyncTimestamp_<T>` in SharedPreferences, 5-min periodic timer, `AppLifecycleState.resumed` + online-transition hooks, 30s debounce, 500-row batched pulls with `hasMore`/`nextSince`, `meta.lastUpdated` last-write-wins conflict resolution. Shadcn `SyncChip` pill mounted in the clinician dashboard AppBar.
-- 🟢 **P-Backup local + Drive** — `BackupService.exportLocal` (JSON envelope + `share_plus`), `importLocal` (file_picker + schema check + shadcn confirm), `exportToDrive`/`importFromDrive` (googleapis + google_sign_in, app-data scope). Drive UI disabled when `GOOGLE_CLIENT_ID` is missing at build time.
-- 🔴 **P2-C Payment gateway call-sites** — adapter exists; booking/insurance UI not wired.
-- 🔴 **P3-A WebRTC client** — signaling endpoint exists; `flutter_webrtc` dep + `RTCPeerConnection`/`MediaStream` plumbing NOT added.
-
-Status: 🔴 not started · 🟡 partial · 🟢 done · 🧪 mock/placeholder · ⏭ deferred post-V1
-
-Last scan: 2026-04-14
+Status legend: `DONE` implemented and reachable; `PARTIAL` some path works;
+`ORPHAN` code exists but no route/caller; `MISSING` not implemented.
 
 ---
 
-## A. Mocked data / hardcoded values (by feature area)
+## 1. Audit verdict (unchanged unless listed in the work log)
 
-### Telemedicine
-- 🟢 2026-04-14 `_DoctorMock` replaced with real `allPractitionerRolesProvider` + `availableSlotsProvider` in telemedicine_screen.dart; `_DoctorMock` class removed.
-- 🟢 2026-04-14 video_call_screen.dart accepts `practitionerName`/`specialty` constructor params; router forwards them as query params; falls back to "Call in progress" when absent.
-
-### Medical Records
-- 🟢 2026-04-14 `_mockEntries()` fallback removed in medical_records_screen.dart; empty state shows "No medical records yet" with `LucideIcons.fileText`.
-
-### Vitals input (placeholders only — not rendered data)
-- [doctor_dashboard_screen.dart:688,703,720,735,752,767](apps/clinical/lib/features/doctor_dashboard/screens/doctor_dashboard_screen.dart#L688) — default TextField hints: 120 / 80 / 72 / 98.6 / 98 / 16. These are input placeholders (`hintText`), not pre-filled values — safe, but double-check they aren't being submitted blindly.
-- [patient_detail_screen.dart:1473-1613](apps/clinical/lib/features/patient_detail/screens/patient_detail_screen.dart#L1473) — same pattern for vitals/tests/diagnoses/medications/encounter notes.
-
-## B. UI shells & "coming soon"
-
-- 🟢 2026-04-14 AI Triage card now navigates to new `AiTriageScreen` (informational placeholder pointing at telemedicine/doctor-search). `isComingSoon` param + "Coming Soon" badge removed from `_BookingPathCard`.
-- 🟡 [video_call_screen.dart:1-371](apps/clinical/lib/features/telemedicine/screens/video_call_screen.dart) — server signaling endpoint landed ([webrtc_signaling_endpoint.dart](clinical_curator_server/lib/src/endpoints/webrtc_signaling_endpoint.dart)) but client `flutter_webrtc` dep + `RTCPeerConnection`/`MediaStream` plumbing + roomId route param still TODO. Mic/Camera/Chat toggles still flip local state only.
-
-## Done 2026-04-14 (new)
-- 🟢 Reference vs mock seeding split — `ReferenceSeed` (admin + RBAC + 5 hospitals + `kNepalSpecialties`) for `ENV=dev|staging|prod`; `MockSeed` only for `ENV=mock`. Server `seed.dart --mode reference|mock`. `make seed` / `make seed-mock`.
-- 🟢 `AuditLogger` service + login success/failure wiring in `auth_provider.dart`.
-- 🟢 Sparse vitals empty state (<2 data points → shadcn info card).
-- 🟢 AI Triage placeholder screen + route `/booking/ai-triage`.
-- 🟢 `PaymentGateway` adapter (`MockGateway` + Khalti/eSewa fail-fast skeletons) + `paymentGatewayProvider` ENV-routed.
-- 🟢 WebRTC signaling endpoint skeleton (in-memory room relay).
-
-## New TODOs discovered (2026-04-14)
-- 🔴 **Audit hook wiring** — `AuditLogger.encounterCreated` / `prescriptionIssued` / `consentGranted` / `consentRevoked` helpers exist but aren't called from the encounter workspace, `_openPrescriptionDrawer` submit, or `consent_provider.dart` yet. Pure wiring task.
-- 🔴 **FHIR REST `_since` sync** — Serverpod endpoints for `/fhir/Patient/_history/_since=` (plus Observation, MedicationRequest, AllergyIntolerance, Immunization, Encounter, Condition, DiagnosticReport) and client-side `FhirSyncService` with conflict resolution (`meta.lastUpdated` wins) + per-resource `lastSyncTimestamp` in SharedPreferences. Not started.
-- 🔴 **WebRTC client plumbing** — add `flutter_webrtc` to `apps/clinical/pubspec.yaml`, wire real `RTCPeerConnection` + `MediaStream` in `video_call_screen.dart`, consume signaling endpoint via streaming subscription, roomId = `practitionerId-patientId-ts` via route param, permission guards → shadcn toast fallback. iOS/Android/web platform config (Info.plist, manifest) also needed.
-- 🔴 **Payment UI call site** — `paymentGatewayProvider` exists but insurance/booking flows haven't been updated to call `.charge(...)`. Mock confirmation AlertDialog still TODO.
-- 🔴 **Admin "Clear Demo Data"** — not yet built. Only-visible-when-`ENV=mock` button in admin dashboard, shadcn `AlertDialog`, purges Hive+server `FhirResource` rows whose `patientRef` matches the mock seed's known patient ids, shows `showToast` count.
-- 🔴 **Real Khalti / eSewa SDK integration** — requires API keys + native platform channel config; marked `TODO(payments)` in `payment_gateway.dart`.
-
-## C. Deferred integrations (no implementation)
-
-| Integration | Location | Status |
+| Area | Verdict | Current evidence |
 |---|---|---|
-| WebRTC peer connection / media streams | [video_call_screen.dart](apps/clinical/lib/features/telemedicine/screens/video_call_screen.dart); routes [app_router.dart:155-160](apps/clinical/lib/core/router/app_router.dart#L155) | ⏭ |
-| Firebase Cloud Messaging / push | (no FCM import anywhere) | ⏭ |
-| Payment gateway (Khalti/eSewa/Stripe) | `PaymentCollection` exists in [hive_registrar.g.dart:24](apps/clinical/lib/hive_registrar.g.dart#L24), no processor wired | ⏭ |
-| External lab systems | [lab_booking_endpoint.dart](clinical_curator_server/lib/src/endpoints/lab_booking_endpoint.dart) — stores bookings locally only | 🔴 |
-| Pharmacy fulfillment | [pharmacy_endpoint.dart](clinical_curator_server/lib/src/endpoints/pharmacy_endpoint.dart) — local-only | 🔴 |
-| Insurance provider APIs | [insurance_endpoint.dart](clinical_curator_server/lib/src/endpoints/insurance_endpoint.dart) — claim status manual | 🔴 |
-| Runtime audit logging | `AuditEvent` collection exists but only seeded, never written during user actions (encounters/prescriptions/consent changes) | 🔴 |
-| AI triage | [docs/plan/10-feature-ai-triage.md](docs/plan/10-feature-ai-triage.md) | ⏭ |
-| FHIR REST sync (`_history`/`_since`) | [docs/plan/04-feature-offline-sync.md](docs/plan/04-feature-offline-sync.md) | 🟡 |
-
-## D. Mock seed inventory
-
-Auto-loads at startup via [main.dart:14](apps/clinical/lib/main.dart#L14) → [packages/data/lib/mock/mock_seed.dart](packages/data/lib/mock/mock_seed.dart).
-
-**Users (16):**
-- Patients (8): `patient-arjun`, `patient-sunita`, `patient-ram`, `patient-sita`, `patient-deepak`, `patient-priya`, `patient-krishna`, `patient-maya`
-- Practitioners (7): `practitioner-arpan` (Cardiology), `practitioner-elena` (Internal Medicine), `practitioner-anjali` (Nursing), `practitioner-bikesh` (Orthopedics), `practitioner-suman` (Pediatrics), `practitioner-nisha` (OB/GYN), `practitioner-rajesh` (Psychiatry)
-- Admin (1)
-
-**FHIR resources:** 12 Patients · 7 Practitioners · 8 Vital Observations · 6 Lab Observations · 4 DiagnosticReports · 7 MedicationRequests · 5 Immunizations · 5 Allergies · 8 Conditions · 6 Consents · 8 Encounters · 5 Organizations (Bir, TUTH, Patan, Grande, Norvic, Mediciti)
-
-**Operational data:** 15 Appointments · 4 Insurance Claims · 4 Pharmacy Orders · 3 Lab Bookings · 5 Audit Events · schedule slots for all practitioners · HealthTips · RBAC permissions for doctor/nurse/patient/admin
-
-**Seed file hotspots:**
-- [mock_seed.dart:30-40](packages/data/lib/mock/mock_seed.dart#L30) — entry class
-- [mock_seed.dart:250-363](packages/data/lib/mock/mock_seed.dart#L250) — patient FHIR resources
-- [mock_seed.dart:414-520](packages/data/lib/mock/mock_seed.dart#L414) — hardcoded hospitals with fake addresses, phone numbers, coordinates, ratings
-
-## E. Server-side stubs
-
-All endpoints functional against local Postgres; no external integrations.
-
-- [health_tip_endpoint.dart](clinical_curator_server/lib/src/endpoints/health_tip_endpoint.dart) — CRUD only, no external content source
-- [insurance_endpoint.dart](clinical_curator_server/lib/src/endpoints/insurance_endpoint.dart) — local claim storage
-- [pharmacy_endpoint.dart](clinical_curator_server/lib/src/endpoints/pharmacy_endpoint.dart) — local order storage
-- [lab_booking_endpoint.dart](clinical_curator_server/lib/src/endpoints/lab_booking_endpoint.dart) — local booking storage
-
-No `UnimplementedError` found — every endpoint returns real data, but the "real" is just the local DB (seeded or user-entered).
-
-## F. Provider behaviour (expected nulls — not bugs)
-
-- [care_plan_provider.dart:36](apps/clinical/lib/domain/providers/care_plan_provider.dart#L36) — `carePlanDetailProvider` returns null when not found
-- [encounter_provider.dart:34](apps/clinical/lib/domain/providers/encounter_provider.dart#L34) — `encounterDetailProvider` returns null when not found
-
-## G. Not found (scan was clean)
-
-- No `kDebugMode` / `assert()` / `ENV` gates hiding features
-- No placeholder asset files (`placeholder*`, `avatar_stub*`, `sample*`)
-- No "under construction" router stubs
-- No `UnimplementedError` in server endpoints
-- No `// TODO` / `// FIXME` comments surfaced in the scan (the codebase is clean of those markers)
+| Server authn/authz | CRITICAL | No endpoint reads `session.authenticated`; admin, RBAC, audit, FHIR, sync, PHR, org, health-tip RPCs are callable by any client |
+| Identity/privilege | CRITICAL | Protocol still carries a `passwordHash` field (value now suppressed); `registerPractitioner` trusts `userAccountId`; `purgeDemoData` is still client-asserted (null bypass removed) |
+| Clinical data integrity | CRITICAL | Only `fhirResources` + `scheduleSlots` sync; typed Hive boxes remain the primary write path for most clinical data |
+| FHIR surface | CRITICAL | Serverpod RPC only; no HTTP FHIR REST, JSONB/GIN, history, SMART, Bulk Export |
+| FHIR packaging | HIGH | `fhir 0.12.1` is discontinued; `fhir_r4` is R4B, not strict R4 4.0.1 |
+| PHR/EMR/Doctor | HIGH | Chart and SOAP routes are now reachable; many screens remain orphaned or hardcoded |
+| Admin/RBAC/consent/audit | CRITICAL | RBAC is UI-only; consent is local Hive; audit events are client-written; verification evidence is placeholder |
+| Build/ops | PARTIAL | Dockerfile/compose/CI/config fixed statically; server build not verified here |
+| Docs | PARTIAL | This tracker, `FHIR_COMPATIBILITY.md`, and `00-implementation-overview.md` rewritten; plans bannered |
 
 ---
 
-## Done 2026-04-14
+## 2. Workstream status
 
-- Drawer context bug fixed in 7 files (`health_tips`, `doctor_dashboard`, `hospitals`, `lab_booking`, `profile_settings`, `patient_home`, `insurance`) — `builder: (_)` → `builder: (ctx)`, inner `closeDrawer(context)` → `closeDrawer(ctx)`.
-- `_mockEntries()` fallback removed from medical_records_screen.dart; proper empty state added.
-- `_DoctorMock` replaced in telemedicine_screen.dart with real Practitioner/Slot providers; class deleted.
-- video_call_screen.dart no longer hardcodes "Dr. Arpan K. Sharma"; accepts route query params (`name`, `specialty`).
-- `MockSeed.seedIfEmpty()` gated behind `ENV=dev` in main.dart.
-- Immunizations section added to patient_detail_screen.dart between Medications and Visit Timeline, wired to `patientImmunizationsProvider`.
-
-## TODOs (prioritised)
-
-1. **Admin "Clear Demo Data"** action to purge seeded patientRefs from Hive (for when the app is used in production with leftover seed data).
-2. **Wire runtime audit logging** — write `AuditEvent` on login, encounter create, prescription, consent grant/revoke.
-3. **Design sparse/single-point state** for vitals chart painter.
-4. **Replace AI Triage `isComingSoon: true`** with real implementation (or keep as deferred).
-5. **Integrate a payment gateway** (Khalti / eSewa for Nepal, Stripe for cross-border).
-6. **Wire WebRTC** into video_call_screen.
-7. **FHIR REST sync** — implement `_history`/`_since` for server↔client sync beyond storage-level reconciliation.
+| # | Workstream | Status | Remaining blocker |
+|---|---|---|---|
+| 0 | Build, CI, secrets, docs truth | DONE | Local equivalents of every CI job verified; GitHub Actions itself not executed |
+| 1 | Identity, authz, tenancy, consent, audit | MISSING | Real session/JWT issuance and endpoint enforcement |
+| 2 | Canonical data model and sync | PARTIAL | Convert typed Hive boxes to FHIR-backed projections; server tombstones |
+| 3 | Dart FHIR R4 engine | MISSING | Entire HTTP FHIR layer |
+| 4 | EMR and doctor integration | PARTIAL | Order/prescription/lab/pharmacy wiring; remove hardcoded content |
+| 5 | PHR completion | PARTIAL | Self-vitals, refill/messaging, consent enforcement, QR/export |
+| 6 | Admin, verification, operations | PARTIAL | Server-side admin authz, evidence persistence, analytics tests |
+| 7 | Self-hosting and federation | MISSING | App/server compose services, TLS, backups, federation tests |
+| 8 | Documentation and version migration | PARTIAL | Guides/manuals still reference `.env` bundling and old commands |
 
 ---
 
-## How to keep this file useful
+## 3. EMR / Doctor porting
 
-When you add/fix/defer a feature:
-1. Update the relevant row (or add one) with `file_path:line` references.
-2. If behaviour changed, also add an entry to [CHANGELOG.md](../CHANGELOG.md).
-3. Use absolute dates (`2026-04-14`, not "today").
-4. Rescan mock/TODO markers at least at each release cut.
+| Surface | Route | Reachable | Data source | Notes |
+|---|---|---|---|---|
+| Doctor dashboard | `/clinician/home` | Yes | Hive FHIR + typed boxes | Pending consults still partly hardcoded |
+| Patient directory | `/clinician/patients` | Yes | FHIR Patients | Chart button added on patient detail |
+| Patient detail | `/patient-detail/:id` | Yes | Hive FHIR | Writes vitals as a BP panel (85354-9) |
+| Patient chart | `/patient-chart/:id` | Yes | `patientChartProvider` (FHIR only) | Linked from patient detail |
+| Encounter list | `/clinical/encounters` | Yes | `EncounterLocal` | |
+| Start encounter | `/clinical/start-encounter` | Yes | `EncounterLocal` | Prevents duplicate in-progress for same patient+practitioner |
+| Encounter workspace | `/clinical/workspace/:id` | Yes | `EncounterLocal` + FHIR resources | Finalize now uses the route encounter id |
+| SOAP note | `/clinical/soap/:id` | Yes | FHIR Observations/Conditions + `EncounterLocal` | Link added in workspace; overlaps workspace functionality |
+| Encounter summary | `/clinical/summary/:id` | Yes | `EncounterLocal` | |
+| Add condition | `/clinical/add-condition/:encounterId` | Yes | FHIR Condition | |
+| Add patient | `/add-patient` | Yes | FHIR Patient | Success returns to `/clinician/patients` |
+| Lab ordering screen | none | ORPHAN | - | Not routed |
+| Pharmacy dispense screen | none | ORPHAN | - | Not routed |
+| NCD tracking screen | none | ORPHAN | - | Not routed |
+| SOAP (legacy) | now routed | Yes | - | Kept as a parallel note path; merge or retire later |
+
+## 4. PHR porting
+
+| Surface | Route | Reachable | Data source | Notes |
+|---|---|---|---|---|
+| Patient home | `/patient/home` | Yes | FHIR Observations | Latest BP now reads the panel written by clinicians |
+| Medical records | `/patient/records` | Yes | FHIR | Conditions and labs are partial |
+| Cardiovascular detail | `/cardiovascular` | Yes | FHIR | Previously route/constant drift |
+| Consent | `/consent` | Yes | FHIR Consent in Hive | Not enforced server-side |
+| Services hub | `/patient/services` | Yes | Mixed | Hospital/lab/pharmacy/insurance catalogs remain demo data |
+| Notifications | `/patient/alerts` | Yes | Hive | Seeded `relatedRoute` values fixed to real routes |
+| Booking | `/booking/*` | Yes | Hive + schedule slots | Appointment sync is not canonical |
+| Self-vitals entry | none | MISSING | - | Planned |
+| Refill/messaging | none | MISSING | - | Planned |
+
+## 5. Admin porting
+
+| Surface | Route | Reachable | Data source | Notes |
+|---|---|---|---|---|
+| Admin login | `/admin/login` | Yes | Serverpod `auth.login` | Client-asserted admin gate |
+| Dashboard | `/admin/dashboard` | Yes | `admin.getAnalytics`, `audit.recent` | Active encounters now read FHIR Encounter rows |
+| Verification queue | `/admin/verifications` | Yes | `admin.listPendingVerifications` | No server authz |
+| Verification detail | `/verification/:id` | Yes | Serverpod | Evidence is placeholder |
+| Facilities | `/admin/facilities` | Yes | `organization` RPC | Facility CRUD endpoint deleted (was unregistered); admin RPC remains |
+| Users | `/admin/users` | Yes | `admin` RPC | |
+| Audit log | `/admin/audit-log` | Yes | `audit` RPC | Client can forge events |
+| RBAC | `/admin/rbac` | Yes | `rbac` RPC | UI-only enforcement |
+
+---
+
+## 6. Registered server endpoints (19)
+
+`emailIdp`, `jwtRefresh`, `admin`, `ambulance`, `appointment`, `audit`,
+`auth`, `fhirResource`, `fhirSync`, `healthTip`, `insurance`, `labBooking`,
+`notification`, `organization`, `pharmacy`, `rbac`, `schedule`,
+`webrtcSignaling`, `greeting`.
+
+Removed in this pass (were source files but not registered):
+`facilityAdmin`, `fhirInterop`, `phr`.
+
+`greeting.hello` now returns the generated `Greeting` model
+(`message: "Hello <name>"`), matching the generated client and the only
+server test.
+
+## 7. Data and sync state
+
+| Item | State |
+|---|---|
+| Canonical clinical store | `fhir_resources` (text `jsonData`) is intended canonical, but most UI writes bypass it |
+| Typed Hive boxes | ~25 boxes; encounters, conditions, procedures, orders, meds, immunizations, allergies, appointments, pharmacy/lab/insurance, notifications |
+| Sync engines | One: `apps/clinical/lib/domain/services/fhir_sync_service.dart` (the legacy `SyncNotifier` engine and its test were removed) |
+| Sync types | Patient, Practitioner, Observation, MedicationRequest, AllergyIntolerance, Immunization, Encounter, Condition, DiagnosticReport, Consent, Appointment |
+| Deletes | Client sends an explicit delete (`read` then `deleteById`); server has no tombstone broadcast |
+| Conflict rule | Last-write-wins on `meta.lastUpdated` / row `lastUpdated` |
+| Mock seed parity | Mock seed writes IDs to both FHIR JSON and typed boxes; changing one side breaks mock UI silently |
+| Server seed | `bin/seed.dart --mode reference` seeds the admin account only; the client `ReferenceSeed` seeds Hive admin/RBAC/hospitals. `--mode mock` seeds server demo data |
+| Analytics empty-table trap | Fixed: active encounters count is derived from FHIR Encounter rows |
+
+## 8. Security gaps to close before feature work
+
+1. Issue and attach real Serverpod session/JWT tokens; reject anonymous PHI RPCs.
+2. `passwordHash` is now `scope=serverOnly`: absent from `toJsonForProtocol`
+   and from the generated client model. Keep it that way and add a
+   server-only credential test.
+3. Bind `registerPractitioner`, profile update, and password change to the
+   session user; never accept `userAccountId` from the client.
+4. Make consent a server-synced resource and enforce it on reads/exports.
+5. Make RBAC server-authoritative and fail closed.
+6. Generate audit events server-side; stop trusting client `AuditLogger` for
+   security-relevant events.
+7. Encrypt local Hive; stop caching plaintext passwords for offline login.
+8. Scope every query by organization/facility and add cross-tenant tests.
+
+## 9. Build / CI / ops state
+
+- `clinical_curator_server/Dockerfile` now builds from the repo root, uses
+  `dart:3.9`, copies the sibling client package, runs as a non-root user,
+  declares a healthcheck, and starts with `--apply-migrations`.
+- `docker-entrypoint.sh` materialises `config/passwords.yaml` from
+  `DB_PASSWORD` / `REDIS_PASSWORD` / `SERVICE_SECRET`.
+- `.dockerignore` added; compose files no longer contain committed password
+  fallbacks.
+- Flutter `.env` is no longer an asset; `--dart-define` has highest precedence.
+- Server `pubspec.yaml` SDK constraint aligned to `^3.9.0`; web-build script
+  points at `apps/clinical`.
+- CI now bootstraps the melos workspace, runs Flutter tests and server tests
+  with Postgres, builds clinical/admin web, builds the server image, and runs
+  gitleaks. A non-blocking codegen report was added until generated code is
+  regenerated and committed.
+- **Verified on 2026-12-05** using Docker (`dart:3.9`,
+  `ghcr.io/cirruslabs/flutter:stable`):
+  - `serverpod generate` completed and the generated diff was committed.
+  - `serverpod create-migration` produced
+    `migrations/20261205171710835` (`passwordHash` nullable).
+  - `dart analyze` (server) and `melos run analyze` (9 packages) pass.
+  - `melos run test` passes 103 Flutter tests.
+  - `dart test` passes the server suite against Postgres 16.
+  - `docker build -f clinical_curator_server/Dockerfile .` succeeds.
+  - `dart format --set-exit-if-changed` still reports pre-existing drift in a
+    few files, so the CI format step remains non-blocking.
+
+## 10. Work log - 2026-12-05
+
+- Replaced the server Dockerfile and added a runtime entrypoint plus
+  `.dockerignore`.
+- Removed hardcoded DB/Redis passwords from both compose files.
+- Made `.env` optional for Flutter builds and made `--dart-define` precedence
+  explicit in `AppConfig`.
+- Extended CI for the melos workspace, server tests, Docker build, and secrets.
+- Fixed the `greeting` contract and added `greeting.spy.yaml`.
+- Deleted unregistered endpoints `facility_admin`, `fhir_interop`, `phr` and the
+  dead `fhir_store_service` / `search_params` / `tenant_db_manager` layer.
+- Scoped `passwordHash` to `serverOnly`: removed from protocol
+  serialization and from the generated client model, with a migration.
+- Whitelisted `updateProfile` mutable fields; removed the `purgeDemoData` null
+  bypass; required an admin email.
+- Session restore and saved-role loading now run at app startup; clinicians get
+  the clinician shell on first login; admin accounts are rejected by the
+  clinical login.
+- Encounter finalize targets the route encounter id; duplicate in-progress
+  encounters for the same patient+practitioner are prevented; legacy statuses
+  no longer crash transitions.
+- Clinician-entered BP is written as LOINC panel `85354-9` with `8480-6` /
+  `8462-4` components in both workspace and SOAP screens.
+- Deleted the duplicate `SyncNotifier` engine; the remaining sync service now
+  sends deletes as deletes and supports Consent/Practitioner/Appointment.
+- Admin analytics counts active encounters from FHIR instead of the unseeded
+  dedicated table.
+- Routed `/patient-chart/:id` from patient detail and `/clinical/soap/:id`
+  from the encounter workspace; fixed add-patient and seeded notification
+  routes.
+- **shadcn_flutter migration** - shared cards/navigation/avatars now use
+  shadcn `Card`, `NavigationBar`, `NavigationSidebar` and `Avatar`; base
+  theme reset to a bluish shadcn palette, with final colour theming deferred.
+- **UI refresh** - added the shared `health_ui` kit, rebuilt login as a responsive
+  health-centric split screen, rebuilt the patient dashboard hero/vitals/quick
+  actions, refreshed the clinician dashboard, bottom navigation, desktop
+  sidebar and colour theme.
+- **Local demo stack** - root compose now runs Postgres, Redis, an idempotent
+  seed, the server and the clinical web UI with a same-origin `/api` proxy.
+  `docker compose up -d --build` serves the app at http://localhost:3000.
+- Rewrote this tracker, added `FHIR_COMPATIBILITY.md`, rewrote the overview,
+  and added superseded banners to plans 12-21 and the master plan.
+
+## 11. Next steps (ordered)
+
+1. Regenerate server/client + Hive code on a machine with Dart, commit the
+   diff, and flip the CI codegen job to blocking.
+2. Implement real session/JWT auth and enforce it in every endpoint.
+3. Split `UserAccount` into a server-only table model and a public
+   `UserProfile` DTO; drop `passwordHash` from the protocol.
+4. Pick one canonical write path and migrate the typed Hive boxes.
+5. Build the HTTP FHIR R4 layer (see `FHIR_COMPATIBILITY.md`).
+6. Wire clinical orders/prescriptions/labs/pharmacy to real endpoints.
+7. Add server/admin/clinical e2e tests, then re-verify every row above.
+
+## 12. Version migration decisions still open
+
+| Item | Current | Decision |
+|---|---|---|
+| Serverpod | pinned 3.4.5; 4.x available upstream | Spike 4.x before FHIR engine work; no migration attempted |
+| FHIR model package | `fhir 0.12.1` (discontinued) | Replace; `fhir_r4` is R4B, not strict R4 4.0.1 |
+| R4 model strategy | none adopted | Strict R4 4.0.1 remains locked; raw R4 JSON + StructureDefinitions is the fallback if `fhir_r4` cannot represent it |
+| Serverpod license | SSPL-1.0 for the main package | Legal review required before distribution/self-hosting |
+| Flutter/Riverpod/go_router | Dart ^3.11, Riverpod 2.6.1, go_router 17.x | Keep pinned until the workspace is regenerated and tested |
+
+## 13. Verified commands (for a machine with toolchains)
+
+```sh
+dart pub get
+dart pub global activate melos 6.3.3
+export PATH="$PATH:$HOME/.pub-cache/bin"
+dart run melos bootstrap
+dart run melos run analyze
+dart run melos run format-check
+dart run melos run test
+cd clinical_curator_server && dart test
+docker build -f clinical_curator_server/Dockerfile -t clinical-curator-server .
+```

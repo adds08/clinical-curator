@@ -10,6 +10,7 @@
 // ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+
 import 'package:serverpod/serverpod.dart' as _i1;
 
 /// User account for authentication and profile management.
@@ -18,7 +19,7 @@ abstract class UserAccount
   UserAccount._({
     this.id,
     required this.email,
-    required this.passwordHash,
+    this.passwordHash,
     required this.displayName,
     this.fhirPatientId,
     this.fhirPractitionerId,
@@ -35,7 +36,7 @@ abstract class UserAccount
   factory UserAccount({
     int? id,
     required String email,
-    required String passwordHash,
+    String? passwordHash,
     required String displayName,
     String? fhirPatientId,
     String? fhirPractitionerId,
@@ -53,7 +54,7 @@ abstract class UserAccount
     return UserAccount(
       id: jsonSerialization['id'] as int?,
       email: jsonSerialization['email'] as String,
-      passwordHash: jsonSerialization['passwordHash'] as String,
+      passwordHash: jsonSerialization['passwordHash'] as String?,
       displayName: jsonSerialization['displayName'] as String,
       fhirPatientId: jsonSerialization['fhirPatientId'] as String?,
       fhirPractitionerId: jsonSerialization['fhirPractitionerId'] as String?,
@@ -85,7 +86,7 @@ abstract class UserAccount
 
   String email;
 
-  String passwordHash;
+  String? passwordHash;
 
   String displayName;
 
@@ -137,7 +138,7 @@ abstract class UserAccount
       '__className__': 'UserAccount',
       if (id != null) 'id': id,
       'email': email,
-      'passwordHash': passwordHash,
+      if (passwordHash != null) 'passwordHash': passwordHash,
       'displayName': displayName,
       if (fhirPatientId != null) 'fhirPatientId': fhirPatientId,
       if (fhirPractitionerId != null) 'fhirPractitionerId': fhirPractitionerId,
@@ -158,7 +159,6 @@ abstract class UserAccount
       '__className__': 'UserAccount',
       if (id != null) 'id': id,
       'email': email,
-      'passwordHash': passwordHash,
       'displayName': displayName,
       if (fhirPatientId != null) 'fhirPatientId': fhirPatientId,
       if (fhirPractitionerId != null) 'fhirPractitionerId': fhirPractitionerId,
@@ -209,7 +209,7 @@ class _UserAccountImpl extends UserAccount {
   _UserAccountImpl({
     int? id,
     required String email,
-    required String passwordHash,
+    String? passwordHash,
     required String displayName,
     String? fhirPatientId,
     String? fhirPractitionerId,
@@ -245,7 +245,7 @@ class _UserAccountImpl extends UserAccount {
   UserAccount copyWith({
     Object? id = _Undefined,
     String? email,
-    String? passwordHash,
+    Object? passwordHash = _Undefined,
     String? displayName,
     Object? fhirPatientId = _Undefined,
     Object? fhirPractitionerId = _Undefined,
@@ -261,7 +261,7 @@ class _UserAccountImpl extends UserAccount {
     return UserAccount(
       id: id is int? ? id : this.id,
       email: email ?? this.email,
-      passwordHash: passwordHash ?? this.passwordHash,
+      passwordHash: passwordHash is String? ? passwordHash : this.passwordHash,
       displayName: displayName ?? this.displayName,
       fhirPatientId: fhirPatientId is String?
           ? fhirPatientId
@@ -291,10 +291,11 @@ class UserAccountUpdateTable extends _i1.UpdateTable<UserAccountTable> {
     value,
   );
 
-  _i1.ColumnValue<String, String> passwordHash(String value) => _i1.ColumnValue(
-    table.passwordHash,
-    value,
-  );
+  _i1.ColumnValue<String, String> passwordHash(String? value) =>
+      _i1.ColumnValue(
+        table.passwordHash,
+        value,
+      );
 
   _i1.ColumnValue<String, String> displayName(String value) => _i1.ColumnValue(
     table.displayName,

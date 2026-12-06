@@ -31,7 +31,7 @@ class _ManageOrganizationsScreenState extends ConsumerState<ManageOrganizationsS
     if (_searchQuery.isEmpty) return true;
     final q = _searchQuery.toLowerCase();
     return org.name.toLowerCase().contains(q) ||
-        (org.address?.toLowerCase().contains(q) ?? false) ||
+        org.address.toLowerCase().contains(q) ||
         (org.phone?.toLowerCase().contains(q) ?? false);
   }
 
@@ -213,19 +213,18 @@ class _ManageOrganizationsScreenState extends ConsumerState<ManageOrganizationsS
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          if (org.address != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-              child: Row(
-                children: [
-                  Icon(Icons.location_on_outlined, size: 14, color: colors.mutedForeground),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Text(org.address!, style: TextStyle(fontSize: 12, color: colors.foreground)),
-                  ),
-                ],
-              ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+            child: Row(
+              children: [
+                Icon(Icons.location_on_outlined, size: 14, color: colors.mutedForeground),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(org.address, style: TextStyle(fontSize: 12, color: colors.foreground)),
+                ),
+              ],
             ),
+          ),
           if (org.phone != null)
             Row(
               children: [

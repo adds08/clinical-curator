@@ -8,7 +8,6 @@ import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:cc_core/constants/app_radius.dart';
 import 'package:cc_core/constants/app_spacing.dart';
 import 'package:cc_core/theme/clinical_colors.dart';
-import 'package:cc_core/theme/surface_theme.dart';
 import 'package:cc_data/database/isar_service.dart';
 import 'package:cc_fhir_models/collections/encounter_collection.dart';
 import 'package:cc_fhir_models/collections/fhir_resource_collection.dart';
@@ -58,7 +57,6 @@ class _SoapEncounterScreenState extends ConsumerState<SoapEncounterScreen> {
   DateTime? _followUpDate;
 
   bool _saving = false;
-  bool _encounterFound = true;
 
   static const _physicalSystems = ['CVS', 'Respiratory', 'GI', 'Neuro', 'MSK', 'Skin', 'ENT', 'Eye', 'GU', 'Psych'];
 
@@ -182,7 +180,7 @@ class _SoapEncounterScreenState extends ConsumerState<SoapEncounterScreen> {
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: colors.foreground),
                   ),
                   Text(
-                    '${encounter.classCode ?? "OPD"} · ${encounter.status ?? "in-progress"}',
+                    '${encounter.classCode} · ${encounter.status}',
                     style: TextStyle(fontSize: 12, color: colors.success, fontWeight: FontWeight.w500),
                   ),
                 ],
@@ -673,9 +671,81 @@ class _SoapEncounterScreenState extends ConsumerState<SoapEncounterScreen> {
       );
     }
 
+    void saveBpPanel() {
+      final sys = double.tryParse(_sysController.text);
+      final dia = double.tryParse(_diaController.text);
+      if (sys == null && dia == null) return;
+
+      final id = 'obs-${now.millisecondsSinceEpoch}-85354-9';
+      final components = <Map<String, dynamic>>[
+        if (sys != null)
+          {
+            'code': {
+              'coding': [
+                {'system': 'http://loinc.org', 'code': '8480-6', 'display': 'Systolic'},
+              ],
+            },
+            'valueQuantity': {
+              'value': sys,
+              'unit': 'mmHg',
+              'system': 'http://unitsofmeasure.org',
+              'code': 'mm[Hg]',
+            },
+          },
+        if (dia != null)
+          {
+            'code': {
+              'coding': [
+                {'system': 'http://loinc.org', 'code': '8462-4', 'display': 'Diastolic'},
+              ],
+            },
+            'valueQuantity': {
+              'value': dia,
+              'unit': 'mmHg',
+              'system': 'http://unitsofmeasure.org',
+              'code': 'mm[Hg]',
+            },
+          },
+      ];
+      final json = jsonEncode({
+        'resourceType': 'Observation',
+        'id': id,
+        'status': 'final',
+        'category': [
+          {
+            'coding': [
+              {'system': 'http://terminology.hl7.org/CodeSystem/observation-category', 'code': 'vital-signs', 'display': 'Vital Signs'},
+            ],
+          },
+        ],
+        'code': {
+          'coding': [
+            {'system': 'http://loinc.org', 'code': '85354-9', 'display': 'Blood Pressure'},
+          ],
+          'text': 'Blood Pressure',
+        },
+        'subject': {'reference': patientRef},
+        'encounter': {'reference': 'Encounter/${widget.encounterId}'},
+        'effectiveDateTime': now.toIso8601String(),
+        'component': components,
+      });
+
+      DatabaseService.fhirResources.add(
+        FhirResource()
+          ..fhirId = id
+          ..resourceType = 'Observation'
+          ..jsonData = json
+          ..patientReference = patientRef
+          ..category = 'vital-signs'
+          ..syncStatus = 1
+          ..isDownloadedOffline = false
+          ..lastUpdated = now
+          ..createdAt = now,
+      );
+    }
+
     saveObs('8867-4', 'Heart Rate', _hrController.text, 'bpm', '/min');
-    saveObs('8480-6', 'Systolic BP', _sysController.text, 'mmHg', 'mm[Hg]');
-    saveObs('8462-4', 'Diastolic BP', _diaController.text, 'mmHg', 'mm[Hg]');
+    saveBpPanel();
     saveObs('8310-5', 'Temperature', _tempController.text, '°C', 'Cel');
     saveObs('2708-6', 'SpO2', _spo2Controller.text, '%', '%');
     saveObs('9279-1', 'Respiratory Rate', _rrController.text, '/min', '/min');

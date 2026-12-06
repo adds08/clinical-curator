@@ -130,6 +130,17 @@ class AuthNotifier extends StateNotifier<AuthState> {
         }
       }
 
+      if (account.accountType == 'admin') {
+        // Admin accounts belong to apps/admin. Authenticating one here would
+        // make the clinical router redirect an authenticated admin back to
+        // /login (auth-route loop), so reject it explicitly instead.
+        state = state.copyWith(
+          isLoading: false,
+          errorMessage: 'Admin accounts must sign in at the admin console.',
+        );
+        return _ServerLoginOutcome.invalidCreds;
+      }
+
       await _cacheServerAccount(account, password);
       final appUser = _mapServerAccountToUser(account);
 
@@ -222,6 +233,14 @@ class AuthNotifier extends StateNotifier<AuthState> {
       state = state.copyWith(
         isLoading: false,
         errorMessage: 'Invalid password.',
+      );
+      return false;
+    }
+
+    if (account.accountType == 'admin') {
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: 'Admin accounts must sign in at the admin console.',
       );
       return false;
     }
@@ -384,9 +403,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
         }
       }
 
-      if (account == null) {
+      if (account == null || account.accountType == 'admin') {
         await prefs.remove(_AuthKeys.isLoggedIn);
         await prefs.remove(_AuthKeys.userEmail);
+        await prefs.remove(_AuthKeys.authMode);
         state = const AuthState();
         return;
       }

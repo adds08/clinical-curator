@@ -86,70 +86,32 @@ class AppScaffold extends ConsumerWidget {
 
     return SafeArea(
       top: false,
-      child: Container(
+      child: NavigationBar(
+        backgroundColor: colors.card,
+        labelType: NavigationLabelType.all,
+        labelSize: NavigationLabelSize.small,
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-        decoration: BoxDecoration(
-          color: colors.background,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 16,
-              offset: const Offset(0, -2),
+        children: List.generate(items.length, (i) {
+          final item = items[i];
+          final selected = idx == i;
+          return NavigationItem(
+            label: Text(item.label),
+            selected: selected,
+            selectedStyle: const ButtonStyle.primary(),
+            onChanged: (value) {
+              if (value) {
+                navigationShell.goBranch(i, initialLocation: i == idx);
+              }
+            },
+            child: Icon(
+              selected ? item.selectedIcon : item.unselectedIcon,
+              size: 20,
             ),
-          ],
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: List.generate(items.length, (i) {
-            final item = items[i];
-            final selected = idx == i;
-            final color = selected ? colors.primary : colors.mutedForeground;
-
-            return Expanded(
-              child: GestureDetector(
-                onTap: () => navigationShell.goBranch(i, initialLocation: i == idx),
-                behavior: HitTestBehavior.opaque,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: selected ? colors.primary.withValues(alpha: 0.1) : Colors.transparent,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Icon(
-                          selected ? item.selectedIcon : item.unselectedIcon,
-                          size: 22,
-                          color: color,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        item.label,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                          color: color,
-                          letterSpacing: 0.2,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          }),
-        ),
+          );
+        }),
       ),
     );
   }
-
-  // ── Desktop ─────────────────────────────────────────────────────────────
-
   Widget _buildDesktop(BuildContext context, WidgetRef ref, List<_NavItem> items, int idx) {
     final colors = Theme.of(context).colorScheme;
     final activeAmbulance = ref.watch(activeAmbulanceRequestProvider);
@@ -161,7 +123,14 @@ class AppScaffold extends ConsumerWidget {
         children: [
           Container(
             width: 220,
-            decoration: BoxDecoration(color: colors.card),
+            decoration: BoxDecoration(
+              color: colors.card,
+              border: Border(
+                right: BorderSide(
+                  color: colors.border.withValues(alpha: 0.8),
+                ),
+              ),
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -169,13 +138,26 @@ class AppScaffold extends ConsumerWidget {
                   padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
                   child: Row(
                     children: [
-                      Icon(LucideIcons.hospital, color: colors.primary, size: 28),
+                      Container(
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFF2563EB), Color(0xFF0EA5E9)],
+                          ),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(LucideIcons.heartPulse,
+                            color: Colors.white, size: 20),
+                      ),
                       const SizedBox(width: 10),
-                      Text(
-                        'Clinical\nCurator',
-                        style: TextStyle(
-                          fontSize: 14, fontWeight: FontWeight.w700,
-                          color: colors.foreground, height: 1.2, letterSpacing: -0.3,
+                      Expanded(
+                        child: Text(
+                          'Clinical\nCurator',
+                          style: TextStyle(
+                            fontSize: 14, fontWeight: FontWeight.w800,
+                            color: colors.foreground, height: 1.18, letterSpacing: -0.3,
+                          ),
                         ),
                       ),
                     ],
@@ -186,14 +168,21 @@ class AppScaffold extends ConsumerWidget {
                   child: NavigationSidebar(
                     backgroundColor: colors.card,
                     labelType: NavigationLabelType.all,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
                     children: List.generate(items.length, (i) {
                       final item = items[i];
                       final selected = idx == i;
                       return NavigationItem(
                         label: Text(item.label),
                         selected: selected,
-                        onChanged: (s) {
-                          if (s) navigationShell.goBranch(i, initialLocation: i == idx);
+                        selectedStyle: const ButtonStyle.primary(),
+                        onChanged: (value) {
+                          if (value) {
+                            navigationShell.goBranch(
+                              i,
+                              initialLocation: i == idx,
+                            );
+                          }
                         },
                         child: Icon(
                           selected ? item.selectedIcon : item.unselectedIcon,
@@ -239,11 +228,11 @@ class _ActiveAmbulanceCard extends StatelessWidget {
       case 'requested':
         return 'Dispatch Pending';
       case 'dispatched':
-        return 'Ambulance Dispatched';
+        return 'Dispatched';
       case 'enroute':
-        return 'Ambulance En Route';
+        return 'En route';
       case 'arrived':
-        return 'Ambulance Arrived!';
+        return 'Ambulance here';
       default:
         return 'In Progress';
     }
@@ -251,7 +240,7 @@ class _ActiveAmbulanceCard extends StatelessWidget {
 
   String get _statusDetail {
     if (_isArrived) {
-      return 'Tap to confirm patient received';
+      return 'Confirm patient received';
     }
     final eta = request.estimatedArrivalMinutes;
     if (request.status == 'enroute' && eta != null && eta > 0) {
@@ -321,8 +310,10 @@ class _ActiveAmbulanceCard extends StatelessWidget {
                 children: [
                   Text(
                     _statusLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 13,
+                      fontSize: 12.5,
                       fontWeight: FontWeight.w700,
                       color: Colors.white,
                     ),
@@ -331,39 +322,19 @@ class _ActiveAmbulanceCard extends StatelessWidget {
                   Text(
                     _statusDetail,
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 10.5,
                       fontWeight: FontWeight.w500,
                       color: Colors.white.withValues(alpha: 0.85),
                     ),
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),
             ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'Track',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                    ),
-                  ),
-                  SizedBox(width: 4),
-                  Icon(LucideIcons.chevronRight,
-                      size: 10, color: Colors.white),
-                ],
-              ),
-            ),
+            const SizedBox(width: 6),
+            const Icon(LucideIcons.chevronRight,
+                size: 16, color: Colors.white),
           ],
         ),
       ),

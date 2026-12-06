@@ -24,8 +24,6 @@ class _PharmacyDispenseScreenState extends ConsumerState<PharmacyDispenseScreen>
   String _form = 'Tablet';
   String _status = 'Dispensed';
 
-  final _forms = ['Tablet', 'Capsule', 'Syrup', 'Injection', 'Cream', 'Drops', 'Inhaler'];
-  final _statuses = ['Dispensed', 'Pending', 'Partial'];
 
   bool _saving = false;
 

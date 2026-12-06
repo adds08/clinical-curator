@@ -1,3 +1,9 @@
+> **STATUS (2026-12-05): SUPERSEDED / REFERENCE ONLY.**
+> This document describes an intended design, not verified implemented
+> behavior. See [docs/FEATURE_TRACKER.md](../FEATURE_TRACKER.md) and
+> [docs/FHIR_COMPATIBILITY.md](../FHIR_COMPATIBILITY.md) for current status.
+> Do not use this file to claim a feature is complete.
+
 # Sync, Auth, Safety, and Testing
 
 ## 1. Offline ↔ Online Sync Protocol

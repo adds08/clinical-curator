@@ -15,10 +15,12 @@ void main() async {
   // Shared `.env` (bundled from the repo root — see pubspec.yaml assets).
   // Loaded before anything that may read AppConfig (e.g. the Serverpod
   // client provider).
+  // .env is optional and is not bundled as an asset. A clean checkout
+  // therefore falls back to --dart-define and development defaults.
   try {
     await dotenv.load(fileName: '.env');
   } catch (_) {
-    // Fall back to --dart-define / defaults.
+    // No .env asset - expected on a clean checkout.
   }
 
   // Admin is Serverpod-only: no local Hive, no mock seed, no local

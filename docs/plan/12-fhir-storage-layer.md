@@ -1,4 +1,10 @@
-app# Phase 1: FHIR-First Storage Layer
+> **STATUS (2026-12-05): SUPERSEDED / REFERENCE ONLY.**
+> This document describes an intended design, not verified implemented
+> behavior. See [docs/FEATURE_TRACKER.md](../FEATURE_TRACKER.md) and
+> [docs/FHIR_COMPATIBILITY.md](../FHIR_COMPATIBILITY.md) for current status.
+> Do not use this file to claim a feature is complete.
+
+# Phase 1: FHIR-First Storage Layer
 
 **Status:** 🔴 Not started  
 **Priority:** P0 — Foundation for all other phases  

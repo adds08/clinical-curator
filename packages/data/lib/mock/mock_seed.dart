@@ -30,7 +30,7 @@ import 'package:cc_fhir_models/collections/lab_booking_collection.dart';
 /// Seeds the Hive local database with mock users and FHIR R4 resources
 /// on first run.
 ///
-/// Seed version: 2.0 — expanded with 16 users, 60+ FHIR resources,
+/// Seed version: 2.0 â€” expanded with 16 users, 60+ FHIR resources,
 /// encounters, conditions, medications, labs, immunizations, allergies,
 /// diagnostic reports, appointments, notifications, insurance claims,
 /// pharmacy orders, lab bookings, and schedule slots for all practitioners.
@@ -64,7 +64,7 @@ class MockSeed {
     if (userBox.isNotEmpty) return;
 
     // -- User Accounts (16 total) --
-    // DEV ONLY — plaintext passwords for local offline auth
+    // DEV ONLY â€” plaintext passwords for local offline auth
     final accounts = [
       // -- Existing patients --
       UserAccount()
@@ -246,7 +246,7 @@ class MockSeed {
     final resourceBox = DatabaseService.fhirResources;
     final resources = <FhirResource>[];
 
-    // Patients (12 — 6 original + 6 new)
+    // Patients (12 â€” 6 original + 6 new)
     for (final p in [
       _patient('patient-arjun', ['Arjun'], 'Maharjan', 'male', '1990-05-15', 'NEP-2024-8842-19', 'Kathmandu'),
       _patient('patient-sunita', ['Sunita'], 'Rajbhandari', 'female', '1985-11-22', 'NEP-2024-7731-05', 'Kathmandu'),
@@ -264,7 +264,7 @@ class MockSeed {
       resources.add(p);
     }
 
-    // Practitioners (7 — 4 original + 3 new)
+    // Practitioners (7 â€” 4 original + 3 new)
     for (final p in [
       _practitioner('practitioner-arpan', ['Dr.'], ['Arpan', 'K.'], 'Sharma', 'Cardiology', 'NMC-12345', '394579002'),
       _practitioner('practitioner-elena', ['Dr.'], ['Elena'], 'Vance', 'Internal Medicine', 'NMC-67890', '394802001'),
@@ -333,7 +333,7 @@ class MockSeed {
     resources.add(_allergy('allergy-deepak-dust', 'Patient/patient-deepak', 'Dust mites', '260147004', 'environment', 'low', 'Practitioner/practitioner-rajesh', now));
     resources.add(_allergy('allergy-krishna-aspirin', 'Patient/patient-krishna', 'Aspirin', '387458008', 'medication', 'high', 'Practitioner/practitioner-elena', now));
 
-    // Conditions (8 — as FHIR resources)
+    // Conditions (8 â€” as FHIR resources)
     resources.add(_condition('cond-krishna-diabetes', 'Patient/patient-krishna', 'E11.9', 'Type 2 diabetes mellitus without complications', 'active', 'confirmed', now.subtract(const Duration(days: 1825))));
     resources.add(_condition('cond-sunita-htn', 'Patient/patient-sunita', 'I10', 'Essential (primary) hypertension', 'active', 'confirmed', now.subtract(const Duration(days: 730))));
     resources.add(_condition('cond-maya-copd', 'Patient/patient-maya', 'J44.1', 'Chronic obstructive pulmonary disease with acute exacerbation', 'active', 'confirmed', now.subtract(const Duration(days: 3650))));
@@ -351,7 +351,7 @@ class MockSeed {
     resources.add(_consent('consent-priya-nisha', 'Patient/patient-priya', 'Practitioner/practitioner-nisha', 'active', now));
     resources.add(_consent('consent-deepak-rajesh', 'Patient/patient-deepak', 'Practitioner/practitioner-rajesh', 'active', now));
 
-    // Encounters (8 — as FHIR resources)
+    // Encounters (8 â€” as FHIR resources)
     resources.add(_encounter('enc-arjun-cardio-01', 'Patient/patient-arjun', 'Practitioner/practitioner-arpan', 'finished', 'AMB', 'ambulatory', '185349003', 'Encounter for check up', 'Organization/nepal-mediciti', now.subtract(const Duration(days: 14)), now.subtract(const Duration(days: 14)).add(const Duration(hours: 1))));
     resources.add(_encounter('enc-sunita-htn-01', 'Patient/patient-sunita', 'Practitioner/practitioner-elena', 'finished', 'AMB', 'ambulatory', '390906007', 'Follow-up encounter for hypertension', 'Organization/patan-hospital', now.subtract(const Duration(days: 10)), now.subtract(const Duration(days: 10)).add(const Duration(minutes: 45))));
     resources.add(_encounter('enc-ram-knee-01', 'Patient/patient-ram', 'Practitioner/practitioner-bikesh', 'finished', 'AMB', 'ambulatory', '30989003', 'Knee pain', 'Organization/bir-hospital', now.subtract(const Duration(days: 7)), now.subtract(const Duration(days: 7)).add(const Duration(minutes: 30))));
@@ -739,7 +739,7 @@ class MockSeed {
         ..body = 'You have an appointment with Dr. Arpan K. Sharma tomorrow at 09:00.'
         ..type = 'appointment'
         ..isRead = false
-        ..relatedRoute = '/appointments'
+        ..relatedRoute = '/booking/my-appointments'
         ..createdAt = now.subtract(const Duration(hours: 2))
         ..syncStatus = 0,
       NotificationRecordLocal()
@@ -749,7 +749,7 @@ class MockSeed {
         ..type = 'lab_result'
         ..isRead = false
         ..relatedResourceId = 'diag-arjun-lipid'
-        ..relatedRoute = '/medical-records'
+        ..relatedRoute = '/patient/records'
         ..createdAt = now.subtract(const Duration(hours: 6))
         ..syncStatus = 0,
       NotificationRecordLocal()
@@ -759,7 +759,7 @@ class MockSeed {
         ..type = 'prescription'
         ..isRead = true
         ..relatedResourceId = 'medreq-arjun-amox'
-        ..relatedRoute = '/medical-records'
+        ..relatedRoute = '/patient/records'
         ..createdAt = now.subtract(const Duration(days: 1))
         ..syncStatus = 0,
       NotificationRecordLocal()
@@ -769,7 +769,7 @@ class MockSeed {
         ..type = 'consent'
         ..isRead = true
         ..relatedResourceId = 'patient-sunita'
-        ..relatedRoute = '/patients'
+        ..relatedRoute = '/clinician/patients'
         ..createdAt = now.subtract(const Duration(days: 1))
         ..syncStatus = 0,
       NotificationRecordLocal()
@@ -778,7 +778,7 @@ class MockSeed {
         ..body = 'New health tip: Stay Hydrated at Altitude. Tap to read more.'
         ..type = 'health_tip'
         ..isRead = true
-        ..relatedRoute = '/health-tips'
+        ..relatedRoute = '/service/health-tips'
         ..createdAt = now.subtract(const Duration(days: 2))
         ..syncStatus = 0,
       NotificationRecordLocal()
@@ -788,7 +788,7 @@ class MockSeed {
         ..type = 'lab_result'
         ..isRead = false
         ..relatedResourceId = 'obs-krishna-hba1c'
-        ..relatedRoute = '/medical-records'
+        ..relatedRoute = '/patient/records'
         ..createdAt = now.subtract(const Duration(hours: 3))
         ..syncStatus = 0,
       NotificationRecordLocal()
@@ -797,7 +797,7 @@ class MockSeed {
         ..body = 'Virtual follow-up with Dr. Elena Vance in 5 days.'
         ..type = 'appointment'
         ..isRead = false
-        ..relatedRoute = '/appointments'
+        ..relatedRoute = '/booking/my-appointments'
         ..createdAt = now.subtract(const Duration(hours: 1))
         ..syncStatus = 0,
       NotificationRecordLocal()
@@ -806,7 +806,7 @@ class MockSeed {
         ..body = 'Your 32-week prenatal checkup with Dr. Nisha Poudel is in 3 days.'
         ..type = 'appointment'
         ..isRead = false
-        ..relatedRoute = '/appointments'
+        ..relatedRoute = '/booking/my-appointments'
         ..createdAt = now.subtract(const Duration(hours: 4))
         ..syncStatus = 0,
       NotificationRecordLocal()
@@ -816,7 +816,7 @@ class MockSeed {
         ..type = 'prescription'
         ..isRead = false
         ..relatedResourceId = 'medreq-maya-salbutamol'
-        ..relatedRoute = '/medical-records'
+        ..relatedRoute = '/patient/records'
         ..createdAt = now.subtract(const Duration(hours: 8))
         ..syncStatus = 0,
       NotificationRecordLocal()
@@ -825,7 +825,7 @@ class MockSeed {
         ..body = 'Your appointment with Dr. Rajesh Manandhar has been rescheduled to next week.'
         ..type = 'appointment'
         ..isRead = true
-        ..relatedRoute = '/appointments'
+        ..relatedRoute = '/booking/my-appointments'
         ..createdAt = now.subtract(const Duration(days: 2))
         ..syncStatus = 0,
       NotificationRecordLocal()
@@ -834,7 +834,7 @@ class MockSeed {
         ..body = 'Your recent BP reading (142/95) is elevated. Please follow up with your doctor.'
         ..type = 'alert'
         ..isRead = false
-        ..relatedRoute = '/medical-records'
+        ..relatedRoute = '/patient/records'
         ..createdAt = now.subtract(const Duration(hours: 12))
         ..syncStatus = 0,
       NotificationRecordLocal()
@@ -844,7 +844,7 @@ class MockSeed {
         ..type = 'verification'
         ..isRead = false
         ..relatedResourceId = 'practitioner-bikesh'
-        ..relatedRoute = '/admin'
+        ..relatedRoute = '/patient/home'
         ..createdAt = now.subtract(const Duration(hours: 1))
         ..syncStatus = 0,
     ];
@@ -2743,13 +2743,13 @@ class MockSeed {
   // Seed: Clinical action permissions (consumed by Can / canProvider)
   // ----------------------------------------------------------------
 
-  /// Idempotent — seeds doctor/nurse rows for the clinical CTAs gated by
+  /// Idempotent â€” seeds doctor/nurse rows for the clinical CTAs gated by
   /// the `Can` widget. Safe to call alongside `_seedRbacPermissions`; only
   /// inserts rows whose `(roleId, resource, action)` triple is missing.
   static Future<void> _seedClinicalActionPermissions(DateTime now) async {
     final box = DatabaseService.rbacPermissions;
 
-    // resource.action → {roleCode: allowed}
+    // resource.action â†’ {roleCode: allowed}
     const matrix = <String, Map<String, bool>>{
       'encounter.sign':      {'doctor': true,  'nurse': false},
       'encounter.finalize':  {'doctor': true,  'nurse': false},

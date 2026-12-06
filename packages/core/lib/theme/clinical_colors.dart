@@ -35,7 +35,7 @@ extension ClinicalColorScheme on ColorScheme {
 
   // Surface levels for no-line tonal hierarchy
   Color get surfaceLow => brightness == Brightness.light
-      ? const Color(0xFFF1F5F9)
+      ? const Color(0xFFE2E8F0)
       : const Color(0xFF1E293B);
   Color get surfaceHigh => brightness == Brightness.light
       ? const Color(0xFFE2E8F0)
@@ -47,7 +47,7 @@ extension ClinicalColorScheme on ColorScheme {
       : const Color(0xFFFCA5A5);
   Color get bloodPressure => primary;
   Color get oxygenSat => brightness == Brightness.light
-      ? const Color(0xFF0EA5E9)
+      ? const Color(0xFFF59E0B)
       : const Color(0xFF7DD3FC);
   Color get temperature => brightness == Brightness.light
       ? const Color(0xFFF97316)

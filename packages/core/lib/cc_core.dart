@@ -19,4 +19,5 @@ export 'utils/fhir_helpers.dart';
 export 'utils/id_generator.dart';
 export 'utils/responsive.dart';
 export 'utils/validators.dart';
+export 'widgets/health_ui.dart';
 export 'widgets/sub_page_scaffold.dart';

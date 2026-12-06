@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import '../constants/app_colors.dart';
 import '../constants/app_typography.dart';
@@ -17,10 +18,10 @@ const List<String> _appFontFallback = <String>[
 ];
 
 shadcn.Typography _sansFallbackTypography() {
-  return const shadcn.Typography.geist(
-    sans: TextStyle(
-      fontFamily: 'GeistSans',
-      package: 'shadcn_flutter',
+  // Warm Organic headings/buttons: Plus Jakarta Sans, with Devanagari/emoji
+  // fallbacks so Nepali names and notes keep rendering.
+  return shadcn.Typography.geist(
+    sans: GoogleFonts.plusJakartaSans().copyWith(
       fontFamilyFallback: _appFontFallback,
     ),
   );
@@ -48,7 +49,7 @@ class AppTheme {
         brightness: Brightness.light,
 
         // Primary
-        primary: AppColors.primary,
+        primary: const Color(0xFF2563EB),
         primaryForeground: AppColors.onPrimary,
 
         // Secondary
@@ -74,25 +75,25 @@ class AppTheme {
         popoverForeground: AppColors.onSurface,
 
         // Accent — very light primary tint (blue-50)
-        accent: const Color(0xFFEFF6FF),
+        accent: const Color(0xFFDBEAFE),
         accentForeground: AppColors.primary,
 
         // Border / input — almost invisible for no-line rule
-        border: const Color(0xFFF1F5F9), // slate-100, same as muted — nearly invisible
-        input: const Color(0xFFE2E8F0), // slate-200, subtle for inputs only
+        border: const Color(0xFFE2E8F0), // soft clinical line
+        input: const Color(0xFFE2E8F0), // soft input border
 
         // Ring — focus ring color
         ring: AppColors.primary,
 
         // Chart palette
-        chart1: const Color(0xFF2662D9),
-        chart2: const Color(0xFFE23670),
-        chart3: const Color(0xFFE88C30),
-        chart4: const Color(0xFFAF57DB),
-        chart5: const Color(0xFF2EB88A),
+        chart1: const Color(0xFF2563EB),
+        chart2: const Color(0xFF0EA5E9),
+        chart3: const Color(0xFFF59E0B),
+        chart4: const Color(0xFF64748B),
+        chart5: const Color(0xFF7C3AED),
       ),
       typography: _sansFallbackTypography(),
-      radius: 0.75, // soft corners — warm friendly feel
+      radius: 1.0, // 16px-family corners — warm friendly feel
     );
   }
 
@@ -104,7 +105,7 @@ class AppTheme {
         brightness: Brightness.dark,
 
         // Primary
-        primary: AppColors.primaryContainer,
+        primary: const Color(0xFF3B82F6),
         primaryForeground: AppColors.onPrimary,
 
         // Secondary
@@ -116,39 +117,39 @@ class AppTheme {
         destructiveForeground: AppColors.onError,
 
         // Background & foreground — pure black / white
-        background: const Color(0xFF000000),
-        foreground: const Color(0xFFF1F5F9),
+        background: const Color(0xFF0B1220),
+        foreground: const Color(0xFFE2E8F0),
 
         // Muted — near-black / gray
-        muted: const Color(0xFF1C1C1E),
-        mutedForeground: const Color(0xFF8E8E93),
+        muted: const Color(0xFF1E293B),
+        mutedForeground: const Color(0xFF94A3B8),
 
         // Card / popover — very dark gray
-        card: const Color(0xFF0E0E0E),
-        cardForeground: const Color(0xFFF1F5F9),
-        popover: const Color(0xFF0E0E0E),
-        popoverForeground: const Color(0xFFF1F5F9),
+        card: const Color(0xFF1E293B),
+        cardForeground: const Color(0xFFE2E8F0),
+        popover: const Color(0xFF1E293B),
+        popoverForeground: const Color(0xFFE2E8F0),
 
         // Accent — dark blue
-        accent: const Color(0xFF0A1628),
-        accentForeground: const Color(0xFF93C5FD),
+        accent: const Color(0xFF1E293B),
+        accentForeground: const Color(0xFFBFDBFE),
 
         // Border / input — dark gray
-        border: const Color(0xFF1C1C1E),
-        input: const Color(0xFF2C2C2E),
+        border: const Color(0xFF334155),
+        input: const Color(0xFF334155),
 
         // Ring
         ring: AppColors.primaryContainer,
 
         // Chart palette (slightly brighter for dark bg)
         chart1: const Color(0xFF3B82F6),
-        chart2: const Color(0xFFF472B6),
+        chart2: const Color(0xFF22D3EE),
         chart3: const Color(0xFFFBBF24),
-        chart4: const Color(0xFFC084FC),
+        chart4: const Color(0xFFA78BFA),
         chart5: const Color(0xFF34D399),
       ),
       typography: _sansFallbackTypography(),
-      radius: 0.75,
+      radius: 1.0,
     );
   }
 
@@ -160,7 +161,7 @@ class AppTheme {
       useMaterial3: true,
       colorScheme: ColorScheme.fromSeed(
         seedColor: AppColors.primary,
-        primary: AppColors.primary,
+        primary: const Color(0xFF2563EB),
         secondary: AppColors.secondary,
         error: AppColors.error,
         surface: const Color(0xFFF8FAFC),
@@ -171,7 +172,7 @@ class AppTheme {
       scaffoldBackgroundColor: const Color(0xFFF8FAFC),
       cardTheme: CardThemeData(
         elevation: 0,
-        color: Colors.white,
+        color: const Color(0xFFF1F5F9),
         shape: RoundedRectangleBorder(
           borderRadius: AppRadius.cardRadius,
         ),
@@ -186,18 +187,18 @@ class AppTheme {
       useMaterial3: true,
       colorScheme: ColorScheme.fromSeed(
         seedColor: AppColors.primary,
-        primary: AppColors.primaryContainer,
+        primary: const Color(0xFF3B82F6),
         secondary: AppColors.secondary,
         error: AppColors.error,
-        surface: const Color(0xFF000000),
-        onSurface: const Color(0xFFF1F5F9),
+        surface: const Color(0xFF0B1220),
+        onSurface: const Color(0xFFE2E8F0),
         brightness: Brightness.dark,
       ),
       textTheme: AppTypography.textTheme,
-      scaffoldBackgroundColor: const Color(0xFF000000),
+      scaffoldBackgroundColor: const Color(0xFF0B1220),
       cardTheme: CardThemeData(
         elevation: 0,
-        color: const Color(0xFF0E0E0E),
+        color: const Color(0xFF1E293B),
         shape: RoundedRectangleBorder(
           borderRadius: AppRadius.cardRadius,
         ),

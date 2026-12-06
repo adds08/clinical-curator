@@ -18,7 +18,7 @@ import 'package:clinical_curator_server/src/generated/protocol.dart';
 /// pharmacy orders, and schedule slots for all practitioners.
 void main(List<String> args) async {
   // Parse --mode reference|mock (default: reference).
-  // `reference` seeds admin + RBAC + 5 hospitals only.
+  // `reference` seeds the admin account only (client Hive seed adds RBAC/orgs).
   // `mock` seeds the full demo dataset (patients, practitioners, vitals…).
   var mode = 'reference';
   for (var i = 0; i < args.length - 1; i++) {
