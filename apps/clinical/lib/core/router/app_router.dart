@@ -11,6 +11,7 @@ import '../../features/splash/splash_screen.dart';
 import '../../features/shared/widgets/app_scaffold.dart';
 import '../../features/shared/screens/services_hub_screen.dart';
 import 'package:cc_core/router/route_names.dart';
+import 'transitions.dart';
 
 // Auth
 import '../../features/auth/screens/login_screen.dart';
@@ -139,78 +140,78 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: <RouteBase>[
-      GoRoute(path: RouteNames.splash, builder: (_, _) => const SplashScreen()),
+      GoRoute(path: RouteNames.splash, pageBuilder: (_, state) => buildPage(state, const SplashScreen(), type: RouteTransition.fade)),
       // ─── Auth (no shell) ───────────────────────────────────────────
-      GoRoute(path: RouteNames.login, builder: (_, _) => const LoginScreen()),
-      GoRoute(path: RouteNames.signup, builder: (_, _) => const SignupScreen()),
-      GoRoute(path: RouteNames.register, builder: (_, _) => const PractitionerRegistrationScreen()),
+      GoRoute(path: RouteNames.login, pageBuilder: (_, state) => buildPage(state, const LoginScreen(), type: RouteTransition.fade)),
+      GoRoute(path: RouteNames.signup, pageBuilder: (_, state) => buildPage(state, const SignupScreen(), type: RouteTransition.fade)),
+      GoRoute(path: RouteNames.register, pageBuilder: (_, state) => buildPage(state, const PractitionerRegistrationScreen(), type: RouteTransition.fade)),
 
       // ─── Onboarding ───────────────────────────────────────────────
-      GoRoute(path: RouteNames.onboarding, builder: (_, _) => const OnboardingScreen()),
+      GoRoute(path: RouteNames.onboarding, pageBuilder: (_, state) => buildPage(state, const OnboardingScreen(), type: RouteTransition.fade)),
 
       // ─── Full-screen sub-pages (no bottom nav) ────────────────────
       // These push on top of the shell, showing their own back-button AppBar.
 
       // Ambulance flow
-      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/service/ambulance', builder: (_, _) => const AmbulanceRequestFormScreen()),
+      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/service/ambulance', pageBuilder: (_, state) => buildPage(state, const AmbulanceRequestFormScreen(), type: RouteTransition.modal)),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: '/service/ambulance/confirmation',
-        builder: (_, _) => const AmbulanceRequestScreen(),
+        pageBuilder: (_, state) => buildPage(state, const AmbulanceRequestScreen()),
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: '/service/ambulance/tracking',
-        builder: (_, _) => const AmbulanceTrackingScreen(),
+        pageBuilder: (_, state) => buildPage(state, const AmbulanceTrackingScreen()),
       ),
       // Telemedicine
-      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/service/telemedicine', builder: (_, _) => const TelemedicineScreen()),
+      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/service/telemedicine', pageBuilder: (_, state) => buildPage(state, const TelemedicineScreen())),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: '/service/telemedicine/call',
-        builder: (_, state) {
+        pageBuilder: (_, state) {
           final q = state.uri.queryParameters;
-          return VideoCallScreen(practitionerName: q['name'], specialty: q['specialty']);
+          return buildPage(state, VideoCallScreen(practitionerName: q['name'], specialty: q['specialty']));
         },
       ),
       // Health Tips
-      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/service/health-tips', builder: (_, _) => const HealthTipsScreen()),
+      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/service/health-tips', pageBuilder: (_, state) => buildPage(state, const HealthTipsScreen())),
       // Consent
-      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/consent', builder: (_, _) => const ConsentManagementScreen()),
+      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/consent', pageBuilder: (_, state) => buildPage(state, const ConsentManagementScreen())),
       // Clinician settings
-      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/clinician-settings', builder: (_, _) => const ClinicianSettingsScreen()),
+      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/clinician-settings', pageBuilder: (_, state) => buildPage(state, const ClinicianSettingsScreen())),
       // User manual (in-app markdown docs)
-      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: RouteNames.userManual, builder: (_, _) => const UserManualScreen()),
+      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: RouteNames.userManual, pageBuilder: (_, state) => buildPage(state, const UserManualScreen())),
       // Add patient
-      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/add-patient', builder: (_, _) => const AddPatientScreen()),
+      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/add-patient', pageBuilder: (_, state) => buildPage(state, const AddPatientScreen(), type: RouteTransition.modal)),
       // Patient detail
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: '/patient-detail/:id',
-        builder: (_, state) {
+        pageBuilder: (_, state) {
           final id = state.pathParameters['id'] ?? '';
-          return PatientDetailScreen(patientId: id);
+          return buildPage(state, PatientDetailScreen(patientId: id));
         },
       ),
       // Schedule entry
-      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/schedule-entry', builder: (_, _) => const ScheduleEntryScreen()),
+      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/schedule-entry', pageBuilder: (_, state) => buildPage(state, const ScheduleEntryScreen(), type: RouteTransition.modal)),
       // Cardiovascular detail
-      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/cardiovascular', builder: (_, _) => const CardiovascularDetailScreen()),
+      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/cardiovascular', pageBuilder: (_, state) => buildPage(state, const CardiovascularDetailScreen())),
       // Verification detail moved to apps/admin.
       // New service screens
-      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/service/hospitals', builder: (_, _) => const HospitalsScreen()),
-      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/service/lab-booking', builder: (_, _) => const LabBookingScreen()),
-      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/service/pharmacy', builder: (_, _) => const PharmacyScreen()),
-      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/service/insurance', builder: (_, _) => const InsuranceScreen()),
+      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/service/hospitals', pageBuilder: (_, state) => buildPage(state, const HospitalsScreen())),
+      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/service/lab-booking', pageBuilder: (_, state) => buildPage(state, const LabBookingScreen())),
+      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/service/pharmacy', pageBuilder: (_, state) => buildPage(state, const PharmacyScreen())),
+      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/service/insurance', pageBuilder: (_, state) => buildPage(state, const InsuranceScreen())),
 
       // Admin routes live in apps/admin (separate binary).
       // Hospital detail
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: '/hospital/:id',
-        builder: (_, state) {
+        pageBuilder: (_, state) {
           final id = state.pathParameters['id'] ?? '';
-          return HospitalDetailScreen(organizationId: id);
+          return buildPage(state, HospitalDetailScreen(organizationId: id));
         },
       ),
 
@@ -218,91 +219,91 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: '/patient-chart/:id',
-        builder: (_, state) {
+        pageBuilder: (_, state) {
           final id = state.pathParameters['id'] ?? '';
-          return PatientChartScreen(patientId: id);
+          return buildPage(state, PatientChartScreen(patientId: id));
         },
       ),
 
       // ─── Clinical workflows (full-screen, no bottom nav) ─────────
-      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/clinical/encounters', builder: (_, _) => const EncounterListScreen()),
-      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/clinical/start-encounter', builder: (_, _) => const StartEncounterScreen()),
+      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/clinical/encounters', pageBuilder: (_, state) => buildPage(state, const EncounterListScreen())),
+      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/clinical/start-encounter', pageBuilder: (_, state) => buildPage(state, const StartEncounterScreen(), type: RouteTransition.modal)),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: '/clinical/workspace/:id',
-        builder: (_, state) {
+        pageBuilder: (_, state) {
           final id = state.pathParameters['id'] ?? '';
-          return EncounterWorkspaceScreen(encounterId: id);
+          return buildPage(state, EncounterWorkspaceScreen(encounterId: id));
         },
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: '/clinical/summary/:id',
-        builder: (_, state) {
+        pageBuilder: (_, state) {
           final id = state.pathParameters['id'] ?? '';
-          return EncounterSummaryScreen(encounterId: id);
+          return buildPage(state, EncounterSummaryScreen(encounterId: id));
         },
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: '/clinical/soap/:id',
-        builder: (_, state) {
+        pageBuilder: (_, state) {
           final id = state.pathParameters['id'] ?? '';
-          return SoapEncounterScreen(encounterId: id);
+          return buildPage(state, SoapEncounterScreen(encounterId: id));
         },
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: '/clinical/add-condition/:encounterId',
-        builder: (_, state) {
+        pageBuilder: (_, state) {
           final encounterId = state.pathParameters['encounterId'] ?? '';
-          return AddConditionScreen(encounterFhirId: encounterId);
+          return buildPage(state, AddConditionScreen(encounterFhirId: encounterId), type: RouteTransition.modal);
         },
       ),
 
       // ─── Booking flow (full-screen, no bottom nav) ─────────────────
-      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/booking', builder: (_, _) => const BookingHubScreen()),
-      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/booking/doctor-search', builder: (_, _) => const DoctorSearchScreen()),
+      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/booking', pageBuilder: (_, state) => buildPage(state, const BookingHubScreen(), type: RouteTransition.modal)),
+      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/booking/doctor-search', pageBuilder: (_, state) => buildPage(state, const DoctorSearchScreen())),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: '/booking/doctor/:id',
-        builder: (_, state) {
+        pageBuilder: (_, state) {
           final id = Uri.decodeComponent(state.pathParameters['id'] ?? '');
-          return DoctorProfileScreen(practitionerRef: id);
+          return buildPage(state, DoctorProfileScreen(practitionerRef: id));
         },
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: '/booking/slots/:practitionerId',
-        builder: (_, state) {
+        pageBuilder: (_, state) {
           final id = Uri.decodeComponent(state.pathParameters['practitionerId'] ?? '');
-          return SlotPickerScreen(practitionerRef: id);
+          return buildPage(state, SlotPickerScreen(practitionerRef: id));
         },
       ),
-      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/booking/confirm', builder: (_, _) => const BookingConfirmationScreen()),
-      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/booking/success', builder: (_, _) => const BookingSuccessScreen()),
-      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/booking/my-appointments', builder: (_, _) => const MyAppointmentsScreen()),
-      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/booking/ai-triage', builder: (_, _) => const AiTriageScreen()),
+      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/booking/confirm', pageBuilder: (_, state) => buildPage(state, const BookingConfirmationScreen())),
+      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/booking/success', pageBuilder: (_, state) => buildPage(state, const BookingSuccessScreen())),
+      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/booking/my-appointments', pageBuilder: (_, state) => buildPage(state, const MyAppointmentsScreen())),
+      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/booking/ai-triage', pageBuilder: (_, state) => buildPage(state, const AiTriageScreen(), type: RouteTransition.modal)),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: '/booking/appointment/:id',
-        builder: (_, state) {
+        pageBuilder: (_, state) {
           final id = state.pathParameters['id'] ?? '';
-          return AppointmentDetailScreen(appointmentKey: id);
+          return buildPage(state, AppointmentDetailScreen(appointmentKey: id));
         },
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: '/booking/reschedule/:id',
-        builder: (_, state) {
+        pageBuilder: (_, state) {
           final id = state.pathParameters['id'] ?? '';
-          return RescheduleScreen(appointmentKey: id);
+          return buildPage(state, RescheduleScreen(appointmentKey: id));
         },
       ),
 
       // ─── Patient shell (bottom nav) ───────────────────────────────
       StatefulShellRoute.indexedStack(
-        builder: (_, _, navigationShell) => AppScaffold(navigationShell: navigationShell),
+        pageBuilder: (_, state, navigationShell) => buildPage(state, AppScaffold(navigationShell: navigationShell), type: RouteTransition.fade),
         branches: [
           StatefulShellBranch(
             navigatorKey: _patientHomeNavKey,
@@ -329,7 +330,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
       // ─── Doctor shell (bottom nav) ────────────────────────────────
       StatefulShellRoute.indexedStack(
-        builder: (_, _, navigationShell) => AppScaffold(navigationShell: navigationShell),
+        pageBuilder: (_, state, navigationShell) => buildPage(state, AppScaffold(navigationShell: navigationShell), type: RouteTransition.fade),
         branches: [
           StatefulShellBranch(
             navigatorKey: _clinicianHomeNavKey,
