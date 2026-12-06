@@ -1,46 +1,76 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
   <base href="$FLUTTER_BASE_HREF">
-
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
-
-  <!-- iOS meta tags & icons -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Clinical Curator: patient records, bookings and care, in one place.">
+  <meta name="theme-color" content="#F8FAFC" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: dark)">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="clinical_curator">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Clinical Curator">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
-
-  <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
-
-  <title>clinical_curator</title>
+  <title>Clinical Curator</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    html, body { margin: 0; height: 100%; background: #F8FAFC; }
+    @media (prefers-color-scheme: dark) { html, body { background: #0B1220; } }
+    #cc-splash {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: inherit; transition: opacity 250ms ease-out;
+    }
+    #cc-splash.cc-hide { opacity: 0; pointer-events: none; }
+    #cc-splash svg { width: 88px; height: 88px; }
+    #cc-splash .cc-draw {
+      stroke-dasharray: 1; stroke-dashoffset: 1;
+      animation: cc-draw 700ms cubic-bezier(.33, 1, .68, 1) forwards;
+    }
+    #cc-splash .cc-pulse { animation-delay: 300ms; }
+    @keyframes cc-draw { to { stroke-dashoffset: 0; } }
+    #cc-splash .cc-bar {
+      margin-top: 28px; width: 120px; height: 2px; border-radius: 2px; overflow: hidden;
+      background: rgba(100, 116, 139, .18); opacity: 0;
+      animation: cc-fade-in 300ms ease-out 900ms forwards;
+    }
+    #cc-splash .cc-bar::after {
+      content: ""; display: block; width: 40%; height: 100%; background: #2563EB;
+      animation: cc-slide 1100ms ease-in-out infinite;
+    }
+    @keyframes cc-fade-in { to { opacity: 1; } }
+    @keyframes cc-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+    @media (prefers-reduced-motion: reduce) {
+      #cc-splash .cc-draw { animation: none; stroke-dashoffset: 0; }
+      #cc-splash .cc-bar::after { animation: none; }
+    }
+  </style>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
-
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
+  <div id="cc-splash" aria-label="Loading Clinical Curator" role="progressbar">
+    <svg viewBox="0 0 96 96" aria-hidden="true">
+      <defs>
+        <linearGradient id="ccg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#2563EB"/>
+          <stop offset="1" stop-color="#14B8A6"/>
+        </linearGradient>
+      </defs>
+      <rect width="96" height="96" rx="24" fill="url(#ccg)"/>
+      <path class="cc-draw" pathLength="1" d="M66 30 A25.5 25.5 0 1 0 66 66" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
+      <path class="cc-draw cc-pulse" pathLength="1" d="M34 48 H44 L49 38 L55 58 L60 48 H70" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div class="cc-bar"></div>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var el = document.getElementById('cc-splash');
+      if (!el) return;
+      el.classList.add('cc-hide');
+      setTimeout(function () { el.remove(); }, 300);
+    });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

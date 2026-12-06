@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="clinical_curator"
+        android:label="Clinical Curator"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

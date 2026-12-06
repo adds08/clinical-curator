@@ -83,6 +83,7 @@ dependencies:
 
   json_annotation: ^4.9.0
   ultimate_grid: ^0.3.1
+  flutter_animate: ^4.5.2
 
 dev_dependencies:
   flutter_test:
@@ -93,12 +94,15 @@ dev_dependencies:
   build_runner: ^2.4.13
   json_serializable: ^6.7.1
   hive_ce_generator: ^1.6.0
+  flutter_native_splash: ^2.4.8
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
   assets:
     - assets/images/
     - assets/icons/
+    - assets/brand/
     # `.env` is intentionally NOT an asset. A gitignored, missing .env must
     # not break a clean-checkout build; runtime configuration is supplied
     # through --dart-define (see packages/core/lib/config/app_config.dart).
@@ -106,3 +110,27 @@ flutter:
     # truth lives in docs/manual/ so prose can be edited without rebuilding.
     - ../../docs/manual/PATIENT_MANUAL.md
     - ../../docs/manual/CLINICIAN_MANUAL.md
+
+flutter_native_splash:
+  color: "#F8FAFC"
+  color_dark: "#0B1220"
+  image: assets/brand/splash_logo.png
+  image_dark: assets/brand/splash_logo.png
+  android_12:
+    image: assets/brand/splash_logo_android12.png
+    image_dark: assets/brand/splash_logo_android12.png
+    color: "#F8FAFC"
+    color_dark: "#0B1220"
+  web: false
+  ios: true
+  android: true
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/brand/app_icon.png
+  remove_alpha_ios: true
+  adaptive_icon_background: assets/brand/app_icon_background.png
+  adaptive_icon_foreground: assets/brand/app_icon_foreground.png
+  web:
+    generate: false
