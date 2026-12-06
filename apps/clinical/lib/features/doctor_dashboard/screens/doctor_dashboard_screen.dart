@@ -67,7 +67,7 @@ class DoctorDashboardScreen extends ConsumerWidget {
                                       fontWeight: FontWeight.w800,
                                       letterSpacing: 1.2)),
                               const SizedBox(height: 6),
-                              Text('Good morning, Dr. $doctorName',
+                              Text('${_greetingFor(DateTime.now())}, Dr. $doctorName',
                                   style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 22,
@@ -1174,4 +1174,11 @@ class _ToolCard extends StatelessWidget {
       ),
     );
   }
+}
+
+String _greetingFor(DateTime now) {
+  final h = now.hour;
+  if (h < 12) return 'Good morning';
+  if (h < 17) return 'Good afternoon';
+  return 'Good evening';
 }

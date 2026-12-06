@@ -60,7 +60,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return ColoredBox(
+    return Scaffold(child: ColoredBox(
       color: colors.background,
       child: Center(
         child: AnimatedBuilder(
@@ -102,6 +102,6 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
           },
         ),
       ),
-    );
+    ));
   }
 }

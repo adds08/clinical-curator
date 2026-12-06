@@ -495,13 +495,17 @@ class _AddPatientScreenState extends ConsumerState<AddPatientScreen> {
       children: conditions.map((condition) {
         final isSelected = _selectedCondition == condition;
         return Chip(
+          style: isSelected
+              ? const ButtonStyle.primary()
+              : const ButtonStyle.outline(),
           onPressed: () => setState(() => _selectedCondition = condition),
           child: Text(condition,
               style: TextStyle(
                   fontSize: 13,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color:
-                      isSelected ? colors.primary : colors.mutedForeground)),
+                  color: isSelected
+                      ? colors.primaryForeground
+                      : colors.foreground)),
         );
       }).toList(),
     );
