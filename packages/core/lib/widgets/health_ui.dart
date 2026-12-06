@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 
+import 'motion/pressable.dart';
+
 /// A small, shared visual kit for the health-centric UI refresh.
 ///
 /// The palette is intentionally clinical but warm: deep ocean blue for trust,
@@ -98,11 +100,7 @@ class HealthCard extends StatelessWidget {
       child: child,
     );
     if (onTap == null) return card;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: card,
-    );
+    return Pressable(onTap: onTap, child: card);
   }
 }
 /// Colored icon tile used in stat cards, lists and quick actions.
@@ -234,13 +232,18 @@ class HealthRing extends StatelessWidget {
     return SizedBox(
       width: size,
       height: size,
-      child: CustomPaint(
-        painter: _RingPainter(
-          value: value.clamp(0, 1),
-          strokeWidth: strokeWidth,
-          color: color,
-          trackColor: trackColor ??
-              Colors.white.withValues(alpha: 0.22),
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(begin: 0, end: value.clamp(0, 1).toDouble()),
+        duration: const Duration(milliseconds: 700),
+        curve: Curves.easeOutCubic,
+        builder: (context, v, inner) => CustomPaint(
+          painter: _RingPainter(
+            value: v,
+            strokeWidth: strokeWidth,
+            color: color,
+            trackColor: trackColor ?? Colors.white.withValues(alpha: 0.22),
+          ),
+          child: inner,
         ),
         child: Center(child: child),
       ),

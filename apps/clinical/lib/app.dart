@@ -9,6 +9,7 @@ import 'domain/services/fhir_sync_service.dart';
 import 'domain/providers/theme_provider.dart';
 import 'domain/providers/auth_provider.dart';
 import 'domain/providers/role_provider.dart';
+import 'domain/providers/app_ready_provider.dart';
 import 'domain/services/verification_watcher.dart';
 
 class ClinicalCuratorApp extends ConsumerStatefulWidget {
@@ -29,16 +30,22 @@ class _ClinicalCuratorAppState extends ConsumerState<ClinicalCuratorApp>
 
   Future<void> _bootstrap() async {
     if (!mounted) return;
-    // Restore the previous session and the user's explicit role choice
-    // before the router makes its first redirect decision.
-    await ref.read(roleProvider.notifier).loadSavedRole();
-    await ref.read(authProvider.notifier).checkAuthStatus();
-    if (!mounted) return;
-    final user = ref.read(authProvider).user;
-    if (user != null) {
-      await ref
-          .read(roleProvider.notifier)
-          .applyUserDefault(isPractitioner: user.isPractitioner);
+    final minSplash = Future<void>.delayed(const Duration(milliseconds: 1100));
+    try {
+      // Restore the previous session and the user's explicit role choice
+      // before the router makes its first redirect decision.
+      await ref.read(roleProvider.notifier).loadSavedRole();
+      await ref.read(authProvider.notifier).checkAuthStatus();
+      if (!mounted) return;
+      final user = ref.read(authProvider).user;
+      if (user != null) {
+        await ref
+            .read(roleProvider.notifier)
+            .applyUserDefault(isPractitioner: user.isPractitioner);
+      }
+    } finally {
+      await minSplash;
+      if (mounted) ref.read(appReadyProvider.notifier).state = true;
     }
     _checkVerification();
   }

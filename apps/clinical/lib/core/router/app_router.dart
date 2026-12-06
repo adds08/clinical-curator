@@ -6,6 +6,8 @@ import 'package:cc_fhir_models/models/user_role.dart';
 import '../../domain/providers/auth_provider.dart';
 import '../../domain/providers/onboarding_provider.dart';
 import '../../domain/providers/role_provider.dart';
+import '../../domain/providers/app_ready_provider.dart';
+import '../../features/splash/splash_screen.dart';
 import '../../features/shared/widgets/app_scaffold.dart';
 import '../../features/shared/screens/services_hub_screen.dart';
 import 'package:cc_core/router/route_names.dart';
@@ -101,9 +103,23 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
-    initialLocation: RouteNames.login,
+    initialLocation: RouteNames.splash,
     refreshListenable: _RouterRefreshNotifier(ref),
     redirect: (BuildContext context, GoRouterState state) {
+      final ready = ref.read(appReadyProvider);
+      final path = state.matchedLocation;
+      if (!ready) {
+        return path == RouteNames.splash ? null : RouteNames.splash;
+      }
+      if (path == RouteNames.splash) {
+        if (!authState.isAuthenticated) return RouteNames.login;
+        final u = authState.user;
+        final type = (u != null && u.activeRole.isPractitioner) ? 'practitioner' : 'patient';
+        if (ref.read(onboardingProvider.notifier).shouldShowOnboarding(type)) {
+          return RouteNames.onboarding;
+        }
+        return _homeForRole(role);
+      }
       final isAuthenticated = authState.isAuthenticated;
       final currentPath = state.matchedLocation;
 
@@ -123,6 +139,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: <RouteBase>[
+      GoRoute(path: RouteNames.splash, builder: (_, _) => const SplashScreen()),
       // ─── Auth (no shell) ───────────────────────────────────────────
       GoRoute(path: RouteNames.login, builder: (_, _) => const LoginScreen()),
       GoRoute(path: RouteNames.signup, builder: (_, _) => const SignupScreen()),
@@ -363,5 +380,6 @@ class _RouterRefreshNotifier extends ChangeNotifier {
   _RouterRefreshNotifier(Ref ref) {
     ref.listen(authProvider, (_, _) => notifyListeners());
     ref.listen(roleProvider, (_, _) => notifyListeners());
+    ref.listen(appReadyProvider, (_, _) => notifyListeners());
   }
 }
