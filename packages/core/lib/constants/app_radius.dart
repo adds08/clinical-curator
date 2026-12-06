@@ -13,13 +13,13 @@ class AppRadius {
   static const double xxl = 24.0;
   static const double xxxl = 28.0;
 
-  static BorderRadius get cardRadius => BorderRadius.circular(xxl);
-  static BorderRadius get bentoRadius => BorderRadius.circular(xl);
-  static BorderRadius get buttonRadius => BorderRadius.circular(md);
-  static BorderRadius get chipRadius => BorderRadius.circular(sm);
-  static BorderRadius get inputRadius => BorderRadius.circular(md);
-  static BorderRadius get iconRadius => BorderRadius.circular(lg);
+  static BorderRadius get cardRadius => BorderRadius.circular(lg);   // 16 (was 24)
+  static BorderRadius get bentoRadius => BorderRadius.circular(lg);  // 16 (was 20)
+  static BorderRadius get buttonRadius => BorderRadius.circular(md); // 12
+  static BorderRadius get chipRadius => BorderRadius.circular(sm);   // 8
+  static BorderRadius get inputRadius => BorderRadius.circular(md);  // 12
+  static BorderRadius get iconRadius => BorderRadius.circular(md);   // 12 (was 16)
   static BorderRadius get sheetRadius => const BorderRadius.vertical(
-        top: Radius.circular(24),
+        top: Radius.circular(20),
       );
 }

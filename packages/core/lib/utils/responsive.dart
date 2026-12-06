@@ -1,5 +1,24 @@
 import 'package:flutter/widgets.dart';
 
+/// Layout breakpoints used by the app shell.
+/// compact  < 600   → bottom navigation
+/// medium   600–1023 → collapsed icon rail
+/// expanded >= 1024  → full sidebar
+class Breakpoints {
+  Breakpoints._();
+  static const double compact = 600;
+  static const double expanded = 1024;
+}
+
+enum WindowSize { compact, medium, expanded }
+
+WindowSize windowSizeOf(BuildContext context) {
+  final w = MediaQuery.sizeOf(context).width;
+  if (w < Breakpoints.compact) return WindowSize.compact;
+  if (w < Breakpoints.expanded) return WindowSize.medium;
+  return WindowSize.expanded;
+}
+
 class Responsive {
   Responsive._();
 

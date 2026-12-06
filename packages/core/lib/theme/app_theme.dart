@@ -87,7 +87,7 @@ class AppTheme {
 
         // Chart palette
         chart1: const Color(0xFF2563EB),
-        chart2: const Color(0xFF0EA5E9),
+        chart2: const Color(0xFF14B8A6),
         chart3: const Color(0xFFF59E0B),
         chart4: const Color(0xFF64748B),
         chart5: const Color(0xFF7C3AED),

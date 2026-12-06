@@ -16,9 +16,9 @@ class HealthPalette {
   static const Color inkSoft = Color(0xFF64748B);
   static const Color primary = Color(0xFF2563EB);
   static const Color primaryDeep = Color(0xFF1D4ED8);
-  static const Color teal = Color(0xFF0EA5E9);
-  static const Color mint = Color(0xFF0EA5E9);
-  static const Color coral = Color(0xFFEF4444);
+  static const Color teal = Color(0xFF14B8A6);
+  static const Color mint = Color(0xFF10B981);
+  static const Color coral = Color(0xFFDC2626);
   static const Color amber = Color(0xFFF59E0B);
   static const Color canvas = Color(0xFFF8FAFC);
   static const Color cardBorder = Color(0xFFE2E8F0);
