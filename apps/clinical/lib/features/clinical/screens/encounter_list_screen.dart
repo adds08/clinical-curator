@@ -11,6 +11,7 @@ import 'package:cc_fhir_models/collections/encounter_collection.dart';
 import '../../../domain/providers/auth_provider.dart';
 import '../../../domain/providers/encounter_provider.dart';
 import 'package:cc_core/widgets/sub_page_scaffold.dart';
+import 'package:cc_core/widgets/empty_state.dart';
 
 class EncounterListScreen extends ConsumerStatefulWidget {
   const EncounterListScreen({super.key});
@@ -25,7 +26,6 @@ class _EncounterListScreenState extends ConsumerState<EncounterListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     final authState = ref.watch(authProvider);
     final practRef = authState.user?.fhirPractitionerId != null
         ? 'Practitioner/${authState.user!.fhirPractitionerId}'
@@ -90,18 +90,9 @@ class _EncounterListScreenState extends ConsumerState<EncounterListScreen> {
           // List
           Expanded(
             child: displayList.isEmpty
-                ? Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(LucideIcons.briefcaseMedical,
-                            size: 48, color: colors.mutedForeground),
-                        const SizedBox(height: AppSpacing.md),
-                        Text('No encounters',
-                            style: TextStyle(
-                                color: colors.mutedForeground, fontSize: 15)),
-                      ],
-                    ),
+                ? const EmptyState(
+                    icon: LucideIcons.briefcaseMedical,
+                    title: 'No encounters',
                   )
                 : ListView.separated(
                     padding: const EdgeInsets.all(AppSpacing.xl),

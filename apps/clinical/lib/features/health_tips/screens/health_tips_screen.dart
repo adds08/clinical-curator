@@ -6,6 +6,7 @@ import 'package:cc_core/theme/surface_theme.dart';
 import 'package:cc_fhir_models/collections/health_tip_collection.dart';
 import 'package:cc_data/providers/health_tip_provider.dart';
 import 'package:cc_core/widgets/sub_page_scaffold.dart';
+import 'package:cc_core/widgets/empty_state.dart';
 import 'package:cc_core/theme/clinical_colors.dart';
 
 class HealthTipsScreen extends ConsumerStatefulWidget {
@@ -186,26 +187,9 @@ class _HealthTipsScreenState extends ConsumerState<HealthTipsScreen> {
               ),
 
             if (tips.isEmpty)
-              Card(
-                padding: const EdgeInsets.all(AppSpacing.xxl),
-                fillColor:
-                    SurfaceTheme.colorFor(SurfaceLevel.lowest, context),
-                child: Center(
-                  child: Column(
-                    children: [
-                      Icon(LucideIcons.lightbulb,
-                          size: 36,
-                          color:
-                              colors.mutedForeground.withValues(alpha: 0.4)),
-                      const SizedBox(height: AppSpacing.md),
-                      Text('No health tips available',
-                          style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: colors.mutedForeground)),
-                    ],
-                  ),
-                ),
+              const EmptyState(
+                icon: LucideIcons.lightbulb,
+                title: 'No health tips available',
               ),
 
             const SizedBox(height: AppSpacing.xxl),

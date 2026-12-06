@@ -6,6 +6,7 @@ import 'package:cc_core/theme/clinical_colors.dart';
 import 'package:cc_fhir_models/collections/insurance_claim_collection.dart';
 import '../../../domain/providers/auth_provider.dart';
 import 'package:cc_core/widgets/sub_page_scaffold.dart';
+import 'package:cc_core/widgets/empty_state.dart';
 
 class InsuranceScreen extends ConsumerStatefulWidget {
   const InsuranceScreen({super.key});
@@ -104,19 +105,10 @@ class _InsuranceScreenState extends ConsumerState<InsuranceScreen> {
             ),
             const SizedBox(height: 12),
             if (allClaims.isEmpty)
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(color: colors.muted, borderRadius: BorderRadius.circular(12)),
-                child: Column(
-                  children: [
-                    Icon(LucideIcons.receipt, size: 32, color: colors.mutedForeground),
-                    const SizedBox(height: 8),
-                    Text('No claims yet', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: colors.foreground)),
-                    const SizedBox(height: 4),
-                    Text('Submit a new claim to get started.', style: TextStyle(fontSize: 12, color: colors.mutedForeground)),
-                  ],
-                ),
+              const EmptyState(
+                icon: LucideIcons.receipt,
+                title: 'No claims yet',
+                message: 'Submit a new claim to get started.',
               )
             else
               ...allClaims.map((claim) {

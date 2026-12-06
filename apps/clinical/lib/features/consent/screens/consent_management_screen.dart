@@ -4,6 +4,7 @@ import 'package:shadcn_flutter/shadcn_flutter.dart';
 
 import 'package:cc_core/theme/surface_theme.dart';
 import 'package:cc_core/widgets/sub_page_scaffold.dart';
+import 'package:cc_core/widgets/empty_state.dart';
 import '../../../domain/providers/auth_provider.dart';
 import '../../../domain/providers/consent_provider.dart';
 import '../../shared/widgets/practitioner_verified_badge.dart';
@@ -38,19 +39,10 @@ class _ConsentManagementScreenState extends ConsumerState<ConsentManagementScree
             const SizedBox(height: 24),
 
             if (consents.isEmpty)
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(color: colors.muted, borderRadius: BorderRadius.circular(16)),
-                child: Column(
-                  children: [
-                    Icon(LucideIcons.shield, size: 32, color: colors.mutedForeground),
-                    const SizedBox(height: 12),
-                    Text('No active consents', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: colors.foreground)),
-                    const SizedBox(height: 4),
-                    Text('Grant access to a practitioner to get started.', style: TextStyle(fontSize: 12, color: colors.mutedForeground)),
-                  ],
-                ),
+              const EmptyState(
+                icon: LucideIcons.shield,
+                title: 'No active consents',
+                message: 'Grant access to a practitioner to get started.',
               )
             else
               ...consents.map((consent) => Padding(
