@@ -423,7 +423,7 @@ class _PatientManagementScreenState extends ConsumerState<PatientManagementScree
                 Expanded(
                   child: SizedBox(
                     height: 38,
-                    child: SecondaryButton(
+                    child: OutlineButton(
                       density: ButtonDensity.normal,
                       onPressed: () =>
                           context.push('/patient-detail/${patient.fhirId}'),
@@ -539,7 +539,7 @@ class _PatientManagementScreenState extends ConsumerState<PatientManagementScree
                 Expanded(
                   child: SizedBox(
                     height: 42,
-                    child: SecondaryButton(
+                    child: OutlineButton(
                       density: ButtonDensity.normal,
                       onPressed: () =>
                           context.push('/patient-detail/${patient.fhirId}'),
@@ -937,7 +937,7 @@ class _PatientUltimateGridState extends State<_PatientUltimateGrid> {
               SizedBox(
                 height: 36,
                 width: 110,
-                child: SecondaryButton(
+                child: OutlineButton(
                   density: ButtonDensity.normal,
                   onPressed: () => widget.onOpen(patient),
                   child: _rowButton(LucideIcons.fileText, 'Summary'),

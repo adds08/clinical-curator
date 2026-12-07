@@ -339,11 +339,11 @@ class _ScheduleTimesheetScreenState extends ConsumerState<ScheduleTimesheetScree
       children: [
         Text(
           value,
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: colors.foreground, height: 1.2),
+          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: colors.foreground, height: 1.2),
         ),
         Text(
           label,
-          style: TextStyle(fontSize: 9, fontWeight: FontWeight.w600, color: color),
+          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: color),
         ),
       ],
     );
@@ -406,7 +406,7 @@ class _ScheduleTimesheetScreenState extends ConsumerState<ScheduleTimesheetScree
                       Text(
                         DateFormat('E').format(d),
                         style: TextStyle(
-                          fontSize: 10,
+                          fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: isSelected ? colors.primaryForeground.withValues(alpha: 0.7) : colors.mutedForeground,
                         ),
@@ -427,7 +427,7 @@ class _ScheduleTimesheetScreenState extends ConsumerState<ScheduleTimesheetScree
                         child: Text(
                           '${d.day}',
                           style: TextStyle(
-                            fontSize: 14,
+                            fontSize: 17,
                             fontWeight: FontWeight.w700,
                             color: isSelected ? colors.primaryForeground : colors.foreground,
                           ),
@@ -444,7 +444,7 @@ class _ScheduleTimesheetScreenState extends ConsumerState<ScheduleTimesheetScree
                           child: Text(
                             '$count',
                             style: TextStyle(
-                              fontSize: 8,
+                              fontSize: 10,
                               fontWeight: FontWeight.w700,
                               color: isSelected ? colors.primaryForeground : colors.primary,
                             ),
@@ -530,7 +530,7 @@ class _ScheduleTimesheetScreenState extends ConsumerState<ScheduleTimesheetScree
             const SizedBox(width: AppSpacing.sm),
             Text(
               timeStr,
-              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: colors.primary),
+              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: colors.primary),
             ),
             const SizedBox(width: AppSpacing.md),
             Avatar(initials: initials, size: 28),
@@ -596,11 +596,11 @@ class _ScheduleTimesheetScreenState extends ConsumerState<ScheduleTimesheetScree
                     children: [
                       Text(
                         '${slot.startTime} – ${slot.endTime}',
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: colors.foreground),
+                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: colors.foreground),
                       ),
                       Row(
                         children: [
-                          Text(slot.facilityName ?? 'Clinic', style: TextStyle(fontSize: 10, color: colors.mutedForeground)),
+                          Text(slot.facilityName ?? 'Clinic', style: TextStyle(fontSize: 12, color: colors.mutedForeground)),
                           if (slot.isTelehealth) ...[const SizedBox(width: 6), Icon(LucideIcons.video, size: 10, color: colors.primary)],
                           if (slot.isEmergencyOverride) ...[
                             const SizedBox(width: 6),
@@ -617,12 +617,12 @@ class _ScheduleTimesheetScreenState extends ConsumerState<ScheduleTimesheetScree
                     Text(
                       '$remaining left',
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 13,
                         fontWeight: FontWeight.w700,
                         color: remaining > 0 ? colors.success : colors.destructive,
                       ),
                     ),
-                    Text('${slot.bookedCount}/${slot.maxPatients}', style: TextStyle(fontSize: 10, color: colors.mutedForeground)),
+                    Text('${slot.bookedCount}/${slot.maxPatients}', style: TextStyle(fontSize: 12, color: colors.mutedForeground)),
                   ],
                 ),
               ],
