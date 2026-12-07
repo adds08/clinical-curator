@@ -112,15 +112,15 @@ flutter:
     - ../../docs/manual/CLINICIAN_MANUAL.md
 
 flutter_native_splash:
-  color: "#F8FAFC"
-  color_dark: "#0B1220"
-  image: assets/brand/splash_logo.png
-  image_dark: assets/brand/splash_logo.png
+  color: "#2563EB"
+  color_dark: "#2563EB"
+  image: assets/brand/splash_glyph.png
+  image_dark: assets/brand/splash_glyph.png
   android_12:
-    image: assets/brand/splash_logo_android12.png
-    image_dark: assets/brand/splash_logo_android12.png
-    color: "#F8FAFC"
-    color_dark: "#0B1220"
+    image: assets/brand/splash_glyph_android12.png
+    image_dark: assets/brand/splash_glyph_android12.png
+    color: "#2563EB"
+    color_dark: "#2563EB"
   web: false
   ios: true
   android: true

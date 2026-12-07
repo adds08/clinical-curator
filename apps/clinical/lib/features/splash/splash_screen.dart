@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cc_core/constants/brand_colors.dart';
 import 'package:cc_core/theme/motion.dart';
 import 'package:cc_core/widgets/brand/brand_mark.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
@@ -59,9 +60,14 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Scaffold(child: ColoredBox(
-      color: colors.background,
+    return Scaffold(child: DecoratedBox(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [BrandColors.blue, BrandColors.teal],
+        ),
+      ),
       child: Center(
         child: AnimatedBuilder(
           animation: _c,
@@ -74,7 +80,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                   offset: Offset(0, _lift.value),
                   child: Transform.scale(
                     scale: _beat.value,
-                    child: BrandMark(size: 88, pulseHighlight: (g > 0 && g < 1) ? g : null),
+                    child: BrandMark(size: 88, showTile: false, pulseHighlight: (g > 0 && g < 1) ? g : null),
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -82,7 +88,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                   opacity: _word.value,
                   child: Transform.translate(
                     offset: Offset(0, 8 * (1 - _word.value)),
-                    child: const BrandWordmark(fontSize: 22),
+                    child: const BrandWordmark(fontSize: 22, color: Color(0xFFFFFFFF)),
                   ),
                 ),
                 const SizedBox(height: 28),
@@ -91,9 +97,12 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                   child: AnimatedOpacity(
                     opacity: _showSpinner ? 1 : 0,
                     duration: AppMotion.base,
-                    child: const SizedBox.square(
-                      dimension: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                    child: const IconTheme(
+                      data: IconThemeData(color: Color(0xFFFFFFFF)),
+                      child: SizedBox.square(
+                        dimension: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
                     ),
                   ),
                 ),

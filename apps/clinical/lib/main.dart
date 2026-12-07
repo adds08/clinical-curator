@@ -4,6 +4,7 @@ import 'package:cc_data/mock/mock_seed.dart';
 import 'package:cc_data/mock/reference_seed.dart';
 import 'package:cc_rbac/can_provider.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 
@@ -12,6 +13,13 @@ import 'domain/providers/auth_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  try {
+    await GoogleFonts.pendingFonts([
+      GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w500),
+      GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+    ]).timeout(const Duration(seconds: 3));
+  } catch (_) {}
 
   // Load .env (bundled as an asset — see pubspec.yaml `assets:`). Done
   // before anything that may read AppConfig (DB path, seed picker, the
