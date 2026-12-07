@@ -6,6 +6,7 @@ import 'package:shadcn_flutter/shadcn_flutter.dart' hide SortDirection;
 import 'package:ultimate_grid/ultimate_grid.dart';
 import 'package:cc_core/widgets/motion/pressable.dart';
 import 'package:cc_core/widgets/page_header.dart';
+import 'package:cc_core/widgets/motion/fade_slide_in.dart';
 
 import 'package:cc_core/constants/app_spacing.dart';
 import 'package:cc_core/constants/app_radius.dart';
@@ -81,7 +82,9 @@ class _PatientManagementScreenState extends ConsumerState<PatientManagementScree
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildHeader(context, displayPatients.length),
-              LayoutBuilder(
+              FadeSlideIn(
+                index: 1,
+                child: LayoutBuilder(
                 builder: (context, constraints) {
                   if (constraints.maxWidth < 560) {
                     return Column(
@@ -109,10 +112,13 @@ class _PatientManagementScreenState extends ConsumerState<PatientManagementScree
                     ],
                   );
                 },
+                ),
               ),
               const SizedBox(height: AppSpacing.xl),
               Expanded(
-                child: LayoutBuilder(
+                child: FadeSlideIn(
+                  index: 2,
+                  child: LayoutBuilder(
                   builder: (context, constraints) {
                     if (displayPatients.isEmpty) {
                       return SingleChildScrollView(
@@ -147,6 +153,7 @@ class _PatientManagementScreenState extends ConsumerState<PatientManagementScree
                             ),
                     );
                   },
+                  ),
                 ),
               ),
             ],

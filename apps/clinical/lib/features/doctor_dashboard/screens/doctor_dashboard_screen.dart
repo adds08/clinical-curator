@@ -14,6 +14,8 @@ import 'package:cc_core/widgets/health_ui.dart';
 import 'package:cc_core/widgets/motion/fade_slide_in.dart';
 import 'package:cc_core/widgets/motion/animated_count.dart';
 import 'package:cc_core/widgets/page_header.dart';
+import 'package:cc_core/widgets/section_card.dart';
+import 'package:cc_core/widgets/empty_state.dart';
 import 'package:cc_fhir_models/collections/appointment_collection.dart';
 import 'package:cc_fhir_models/collections/fhir_resource_collection.dart';
 import '../../../domain/providers/auth_provider.dart';
@@ -243,63 +245,49 @@ class _TodaysSchedule extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Text("Today's Schedule",
-                style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: colors.foreground)),
-            const SizedBox(width: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(
-                  color: colors.success.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(6)),
-              child: Text('LIVE',
-                  style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      color: colors.success,
-                      letterSpacing: 0.5)),
+    return SectionCard(
+      title: "Today's Schedule",
+      badge: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        decoration: BoxDecoration(
+            color: colors.success.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(6)),
+        child: Text('LIVE',
+            style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+                color: colors.success,
+                letterSpacing: 0.5)),
+      ),
+      child: appointments.isEmpty
+          ? const EmptyState(
+              icon: LucideIcons.calendarX,
+              title: 'No appointments today',
+            )
+          : SizedBox(
+              height: 110,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: appointments.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 12),
+                itemBuilder: (context, index) {
+                  final appt = appointments[index];
+                  final isActive = appt.status == 'checked-in';
+                  final isComplete = appt.status == 'completed';
+                  final timeStr =
+                      DateFormat('hh:mm a').format(appt.scheduledAt);
+                  return _ScheduleCard(
+                    time: timeStr,
+                    title: appt.patientName,
+                    subtitle: _typeLabel(appt.appointmentType),
+                    isActive: isActive,
+                    isComplete: isComplete,
+                  );
+                },
+              ),
             ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        SizedBox(
-          height: 110,
-          child: appointments.isEmpty
-              ? Center(
-                  child: Text('No appointments today',
-                      style: TextStyle(
-                          fontSize: 13, color: colors.mutedForeground)))
-              : ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: appointments.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 12),
-                  itemBuilder: (context, index) {
-                    final appt = appointments[index];
-                    final isActive = appt.status == 'checked-in';
-                    final isComplete = appt.status == 'completed';
-                    final timeStr =
-                        DateFormat('hh:mm a').format(appt.scheduledAt);
-                    return _ScheduleCard(
-                      time: timeStr,
-                      title: appt.patientName,
-                      subtitle: _typeLabel(appt.appointmentType),
-                      isActive: isActive,
-                      isComplete: isComplete,
-                    );
-                  },
-                ),
-        ),
-      ],
     );
   }
-
   String _typeLabel(String type) {
     switch (type) {
       case 'opd':
@@ -402,85 +390,51 @@ class _PatientQueue extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
     // Show only non-completed OPD patients
     final queue =
         opdAppointments.where((a) => a.status != 'completed').toList();
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text('OPD Patient Queue',
-                style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: colors.foreground)),
-            GestureDetector(
-              onTap: () => context.go(RouteNames.clinicianSchedule),
-              child: Row(children: [
-                Text('View All',
-                    style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: colors.primary)),
-                const SizedBox(width: 2),
-                Icon(LucideIcons.chevronRight,
-                    size: 16, color: colors.primary),
-              ]),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        if (queue.isEmpty)
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-                color: colors.card,
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [SurfaceTheme.ambientShadow]),
-            child: Center(
-              child: Text('No patients in OPD queue',
-                  style: TextStyle(
-                      fontSize: 13, color: colors.mutedForeground)),
-            ),
-          )
-        else
-          ...queue.asMap().entries.map((entry) {
-            final i = entry.key;
-            final appt = entry.value;
-            final initials = appt.patientName
-                .split(' ')
-                .where((w) => w.isNotEmpty)
-                .take(2)
-                .map((w) => w[0].toUpperCase())
-                .join();
-            final timeStr =
-                DateFormat('hh:mm a').format(appt.scheduledAt);
-            final isCheckedIn = appt.status == 'checked-in';
+    return SectionCard(
+      title: 'OPD Patient Queue',
+      actionLabel: 'View All',
+      onAction: () => context.go(RouteNames.clinicianSchedule),
+      child: queue.isEmpty
+          ? const EmptyState(
+              icon: LucideIcons.users,
+              title: 'No patients in queue',
+            )
+          : Column(
+              children: queue.asMap().entries.map((entry) {
+                final i = entry.key;
+                final appt = entry.value;
+                final initials = appt.patientName
+                    .split(' ')
+                    .where((w) => w.isNotEmpty)
+                    .take(2)
+                    .map((w) => w[0].toUpperCase())
+                    .join();
+                final timeStr =
+                    DateFormat('hh:mm a').format(appt.scheduledAt);
+                final isCheckedIn = appt.status == 'checked-in';
 
-            return Padding(
-              padding: EdgeInsets.only(bottom: i < queue.length - 1 ? 8 : 0),
-              child: _QueueCard(
-                name: appt.patientName,
-                initials: initials,
-                time: timeStr,
-                condition: appt.notes ?? appt.specialty ?? 'OPD',
-                isCheckedIn: isCheckedIn,
-                showActions: isCheckedIn,
-                patientRef: appt.patientRef,
-              ),
-            );
-          }),
-      ],
+                return Padding(
+                  padding:
+                      EdgeInsets.only(bottom: i < queue.length - 1 ? 8 : 0),
+                  child: _QueueCard(
+                    name: appt.patientName,
+                    initials: initials,
+                    time: timeStr,
+                    condition: appt.notes ?? appt.specialty ?? 'OPD',
+                    isCheckedIn: isCheckedIn,
+                    showActions: isCheckedIn,
+                    patientRef: appt.patientRef,
+                  ),
+                );
+              }).toList(),
+            ),
     );
   }
 }
-
 class _QueueCard extends StatelessWidget {
   final String name, initials, time, condition;
   final bool isCheckedIn;

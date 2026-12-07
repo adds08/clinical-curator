@@ -9,6 +9,7 @@ import 'package:cc_core/router/route_names.dart';
 import 'package:cc_core/theme/surface_theme.dart';
 import 'package:cc_core/theme/clinical_colors.dart';
 import 'package:cc_core/widgets/page_header.dart';
+import 'package:cc_core/widgets/motion/fade_slide_in.dart';
 import 'package:cc_fhir_models/collections/appointment_collection.dart';
 import 'package:cc_fhir_models/collections/schedule_slot_collection.dart';
 import '../../../domain/providers/auth_provider.dart';
@@ -139,7 +140,9 @@ class _ScheduleTimesheetScreenState extends ConsumerState<ScheduleTimesheetScree
                 ],
               ),
               // -- Mini stats row (compact) --
-              SurfaceCard(
+              FadeSlideIn(
+                index: 1,
+                child: SurfaceCard(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -152,10 +155,13 @@ class _ScheduleTimesheetScreenState extends ConsumerState<ScheduleTimesheetScree
                   ],
                 ),
               ),
+              ),
               const SizedBox(height: AppSpacing.md),
 
               // -- View toggle (compact) --
-              SurfaceCard(
+              FadeSlideIn(
+                index: 2,
+                child: SurfaceCard(
                 padding: EdgeInsets.zero,
                 child: Row(
                   children: [
@@ -209,10 +215,14 @@ class _ScheduleTimesheetScreenState extends ConsumerState<ScheduleTimesheetScree
                   ],
                 ),
               ),
+              ),
               const SizedBox(height: AppSpacing.md),
 
               // -- Week / Calendar --
-              if (_viewMode == _ScheduleView.week) _buildWeekView(slots) else _buildCalendarView(slots, todayAppts),
+              FadeSlideIn(
+                index: 3,
+                child: _viewMode == _ScheduleView.week ? _buildWeekView(slots) : _buildCalendarView(slots, todayAppts),
+              ),
               const SizedBox(height: AppSpacing.lg),
 
               // -- OPD Queue (compact) --

@@ -3,6 +3,8 @@ import 'package:shadcn_flutter/shadcn_flutter.dart';
 
 import 'package:cc_core/theme/clinical_colors.dart';
 import 'package:cc_core/widgets/page_header.dart';
+import 'package:cc_core/widgets/motion/pressable.dart';
+import 'package:cc_core/widgets/motion/fade_slide_in.dart';
 
 class ServicesHubScreen extends StatelessWidget {
   const ServicesHubScreen({super.key});
@@ -22,7 +24,7 @@ class ServicesHubScreen extends StatelessWidget {
             const PageHeader(title: 'Services', subtitle: 'Browse available medical services'),
 
             // Emergency banner
-            GestureDetector(
+            Pressable(
               onTap: () => context.push('/service/ambulance'),
               child: Container(
                 width: double.infinity,
@@ -93,28 +95,37 @@ class ServicesHubScreen extends StatelessWidget {
             ),
             const Gap(14),
 
-            _ServiceRow(
+            FadeSlideIn(
+              index: 2,
+              child: _ServiceRow(
               icon: LucideIcons.calendar,
               title: 'Book Appointment',
               subtitle: 'Find a doctor and book a visit',
               color: const Color(0xFF2563EB),
               onTap: () => context.push('/booking'),
             ),
+            ),
             const Gap(10),
-            _ServiceRow(
+            FadeSlideIn(
+              index: 3,
+              child: _ServiceRow(
               icon: LucideIcons.video,
               title: 'Telemedicine',
               subtitle: 'Video consult with specialists',
               color: const Color(0xFF7C3AED),
               onTap: () => context.push('/service/telemedicine'),
             ),
+            ),
             const Gap(10),
-            _ServiceRow(
+            FadeSlideIn(
+              index: 4,
+              child: _ServiceRow(
               icon: LucideIcons.lightbulb,
               title: 'Health Tips',
               subtitle: 'Evidence-based wellness articles',
               color: colors.temperature,
               onTap: () => context.push('/service/health-tips'),
+            ),
             ),
 
             const Gap(28),
@@ -208,7 +219,7 @@ class _ServiceRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
-    return GestureDetector(
+    return Pressable(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(16),
@@ -280,7 +291,7 @@ class _ServiceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
-    return GestureDetector(
+    return Pressable(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(16),
