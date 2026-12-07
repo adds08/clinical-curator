@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 
 import 'package:cc_core/theme/clinical_colors.dart';
+import 'package:cc_core/widgets/page_header.dart';
 
 class ServicesHubScreen extends StatelessWidget {
   const ServicesHubScreen({super.key});
@@ -13,30 +14,12 @@ class ServicesHubScreen extends StatelessWidget {
 
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-        child: Column(
+        padding: pagePadding(context),
+        child: PageBody(
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Services',
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w700,
-                color: colors.foreground,
-                letterSpacing: -0.3,
-              ),
-            ),
-            const Gap(4),
-            Text(
-              'Browse available medical services',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w400,
-                color: colors.mutedForeground,
-              ),
-            ),
-
-            const Gap(28),
+            const PageHeader(title: 'Services', subtitle: 'Browse available medical services'),
 
             // Emergency banner
             GestureDetector(
@@ -197,6 +180,7 @@ class ServicesHubScreen extends StatelessWidget {
 
             const Gap(40),
           ],
+        ),
         ),
       ),
     );

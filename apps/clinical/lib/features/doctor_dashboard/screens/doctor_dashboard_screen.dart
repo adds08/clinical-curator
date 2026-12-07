@@ -13,6 +13,7 @@ import 'package:cc_core/theme/surface_theme.dart';
 import 'package:cc_core/widgets/health_ui.dart';
 import 'package:cc_core/widgets/motion/fade_slide_in.dart';
 import 'package:cc_core/widgets/motion/animated_count.dart';
+import 'package:cc_core/widgets/page_header.dart';
 import 'package:cc_fhir_models/collections/appointment_collection.dart';
 import 'package:cc_fhir_models/collections/fhir_resource_collection.dart';
 import '../../../domain/providers/auth_provider.dart';
@@ -40,8 +41,9 @@ class DoctorDashboardScreen extends ConsumerWidget {
       backgroundColor: colors.background,
       child: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Column(
+          padding: pagePadding(context),
+          child: PageBody(
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               FadeSlideIn(index: 0, child: _DashTopBar(doctorName: doctorName)),
@@ -150,6 +152,7 @@ class DoctorDashboardScreen extends ConsumerWidget {
               const SizedBox(height: 32),
               FadeSlideIn(index: 5, child: _QuickTools()),
             ],
+          ),
           ),
         ),
       ),

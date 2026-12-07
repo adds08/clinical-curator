@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' hide SortDirection;
 import 'package:ultimate_grid/ultimate_grid.dart';
 import 'package:cc_core/widgets/motion/pressable.dart';
+import 'package:cc_core/widgets/page_header.dart';
 
 import 'package:cc_core/constants/app_spacing.dart';
 import 'package:cc_core/constants/app_radius.dart';
@@ -74,12 +75,12 @@ class _PatientManagementScreenState extends ConsumerState<PatientManagementScree
       backgroundColor: colors.background,
       child: SafeArea(
         child: Container(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.xl, AppSpacing.xl, 0),
-          child: Column(
+          padding: pagePadding(context).copyWith(bottom: 0),
+          child: PageBody(
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildHeader(context, displayPatients.length),
-              const SizedBox(height: AppSpacing.xl),
               LayoutBuilder(
                 builder: (context, constraints) {
                   if (constraints.maxWidth < 560) {
@@ -150,52 +151,22 @@ class _PatientManagementScreenState extends ConsumerState<PatientManagementScree
               ),
             ],
           ),
+          ),
         ),
       ),
     );
   }
 
   Widget _buildHeader(BuildContext context, int patientCount) {
-    final colors = Theme.of(context).colorScheme;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Expanded(
-          child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Patient Directory',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: colors.foreground, letterSpacing: -0.5),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              'Manage clinical intakes, assigned patient records, and real-time medical updates.',
-              style: TextStyle(fontSize: 12, color: colors.mutedForeground, height: 1.4),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            PrimaryBadge(
-              child: Text('$patientCount Patients', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
-            ),
-          ],
-          ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        PrimaryButton(
-          onPressed: () => context.push(RouteNames.addPatient),
-          child: const Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(LucideIcons.userPlus, size: 18),
-              SizedBox(width: AppSpacing.sm),
-              Text('New Intake', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-            ],
-          ),
-        ),
+    return PageHeader(
+      title: 'Patients',
+      subtitle: 'Intakes, assigned records and live updates.',
+      badge: PrimaryBadge(child: Text('$patientCount', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700))),
+      actions: [
+        PageAction(label: 'New intake', icon: LucideIcons.userPlus, onPressed: () => context.push(RouteNames.addPatient)),
       ],
     );
   }
-
   Widget _buildSearchBar() {
     final colors = Theme.of(context).colorScheme;
     return TextField(

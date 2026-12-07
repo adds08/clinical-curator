@@ -8,6 +8,7 @@ import 'package:cc_core/constants/app_radius.dart';
 import 'package:cc_core/router/route_names.dart';
 import 'package:cc_core/theme/surface_theme.dart';
 import 'package:cc_core/theme/clinical_colors.dart';
+import 'package:cc_core/widgets/page_header.dart';
 import 'package:cc_fhir_models/collections/appointment_collection.dart';
 import 'package:cc_fhir_models/collections/schedule_slot_collection.dart';
 import '../../../domain/providers/auth_provider.dart';
@@ -121,52 +122,22 @@ class _ScheduleTimesheetScreenState extends ConsumerState<ScheduleTimesheetScree
       color: colors.background,
       child: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
+          padding: pagePadding(context),
+          child: PageBody(
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // -- Compact header row --
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Text(
-                            'Schedule',
-                            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: colors.foreground),
-                          ),
-                          const SizedBox(width: 6),
-                          GestureDetector(
-                            onTap: _showSlotInfo,
-                            child: Icon(LucideIcons.info, size: 16, color: colors.mutedForeground),
-                          ),
-                        ],
-                      ),
-                      Text(
-                        DateFormat('EEEE, MMM d, yyyy').format(DateTime.now()),
-                        style: TextStyle(fontSize: 11, color: colors.mutedForeground),
-                      ),
-                    ],
-                  ),
-                  Button.primary(
-                    onPressed: () => context.push(RouteNames.scheduleEntry),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(LucideIcons.plus, size: 14),
-                        SizedBox(width: 4),
-                        Text('Add Slot', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
-                      ],
-                    ),
-                  ),
+              PageHeader(
+                title: 'Schedule',
+                subtitle: DateFormat('EEEE, MMM d, yyyy').format(DateTime.now()),
+                titleTrailing: GestureDetector(
+                  onTap: _showSlotInfo,
+                  child: Icon(LucideIcons.info, size: 16, color: colors.mutedForeground),
+                ),
+                actions: [
+                  PageAction(label: 'Add slot', icon: LucideIcons.plus, onPressed: () => context.push(RouteNames.scheduleEntry)),
                 ],
               ),
-              const SizedBox(height: AppSpacing.md),
-
               // -- Mini stats row (compact) --
               SurfaceCard(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
@@ -340,6 +311,7 @@ class _ScheduleTimesheetScreenState extends ConsumerState<ScheduleTimesheetScree
                 ),
               ],
             ],
+          ),
           ),
         ),
       ),
