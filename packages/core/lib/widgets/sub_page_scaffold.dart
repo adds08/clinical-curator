@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart' show SelectionArea;
 import 'package:go_router/go_router.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 
@@ -72,7 +73,7 @@ class SubPageScaffold extends StatelessWidget {
             child: SizedBox(
               width: width,
               height: constraints.hasBoundedHeight ? constraints.maxHeight : null,
-              child: child,
+              child: SelectionArea(child: child),
             ),
           );
         },

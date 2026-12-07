@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import '../constants/app_colors.dart';
 import '../constants/app_typography.dart';
@@ -18,10 +17,15 @@ const List<String> _appFontFallback = <String>[
 ];
 
 shadcn.Typography _sansFallbackTypography() {
-  // Warm Organic headings/buttons: Plus Jakarta Sans, with Devanagari/emoji
+  // Geist (bundled with shadcn_flutter, works offline), one step bolder than
+  // default for a confident enterprise feel, with Devanagari/emoji
   // fallbacks so Nepali names and notes keep rendering.
   return shadcn.Typography.geist(
-    sans: GoogleFonts.plusJakartaSans().copyWith(
+    sans: const TextStyle(
+      fontFamily: 'GeistSans',
+      package: 'shadcn_flutter',
+      fontWeight: FontWeight.w500,
+    ).copyWith(
       fontFamilyFallback: _appFontFallback,
     ),
   );

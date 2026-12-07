@@ -10,7 +10,7 @@ EdgeInsets pagePadding(BuildContext context) =>
 
 /// Centres page content with a max width. Wrap the scrollable's child with this.
 class PageBody extends StatelessWidget {
-  const PageBody({super.key, required this.child, this.maxWidth = 1200});
+  const PageBody({super.key, required this.child, this.maxWidth = 1440});
   final Widget child;
   final double maxWidth;
 

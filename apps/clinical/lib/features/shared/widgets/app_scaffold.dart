@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter/material.dart' show SelectionArea;
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 
 import 'package:cc_core/router/route_names.dart';
@@ -78,7 +79,7 @@ class AppScaffold extends ConsumerWidget {
           data: (r) => r.contains(ConnectivityResult.none),
           orElse: () => false,
         );
-    final body = ShellFade(index: idx, child: navigationShell);
+    final body = SelectionArea(child: ShellFade(index: idx, child: navigationShell));
 
     void select(int i) => navigationShell.goBranch(i, initialLocation: i == idx);
 

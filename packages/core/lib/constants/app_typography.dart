@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 /// Clinical Precision Framework — Typography Scale
-/// Font: Plus Jakarta Sans (geometric sans-serif)
+/// Font: Geist (bundled with shadcn_flutter)
 class AppTypography {
   AppTypography._();
 
-  static TextTheme get textTheme => GoogleFonts.plusJakartaSansTextTheme(
+  static TextTheme get textTheme => _geist(
         const TextTheme(
           displayLarge: TextStyle(
             fontSize: 57,
@@ -101,3 +100,6 @@ class AppTypography {
         ),
       );
 }
+
+TextTheme _geist(TextTheme t) =>
+    t.apply(fontFamily: 'packages/shadcn_flutter/GeistSans');

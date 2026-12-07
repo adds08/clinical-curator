@@ -125,6 +125,7 @@ class _ScheduleTimesheetScreenState extends ConsumerState<ScheduleTimesheetScree
         child: SingleChildScrollView(
           padding: pagePadding(context),
           child: PageBody(
+            maxWidth: double.infinity,
             child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

@@ -78,6 +78,7 @@ class _PatientManagementScreenState extends ConsumerState<PatientManagementScree
         child: Container(
           padding: pagePadding(context).copyWith(bottom: 0),
           child: PageBody(
+            maxWidth: double.infinity,
             child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
