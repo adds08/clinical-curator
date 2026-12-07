@@ -4,6 +4,7 @@ import 'package:shadcn_flutter/shadcn_flutter.dart';
 
 import 'package:cc_data/database/isar_service.dart';
 import 'package:cc_core/theme/clinical_colors.dart';
+import 'package:cc_core/widgets/page_header.dart';
 import '../../../domain/providers/auth_provider.dart';
 
 class NotificationsScreen extends ConsumerStatefulWidget {
@@ -33,16 +34,15 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final hasRealData = allNotifications.isNotEmpty;
 
     return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+      child: PageBody(
+        child: ListView(
+        padding: pagePadding(context),
         children: [
-          // Title + mark all read
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('Notifications', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: colors.foreground, letterSpacing: -0.3)),
-              GestureDetector(
-                onTap: () async {
+          PageHeader(
+            title: 'Alerts',
+            subtitle: 'Reminders, results and updates',
+            trailing: GhostButton(
+                onPressed: () async {
                   for (final n in allNotifications) {
                     if (!n.isRead) {
                       n.isRead = true;
@@ -55,11 +55,13 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                     showToast(context: context, builder: (ctx, overlay) => SurfaceCard(child: Basic(title: const Text('All marked as read'))));
                   }
                 },
-                child: Text('Mark all read', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: colors.primary)),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(LucideIcons.checkCheck, size: 16, color: colors.primary),
+                  const SizedBox(width: 6),
+                  Text('Mark all read', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: colors.primary)),
+                ]),
               ),
-            ],
           ),
-          const Gap(24),
 
           if (hasRealData) ...[
             if (unreadNotifications.isNotEmpty) ...[
@@ -166,6 +168,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
           const Gap(40),
         ],
+      ),
       ),
     );
   }

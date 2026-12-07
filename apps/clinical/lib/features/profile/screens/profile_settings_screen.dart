@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 
 import 'package:cc_core/constants/app_spacing.dart';
+import 'package:cc_core/widgets/page_header.dart';
 import 'package:cc_core/theme/clinical_colors.dart';
 import 'package:cc_core/constants/app_radius.dart';
 import 'package:cc_core/theme/surface_theme.dart';
@@ -41,10 +42,11 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
 
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.xxl, AppSpacing.lg, AppSpacing.xxl, AppSpacing.xxxl),
-        child: Column(
+        padding: pagePadding(context),
+        child: PageBody(child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            const PageHeader(title: 'Profile', subtitle: 'Account, preferences and security'),
             // ── Profile hero ──
             _ProfileHero(
               name: name,
@@ -227,7 +229,7 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
               ),
             ),
           ],
-        ),
+        )),
       ),
     );
   }
