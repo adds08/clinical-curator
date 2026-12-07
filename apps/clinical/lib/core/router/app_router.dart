@@ -183,7 +183,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // User manual (in-app markdown docs)
       GoRoute(parentNavigatorKey: _rootNavigatorKey, path: RouteNames.userManual, pageBuilder: (_, state) => buildPage(state, const UserManualScreen())),
       // Add patient
-      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/add-patient', pageBuilder: (_, state) => buildPage(state, const AddPatientScreen(), type: RouteTransition.modal)),
+      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/add-patient', pageBuilder: (_, state) => buildPage(state, const AddPatientScreen(), type: RouteTransition.sheet)),
       // Patient detail
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
@@ -194,7 +194,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
       // Schedule entry
-      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/schedule-entry', pageBuilder: (_, state) => buildPage(state, const ScheduleEntryScreen(), type: RouteTransition.modal)),
+      GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/schedule-entry', pageBuilder: (_, state) => buildPage(state, const ScheduleEntryScreen(), type: RouteTransition.sheet)),
       // Cardiovascular detail
       GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/cardiovascular', pageBuilder: (_, state) => buildPage(state, const CardiovascularDetailScreen())),
       // Verification detail moved to apps/admin.

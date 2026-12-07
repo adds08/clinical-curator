@@ -13,6 +13,9 @@ enum RouteTransition {
 
   /// Top-level swaps (splash, login, shells): fade + tiny scale.
   fade,
+
+  /// Forms: right-side sheet on wide screens, full-screen rise on phones.
+  sheet,
 }
 
 Page<void> buildPage(
@@ -20,6 +23,8 @@ Page<void> buildPage(
   Widget child, {
   RouteTransition type = RouteTransition.push,
 }) {
+  if (type == RouteTransition.sheet) return _SheetPage(key: state.pageKey, child: child);
+
   final iosNative = !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
   if (iosNative && type == RouteTransition.push) {
     // Keeps the native iOS swipe-back gesture.
@@ -67,7 +72,75 @@ Page<void> buildPage(
               child: child,
             ),
           );
+        case RouteTransition.sheet:
+          return FadeTransition(opacity: curved, child: child);
       }
     },
   );
+}
+
+class _SheetPage extends Page<void> {
+  const _SheetPage({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Route<void> createRoute(BuildContext context) => _SheetRoute(this);
+}
+
+class _SheetRoute extends PageRoute<void> {
+  _SheetRoute(_SheetPage page) : super(settings: page);
+
+  _SheetPage get _page => settings as _SheetPage;
+
+  @override
+  bool get opaque => false;
+  @override
+  bool get barrierDismissible => true;
+  @override
+  String? get barrierLabel => 'Close';
+  @override
+  Color? get barrierColor => const Color(0x660F172A);
+  @override
+  bool get maintainState => true;
+  @override
+  Duration get transitionDuration => AppMotion.slow;
+  @override
+  Duration get reverseTransitionDuration => AppMotion.base;
+
+  @override
+  Widget buildPage(BuildContext context, Animation<double> a, Animation<double> b) {
+    final wide = MediaQuery.sizeOf(context).width >= 600;
+    if (!wide) return _page.child;
+    final colors = Theme.of(context).colorScheme;
+    return Align(
+      alignment: Alignment.centerRight,
+      child: SizedBox(
+        width: 560,
+        height: double.infinity,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.background,
+            border: Border(left: BorderSide(color: colors.border)),
+            boxShadow: const [BoxShadow(color: Color(0x290F172A), blurRadius: 32, offset: Offset(-8, 0))],
+          ),
+          child: ClipRect(child: _page.child),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget buildTransitions(BuildContext context, Animation<double> animation,
+      Animation<double> secondaryAnimation, Widget child) {
+    final curved = CurvedAnimation(parent: animation, curve: AppMotion.enter, reverseCurve: AppMotion.exit);
+    if (AppMotion.reduced(context)) return FadeTransition(opacity: animation, child: child);
+    final wide = MediaQuery.sizeOf(context).width >= 600;
+    return SlideTransition(
+      position: Tween<Offset>(
+        begin: wide ? const Offset(0.25, 0) : const Offset(0, 0.06),
+        end: Offset.zero,
+      ).animate(curved),
+      child: FadeTransition(opacity: curved, child: child),
+    );
+  }
 }
