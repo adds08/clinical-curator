@@ -30,7 +30,7 @@ class _ClinicalCuratorAppState extends ConsumerState<ClinicalCuratorApp>
 
   Future<void> _bootstrap() async {
     if (!mounted) return;
-    final minSplash = Future<void>.delayed(const Duration(milliseconds: 1100));
+    final minSplash = Future<void>.delayed(const Duration(milliseconds: 1900));
     try {
       // Restore the previous session and the user's explicit role choice
       // before the router makes its first redirect decision.

@@ -16,14 +16,15 @@
   <title>Clinical Curator</title>
   <link rel="manifest" href="manifest.json">
   <style>
-    html, body { margin: 0; height: 100%; background: linear-gradient(135deg, #2563EB 0%, #14B8A6 100%); }
+    html, body { margin: 0; height: 100%; background: linear-gradient(135deg, #1E40AF 0%, #2563EB 50%, #14B8A6 100%); }
     #cc-splash {
       position: fixed; inset: 0; z-index: 9999;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       background: inherit; transition: opacity 250ms ease-out;
     }
     #cc-splash.cc-hide { opacity: 0; pointer-events: none; }
-    #cc-splash svg { width: 88px; height: 88px; }
+    #cc-splash .cc-tile { width: 112px; height: 112px; border-radius: 30px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28); box-shadow: 0 16px 40px rgba(11,18,32,.2); }
+    #cc-splash svg { width: 76px; height: 76px; }
     #cc-splash .cc-draw {
       stroke-dasharray: 1; stroke-dashoffset: 1;
       animation: cc-draw 700ms cubic-bezier(.33, 1, .68, 1) forwards;
@@ -39,7 +40,7 @@
       content: ""; display: block; width: 40%; height: 100%; background: #FFFFFF;
       animation: cc-slide 1100ms ease-in-out infinite;
     }
-    #cc-splash .cc-word { margin-top: 18px; font: 500 22px/1.1 system-ui, -apple-system, "Segoe UI", sans-serif; color: rgba(255,255,255,.85); letter-spacing: -0.3px; opacity: 0; animation: cc-fade-in 300ms ease-out 600ms forwards; }
+    #cc-splash .cc-word { margin-top: 52px; font: 500 28px/1.1 system-ui, -apple-system, "Segoe UI", sans-serif; color: rgba(255,255,255,.85); letter-spacing: -0.3px; opacity: 0; animation: cc-fade-in 300ms ease-out 600ms forwards; }
     #cc-splash .cc-word b { font-weight: 700; color: #FFFFFF; }
     @keyframes cc-fade-in { to { opacity: 1; } }
     @keyframes cc-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
@@ -51,10 +52,10 @@
 </head>
 <body>
   <div id="cc-splash" aria-label="Loading Clinical Curator" role="progressbar">
-    <svg viewBox="0 0 96 96" aria-hidden="true">
+    <div class="cc-tile"><svg viewBox="0 0 96 96" aria-hidden="true">
       <path class="cc-draw" pathLength="1" d="M66 30 A25.5 25.5 0 1 0 66 66" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
       <path class="cc-draw cc-pulse" pathLength="1" d="M34 48 H44 L49 38 L55 58 L60 48 H70" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
+    </svg></div>
     <div class="cc-word"><b>Clinical</b> Curator</div>
     <div class="cc-bar"></div>
   </div>
