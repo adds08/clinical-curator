@@ -161,8 +161,8 @@ class _ScheduleTimesheetScreenState extends ConsumerState<ScheduleTimesheetScree
               // -- View toggle (compact) --
               FadeSlideIn(
                 index: 2,
-                child: SurfaceCard(
-                padding: EdgeInsets.zero,
+                child: Container(
+                padding: const EdgeInsets.all(3), decoration: BoxDecoration(color: colors.muted, borderRadius: AppRadius.inputRadius),
                 child: Row(
                   children: [
                     Expanded(
@@ -171,7 +171,7 @@ class _ScheduleTimesheetScreenState extends ConsumerState<ScheduleTimesheetScree
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm + 2),
                           decoration: BoxDecoration(
-                            color: _viewMode == _ScheduleView.week ? colors.primary : Colors.transparent,
+                            color: _viewMode == _ScheduleView.week ? colors.card : Colors.transparent,
                             borderRadius: AppRadius.inputRadius,
                           ),
                           child: Row(
@@ -180,8 +180,10 @@ class _ScheduleTimesheetScreenState extends ConsumerState<ScheduleTimesheetScree
                               Icon(
                                 LucideIcons.calendarDays,
                                 size: 14,
-                                color: _viewMode == _ScheduleView.week ? colors.primaryForeground : colors.mutedForeground,
+                                color: _viewMode == _ScheduleView.week ? colors.foreground : colors.mutedForeground,
                               ),
+                              const SizedBox(width: 6),
+                              Text('Week', style: TextStyle(fontSize: 13, fontWeight: _viewMode == _ScheduleView.week ? FontWeight.w600 : FontWeight.w500, color: _viewMode == _ScheduleView.week ? colors.foreground : colors.mutedForeground)),
                             ],
                           ),
                         ),
@@ -196,7 +198,7 @@ class _ScheduleTimesheetScreenState extends ConsumerState<ScheduleTimesheetScree
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm + 2),
                           decoration: BoxDecoration(
-                            color: _viewMode == _ScheduleView.calendar ? colors.primary : Colors.transparent,
+                            color: _viewMode == _ScheduleView.calendar ? colors.card : Colors.transparent,
                             borderRadius: AppRadius.inputRadius,
                           ),
                           child: Row(
@@ -205,8 +207,10 @@ class _ScheduleTimesheetScreenState extends ConsumerState<ScheduleTimesheetScree
                               Icon(
                                 LucideIcons.calendar,
                                 size: 14,
-                                color: _viewMode == _ScheduleView.calendar ? colors.primaryForeground : colors.mutedForeground,
+                                color: _viewMode == _ScheduleView.calendar ? colors.foreground : colors.mutedForeground,
                               ),
+                              const SizedBox(width: 6),
+                              Text('Calendar', style: TextStyle(fontSize: 13, fontWeight: _viewMode == _ScheduleView.calendar ? FontWeight.w600 : FontWeight.w500, color: _viewMode == _ScheduleView.calendar ? colors.foreground : colors.mutedForeground)),
                             ],
                           ),
                         ),

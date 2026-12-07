@@ -135,7 +135,7 @@ class _PatientManagementScreenState extends ConsumerState<PatientManagementScree
                         ),
                       );
                     }
-                    final wide = constraints.maxWidth >= 980;
+                    final wide = constraints.maxWidth >= 900;
                     return SingleChildScrollView(
                       padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
                       child: wide

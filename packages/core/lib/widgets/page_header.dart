@@ -15,12 +15,14 @@ class PageBody extends StatelessWidget {
   final double maxWidth;
 
   @override
-  Widget build(BuildContext context) => Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: maxWidth),
-          child: child,
-        ),
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, c) {
+          final w = c.maxWidth.isFinite && c.maxWidth < maxWidth ? c.maxWidth : maxWidth;
+          return Align(
+            alignment: Alignment.topCenter,
+            child: SizedBox(width: w, child: child),
+          );
+        },
       );
 }
 
@@ -43,8 +45,11 @@ class PageHeader extends StatelessWidget {
     this.badge,
     this.titleTrailing,
     this.actions = const [],
+    this.trailing,
   });
 
+  /// Non-button widget shown at the far right (e.g. a sync chip).
+  final Widget? trailing;
   final String title;
   final String? subtitle;
   final Widget? badge;
@@ -100,6 +105,7 @@ class PageHeader extends StatelessWidget {
             const SizedBox(width: 8),
             _ActionButton(action: a, compact: compact),
           ],
+          if (trailing != null) ...[const SizedBox(width: 8), trailing!],
         ],
       ),
     );

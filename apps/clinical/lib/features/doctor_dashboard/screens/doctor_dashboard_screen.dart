@@ -49,7 +49,6 @@ class DoctorDashboardScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               FadeSlideIn(index: 0, child: _DashTopBar(doctorName: doctorName)),
-              const SizedBox(height: 16),
               FadeSlideIn(
                 index: 1,
                 child: HealthHero(
@@ -170,34 +169,10 @@ class _DashTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Row(
-      children: [
-        Avatar(
-          initials: Avatar.getInitials(doctorName),
-          size: 42,
-          backgroundColor: const Color(0xFFDBEAFE),
-        ),
-        const SizedBox(width: 11),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('Clinician workspace',
-                  style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.2)),
-              Text('Dr. $doctorName',
-                  style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                      color: colors.mutedForeground)),
-            ],
-          ),
-        ),
-        const SyncChip(),
-      ],
+    return PageHeader(
+      title: 'Dashboard',
+      subtitle: DateFormat('EEEE, MMM d, yyyy').format(DateTime.now()),
+      trailing: const SyncChip(),
     );
   }
 }
