@@ -269,6 +269,20 @@ class _AmbulanceTrackingScreenState extends State<AmbulanceTrackingScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  // Demo dispatch notice — statuses/route are simulated
+                  Row(
+                    children: [
+                      Icon(LucideIcons.info,
+                          size: 12, color: colors.mutedForeground),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Demo dispatch — no live dispatcher connected',
+                        style: TextStyle(
+                            fontSize: 10, color: colors.mutedForeground),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
                   Row(
                     children: [
                       const Avatar(initials: 'RB', size: 48),

@@ -2,10 +2,14 @@ import 'package:serverpod/serverpod.dart';
 
 import '../errors/app_exceptions.dart';
 import '../generated/protocol.dart';
+import '../utils/auth_guard.dart';
 
+/// Lab bookings. All methods require an authenticated session; per-booking
+/// ownership binding lands with the tenant model.
 class LabBookingEndpoint extends Endpoint {
   /// Create a lab booking.
   Future<LabBooking> create(Session session, LabBooking booking) async {
+    await AuthGuard.requireUser(session);
     final record = booking.copyWith(
       status: 'booked',
       createdAt: DateTime.now(),
@@ -18,6 +22,7 @@ class LabBookingEndpoint extends Endpoint {
     Session session,
     String patientRef,
   ) async {
+    AuthGuard.requireAuthenticated(session);
     return await LabBooking.db.find(
       session,
       where: (t) => t.patientRef.equals(patientRef),
@@ -32,6 +37,7 @@ class LabBookingEndpoint extends Endpoint {
     int id,
     String status,
   ) async {
+    await AuthGuard.requireUser(session);
     final booking = await LabBooking.db.findById(session, id);
     if (booking == null) throw NotFoundException('Booking not found.');
     final updated = booking.copyWith(
@@ -43,6 +49,7 @@ class LabBookingEndpoint extends Endpoint {
 
   /// Get booking by ID.
   Future<LabBooking?> getById(Session session, int id) async {
+    AuthGuard.requireAuthenticated(session);
     return await LabBooking.db.findById(session, id);
   }
 }

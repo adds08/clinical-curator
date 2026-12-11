@@ -1,3 +1,6 @@
+import 'package:cc_core/config/app_config.dart';
+import 'package:flutter/material.dart'
+    show DropdownButtonFormField, DropdownMenuItem, InputDecoration;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 
@@ -95,6 +98,13 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
                         ),
                         const SizedBox(height: 16),
                       ],
+                      if (AppConfig.isDev) ...[
+                        _DemoAccountPicker(
+                          emailController: _emailController,
+                          passwordController: _passwordController,
+                        ),
+                        const SizedBox(height: 16),
+                      ],
                       _label('EMAIL', colors),
                       const SizedBox(height: 6),
                       TextField(
@@ -173,6 +183,69 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
           letterSpacing: 1.0,
         ),
       ),
+    );
+  }
+}
+
+class _DemoAccount {
+  final String label;
+  final String email;
+  final String password;
+  const _DemoAccount(this.label, this.email, this.password);
+}
+
+const _demoAccounts = <_DemoAccount>[
+  _DemoAccount('Admin — root', 'admin@example.com', 'admin123'),
+];
+
+/// Local-dev convenience: prefills the login form with the seeded admin
+/// account. Hidden outside dev/mock envs.
+class _DemoAccountPicker extends StatefulWidget {
+  const _DemoAccountPicker({
+    required this.emailController,
+    required this.passwordController,
+  });
+
+  final TextEditingController emailController;
+  final TextEditingController passwordController;
+
+  @override
+  State<_DemoAccountPicker> createState() => _DemoAccountPickerState();
+}
+
+class _DemoAccountPickerState extends State<_DemoAccountPicker> {
+  String? _selected;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!AppConfig.isDev) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DropdownButtonFormField<String>(
+          value: _selected,
+          isExpanded: true,
+          decoration: const InputDecoration(
+            labelText: 'Demo account (local dev)',
+            prefixIcon: Icon(Icons.people_outline, size: 18),
+          ),
+          items: [
+            for (final a in _demoAccounts)
+              DropdownMenuItem(
+                value: a.email,
+                child: Text(a.label, overflow: TextOverflow.ellipsis),
+              ),
+          ],
+          onChanged: (email) {
+            if (email == null) return;
+            final account = _demoAccounts.firstWhere((a) => a.email == email);
+            widget.emailController.text = account.email;
+            widget.passwordController.text = account.password;
+            setState(() => _selected = email);
+          },
+        ),
+        const SizedBox(height: 4),
+      ],
     );
   }
 }

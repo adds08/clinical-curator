@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:serverpod/serverpod.dart';
 
+import '../errors/app_exceptions.dart';
+import '../utils/auth_guard.dart';
+
 /// Minimal in-memory WebRTC signaling relay.
 ///
 /// Three message types are relayed between peers sharing a `roomId`:
@@ -11,19 +14,34 @@ import 'package:serverpod/serverpod.dart';
 ///
 /// Clients `subscribe(roomId)` to receive a stream of messages, and call
 /// `send(roomId, type, payload)` to broadcast. Peer identity is the session
-/// id — no authn wired here; secure via Serverpod's auth before prod use.
+/// id. All methods require an authenticated session (anonymous eavesdropping
+/// on consultation signaling is no longer possible).
 ///
-/// NOTE(webrtc): this is a skeleton — for production we'd persist messages
-/// to Postgres with TTL, enforce peer allow-lists, and add TURN credentials.
+/// Basic DoS mitigation: rooms are capped at [_maxListenersPerRoom] and
+/// payloads at [_maxPayloadBytes].
+///
+/// NOTE(webrtc): this is still a skeleton — for production we'd persist
+/// messages to Postgres with TTL, enforce per-room peer allow-lists (only
+/// the consultation's patient + practitioner), and add TURN credentials.
 class WebrtcSignalingEndpoint extends Endpoint {
+  static const _maxListenersPerRoom = 8;
+  static const _maxPayloadBytes = 64 * 1024;
+
   // roomId → list of active listener sinks.
   static final Map<String, List<_Listener>> _rooms = {};
 
   /// Stream of signaling messages for a room. Sends are broadcast to all
   /// other listeners in the same room (not back to the sender).
   Stream<Map<String, dynamic>> subscribe(Session session, String roomId) async* {
+    AuthGuard.requireAuthenticated(session);
+
+    final listeners = _rooms.putIfAbsent(roomId, () => []);
+    if (listeners.length >= _maxListenersPerRoom) {
+      throw ValidationException('Room is full.');
+    }
+
     final listener = _Listener('${session.sessionId}');
-    _rooms.putIfAbsent(roomId, () => []).add(listener);
+    listeners.add(listener);
     try {
       await for (final msg in listener.controller.stream) {
         yield msg;
@@ -42,6 +60,10 @@ class WebrtcSignalingEndpoint extends Endpoint {
     String type,
     String payload,
   ) async {
+    AuthGuard.requireAuthenticated(session);
+    if (payload.length > _maxPayloadBytes) {
+      throw ValidationException('Signaling payload too large.');
+    }
     final msg = <String, dynamic>{
       'type': type,
       'payload': payload,

@@ -85,8 +85,15 @@ void _sendRegistrationCode(
   required Transaction? transaction,
 }) {
   // NOTE: Here you call your mail service to send the verification code to
-  // the user. For testing, we will just log the verification code.
-  session.log('[EmailIdp] Registration code ($email): $verificationCode');
+  // the user. The code is a credential and must NEVER be logged — it would
+  // leak into persistent session logs. Our clients do not use the emailIdp
+  // self-service registration flow (app `auth.signup` provisions the idp
+  // account directly), so no dev fallback is printed here either.
+  session.log(
+    '[EmailIdp] Registration verification code generated for $email '
+    '(wire a mail service to deliver it)',
+    level: LogLevel.debug,
+  );
 }
 
 void _sendPasswordResetCode(
@@ -97,6 +104,11 @@ void _sendPasswordResetCode(
   required Transaction? transaction,
 }) {
   // NOTE: Here you call your mail service to send the verification code to
-  // the user. For testing, we will just log the verification code.
-  session.log('[EmailIdp] Password reset code ($email): $verificationCode');
+  // the user. The code is a credential and must NEVER be logged (see
+  // _sendRegistrationCode).
+  session.log(
+    '[EmailIdp] Password reset code generated for $email '
+    '(wire a mail service to deliver it)',
+    level: LogLevel.debug,
+  );
 }

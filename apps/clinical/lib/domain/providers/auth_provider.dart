@@ -1,7 +1,9 @@
 import 'package:clinical_curator_client/clinical_curator_client.dart' as api;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:cc_core/auth/auth_session.dart';
 import 'package:cc_core/auth/token_service.dart';
 import 'package:cc_data/database/isar_service.dart';
 import 'package:cc_fhir_models/collections/user_account_collection.dart';
@@ -17,8 +19,6 @@ class _AuthKeys {
 }
 
 enum AuthMode { local, server }
-
-enum _ServerLoginOutcome { ok, invalidCreds, unreachable }
 
 class AuthState {
   final bool isAuthenticated;
@@ -54,6 +54,17 @@ class AuthState {
   }
 }
 
+/// Authentication against the Serverpod backend.
+///
+/// Flow: `auth.login` verifies the app credentials (and lazily provisions
+/// the email-idp account server-side), then `emailIdp.login` issues the JWT
+/// session that [applyAuthSession] persists in secure storage and attaches
+/// to every subsequent RPC. The server enforces that session on all PHI
+/// and admin endpoints.
+///
+/// Credentials are NEVER cached locally. Offline relaunches restore the
+/// JWT session from secure storage and read cached (credential-free)
+/// profiles from Hive; signing in always requires a reachable server.
 class AuthNotifier extends StateNotifier<AuthState> {
   final TokenService _tokenService;
   final api.Client? _serverpodClient;
@@ -63,71 +74,40 @@ class AuthNotifier extends StateNotifier<AuthState> {
         _serverpodClient = serverpodClient,
         super(const AuthState());
 
-  /// Login. Server is the source of truth — we always try Serverpod first.
-  /// Hive is used only as an offline cache when the server is genuinely
-  /// unreachable (network error), not as a silent fallback for invalid
-  /// creds. The `isOnline` flag is ignored; kept for API compatibility.
+  /// The JWT session manager wired onto the client by `applyAuthSession`.
+  ClientAuthSessionManager? get _session {
+    final client = _serverpodClient;
+    if (client == null) return null;
+    return authSessionOf(client);
+  }
+
+  /// Login. The server is the single source of truth; there is no local
+  /// password fallback. The `isOnline` flag is ignored; kept for API
+  /// compatibility.
   Future<void> login(String email, String password,
       {bool isOnline = true}) async {
     state = state.copyWith(isLoading: true, clearError: true);
 
-    try {
-      if (_serverpodClient != null) {
-        final outcome = await _loginWithServer(email, password);
-        if (outcome == _ServerLoginOutcome.ok ||
-            outcome == _ServerLoginOutcome.invalidCreds) {
-          // Server spoke — don't second-guess with Hive.
-          if (state.isAuthenticated) {
-            await AuditLogger.loginSuccess(
-                email: email, role: state.user?.practitionerType);
-          } else {
-            await AuditLogger.loginFailure(
-                email: email, reason: state.errorMessage);
-          }
-          return;
-        }
-        // Server unreachable — fall through to Hive cache.
-      }
-
-      await _loginLocally(email, password);
-      if (state.isAuthenticated) {
-        await AuditLogger.loginSuccess(
-            email: email, role: state.user?.practitionerType);
-      } else {
-        await AuditLogger.loginFailure(
-            email: email, reason: state.errorMessage);
-      }
-    } catch (e) {
-      await AuditLogger.loginFailure(email: email, reason: e.toString());
+    final client = _serverpodClient;
+    if (client == null) {
       state = state.copyWith(
         isLoading: false,
-        errorMessage: 'Login failed: ${e.toString()}',
+        errorMessage: 'Cannot sign in: server client not available.',
       );
+      return;
     }
-  }
 
-  /// Server-side login via Serverpod.
-  Future<_ServerLoginOutcome> _loginWithServer(
-      String email, String password) async {
+    final normalized = email.trim().toLowerCase();
     try {
-      var account = await _serverpodClient!.auth.login(email, password);
-
-      // Migration path: the user may exist in local Hive from a previous
-      // offline-only signup, but not yet on the server. If creds match the
-      // cached row, auto-promote them to the server (signup) + re-register
-      // practitioner status so the admin queue picks them up. This lets
-      // existing local accounts recover without the user having to re-signup.
+      final account = await client.auth.login(normalized, password);
       if (account == null) {
-        final migrated = await _migrateLocalAccountToServer(email, password);
-        if (migrated != null) {
-          account = migrated;
-        } else {
-          state = state.copyWith(
-            isLoading: false,
-            errorMessage: 'Invalid email or password.',
-          );
-          return _ServerLoginOutcome.invalidCreds;
-        }
+        await AuditLogger.loginFailure(
+            email: normalized, reason: 'invalid credentials');
+        state = state.copyWith(
+          isLoading: false,
+          errorMessage: 'Invalid email or password.',
+        );
+        return;
       }
 
       if (account.accountType == 'admin') {
@@ -138,10 +118,21 @@ class AuthNotifier extends StateNotifier<AuthState> {
           isLoading: false,
           errorMessage: 'Admin accounts must sign in at the admin console.',
         );
-        return _ServerLoginOutcome.invalidCreds;
+        return;
       }
 
-      await _cacheServerAccount(account, password);
+      final sessionOk = await _establishIdpSession(client, normalized, password);
+      if (!sessionOk) {
+        await AuditLogger.loginFailure(
+            email: normalized, reason: 'idp session establishment failed');
+        state = state.copyWith(
+          isLoading: false,
+          errorMessage: 'Sign-in could not be completed. Please try again.',
+        );
+        return;
+      }
+
+      await _cacheServerAccount(account);
       final appUser = _mapServerAccountToUser(account);
 
       final prefs = await SharedPreferences.getInstance();
@@ -155,110 +146,16 @@ class AuthNotifier extends StateNotifier<AuthState> {
         user: appUser,
         authMode: AuthMode.server,
       );
-      return _ServerLoginOutcome.ok;
-    } catch (_) {
-      return _ServerLoginOutcome.unreachable;
-    }
-  }
-
-  /// Cache server account in local Hive for offline login.
-  Future<void> _cacheServerAccount(
-      api.UserAccount serverAccount, String? password) async {
-    final box = DatabaseService.userAccounts;
-    final normalizedEmail = serverAccount.email.trim().toLowerCase();
-
-    // Update existing or add new
-    UserAccount? existing;
-    for (final a in box.values) {
-      if (a.email == normalizedEmail) {
-        existing = a;
-        break;
-      }
-    }
-
-    if (existing != null) {
-      existing
-        ..displayName = serverAccount.displayName
-        ..isPractitioner = serverAccount.isPractitioner
-        ..isVerified = serverAccount.isVerified
-        ..practitionerType = serverAccount.practitionerType
-        ..accountType = serverAccount.accountType
-        ..fhirPatientId = serverAccount.fhirPatientId
-        ..fhirPractitionerId = serverAccount.fhirPractitionerId
-        ..healthId = serverAccount.healthId;
-      if (password != null) {
-        existing.passwordHash = password;
-      }
-      await existing.save();
-    } else if (password != null) {
-      final local = UserAccount()
-        ..email = normalizedEmail
-        ..passwordHash = password
-        ..displayName = serverAccount.displayName
-        ..isPractitioner = serverAccount.isPractitioner
-        ..isVerified = serverAccount.isVerified
-        ..practitionerType = serverAccount.practitionerType
-        ..accountType = serverAccount.accountType
-        ..fhirPatientId = serverAccount.fhirPatientId
-        ..fhirPractitionerId = serverAccount.fhirPractitionerId
-        ..healthId = serverAccount.healthId
-        ..createdAt = DateTime.now();
-      await box.add(local);
-    }
-  }
-
-  /// Local Hive-based login (offline fallback).
-  Future<bool> _loginLocally(String email, String password,
-      {AuthMode authMode = AuthMode.local}) async {
-    final box = DatabaseService.userAccounts;
-    final normalizedEmail = email.trim().toLowerCase();
-
-    UserAccount? account;
-    for (final a in box.values) {
-      if (a.email == normalizedEmail) {
-        account = a;
-        break;
-      }
-    }
-
-    if (account == null) {
+      await AuditLogger.loginSuccess(
+          email: normalized, role: appUser.practitionerType);
+    } catch (e) {
+      await AuditLogger.loginFailure(email: normalized, reason: e.toString());
       state = state.copyWith(
         isLoading: false,
-        errorMessage: 'No account found with that email.',
+        errorMessage:
+            'Unable to reach the server. Please check your connection.',
       );
-      return false;
     }
-
-    if (account.passwordHash != password) {
-      state = state.copyWith(
-        isLoading: false,
-        errorMessage: 'Invalid password.',
-      );
-      return false;
-    }
-
-    if (account.accountType == 'admin') {
-      state = state.copyWith(
-        isLoading: false,
-        errorMessage: 'Admin accounts must sign in at the admin console.',
-      );
-      return false;
-    }
-
-    final appUser = _mapAccountToUser(account);
-
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_AuthKeys.isLoggedIn, true);
-    await prefs.setString(_AuthKeys.userEmail, account.email);
-    await prefs.setString(_AuthKeys.authMode, authMode.name);
-
-    state = AuthState(
-      isAuthenticated: true,
-      isLoading: false,
-      user: appUser,
-      authMode: authMode,
-    );
-    return true;
   }
 
   /// Signup. Always writes to Serverpod — the backend is the source of
@@ -275,7 +172,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }) async {
     state = state.copyWith(isLoading: true, clearError: true);
 
-    if (_serverpodClient == null) {
+    final client = _serverpodClient;
+    if (client == null) {
       state = state.copyWith(
         isLoading: false,
         errorMessage: 'Cannot sign up: server client not available.',
@@ -283,14 +181,25 @@ class AuthNotifier extends StateNotifier<AuthState> {
       return;
     }
 
+    final normalized = email.trim().toLowerCase();
     try {
-      final serverAccount = await _serverpodClient.auth.signup(
-        email,
+      final serverAccount = await client.auth.signup(
+        normalized,
         password,
         displayName,
       );
-      await _cacheServerAccount(serverAccount, password);
 
+      final sessionOk = await _establishIdpSession(client, normalized, password);
+      if (!sessionOk) {
+        state = state.copyWith(
+          isLoading: false,
+          errorMessage:
+              'Account created, but sign-in failed. Please log in.',
+        );
+        return;
+      }
+
+      await _cacheServerAccount(serverAccount);
       final appUser = _mapServerAccountToUser(serverAccount);
 
       final prefs = await SharedPreferences.getInstance();
@@ -312,10 +221,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
-  /// Submit a practitioner registration to the server. Looks up the
-  /// server-side UserAccount by email, calls `auth.registerPractitioner`
-  /// so the admin app's pending queue sees the new application.
-  /// Returns true on success, false with `errorMessage` populated on failure.
+  /// Submit a practitioner registration to the server. The server binds
+  /// the registration to the authenticated session; this call only supplies
+  /// the practitioner details. Returns true on success, false with
+  /// `errorMessage` populated on failure.
   Future<bool> submitPractitionerRegistration({
     required String practitionerType,
     required String licenseNumber,
@@ -326,14 +235,14 @@ class AuthNotifier extends StateNotifier<AuthState> {
       state = state.copyWith(errorMessage: 'Not logged in.');
       return false;
     }
-    if (_serverpodClient == null) {
+    final client = _serverpodClient;
+    if (client == null) {
       state = state.copyWith(
           errorMessage: 'Server unavailable — cannot submit registration.');
       return false;
     }
     try {
-      final serverAccount =
-          await _serverpodClient.auth.getByEmail(current.email);
+      final serverAccount = await client.auth.getByEmail(current.email);
       if (serverAccount == null || serverAccount.id == null) {
         state = state.copyWith(
           errorMessage:
@@ -341,13 +250,13 @@ class AuthNotifier extends StateNotifier<AuthState> {
         );
         return false;
       }
-      final updated = await _serverpodClient.auth.registerPractitioner(
+      final updated = await client.auth.registerPractitioner(
         serverAccount.id!,
         practitionerType,
         licenseNumber,
         specialization,
       );
-      await _cacheServerAccount(updated, null);
+      await _cacheServerAccount(updated);
       state = state.copyWith(user: _mapServerAccountToUser(updated));
       return true;
     } catch (e) {
@@ -358,69 +267,188 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }
 
   Future<void> logout() async {
+    final session = _session;
+    if (session != null) {
+      try {
+        await session.signOutDevice();
+      } catch (_) {
+        // Server unreachable — the local sign-out still proceeds.
+      }
+    }
     final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_AuthKeys.isLoggedIn);
-    await prefs.remove(_AuthKeys.userEmail);
-    await prefs.remove(_AuthKeys.authMode);
+    await _clearSessionPrefs(prefs);
+    // Legacy keys from pre-session-manager versions.
     await _tokenService.clearTokens();
     state = const AuthState();
   }
 
+  /// Re-hydrate the session at startup: restore the JWT from secure
+  /// storage, validate it against the server (best effort), and refresh the
+  /// profile from `auth.getByEmail`. Falls back to the cached Hive profile
+  /// when the server is unreachable but a valid local session exists.
   Future<void> checkAuthStatus() async {
     state = state.copyWith(isLoading: true);
 
     try {
+      await _scrubLocalCredentialCache();
+
       final prefs = await SharedPreferences.getInstance();
-      final isLoggedIn = prefs.getBool(_AuthKeys.isLoggedIn) ?? false;
-
-      if (!isLoggedIn) {
-        state = const AuthState();
-        return;
-      }
-
       final savedEmail = prefs.getString(_AuthKeys.userEmail);
-      if (savedEmail == null) {
+      final client = _serverpodClient;
+      final session = _session;
+      if (savedEmail == null || client == null || session == null) {
         state = const AuthState();
         return;
       }
 
-      // Check if we have a valid JWT token
-      final hasTokens = await _tokenService.hasTokens();
-      final tokenExpired = await _tokenService.isTokenExpired();
+      await session.restore();
 
-      AuthMode mode = AuthMode.local;
-      final savedMode = prefs.getString(_AuthKeys.authMode);
-      if (savedMode == 'server' && hasTokens && !tokenExpired) {
-        mode = AuthMode.server;
-      }
+      if (session.isAuthenticated) {
+        // Best-effort validation: an explicitly rejected session is signed
+        // out locally by the manager; network errors keep the local session
+        // so the app stays usable offline.
+        try {
+          await session.validateAuthentication(
+            timeout: const Duration(seconds: 5),
+          );
+        } catch (_) {}
 
-      final box = DatabaseService.userAccounts;
-      UserAccount? account;
-      for (final a in box.values) {
-        if (a.email == savedEmail) {
-          account = a;
-          break;
+        if (!session.isAuthenticated) {
+          await _clearSessionPrefs(prefs);
+          state = const AuthState();
+          return;
+        }
+
+        try {
+          final account = await client.auth.getByEmail(savedEmail);
+          if (account == null || account.accountType == 'admin') {
+            try {
+              await session.signOutDevice();
+            } catch (_) {}
+            await _clearSessionPrefs(prefs);
+            state = const AuthState();
+            return;
+          }
+          await _cacheServerAccount(account);
+          state = AuthState(
+            isAuthenticated: true,
+            isLoading: false,
+            user: _mapServerAccountToUser(account),
+            authMode: AuthMode.server,
+          );
+          return;
+        } catch (_) {
+          // Offline: fall back to the cached (credential-free) Hive row.
+          final cached = _findCachedAccount(savedEmail);
+          if (cached != null && cached.accountType != 'admin') {
+            state = AuthState(
+              isAuthenticated: true,
+              isLoading: false,
+              user: _mapAccountToUser(cached),
+              authMode: AuthMode.server,
+            );
+            return;
+          }
         }
       }
 
-      if (account == null || account.accountType == 'admin') {
-        await prefs.remove(_AuthKeys.isLoggedIn);
-        await prefs.remove(_AuthKeys.userEmail);
-        await prefs.remove(_AuthKeys.authMode);
-        state = const AuthState();
-        return;
-      }
-
-      final appUser = _mapAccountToUser(account);
-      state = AuthState(
-        isAuthenticated: true,
-        isLoading: false,
-        user: appUser,
-        authMode: mode,
-      );
-    } catch (e) {
+      // No valid session — signed out. Offline password login was removed;
+      // credentials are never stored locally.
+      await _clearSessionPrefs(prefs);
+      state = const AuthState();
+    } catch (_) {
       state = const AuthState();
     }
+  }
+
+  /// Exchanges the (already verified) credentials for a JWT session via the
+  /// email identity provider and persists it. Returns false on failure.
+  Future<bool> _establishIdpSession(
+    api.Client client,
+    String email,
+    String password,
+  ) async {
+    final session = authSessionOf(client);
+    if (session == null) return false;
+    try {
+      final authSuccess =
+          await client.emailIdp.login(email: email, password: password);
+      await session.updateSignedInUser(authSuccess);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Cache the server profile in local Hive for offline display. Never
+  /// stores credentials — the legacy `passwordHash` field is kept empty.
+  Future<void> _cacheServerAccount(api.UserAccount serverAccount) async {
+    final box = DatabaseService.userAccounts;
+    final normalizedEmail = serverAccount.email.trim().toLowerCase();
+
+    UserAccount? existing;
+    for (final a in box.values) {
+      if (a.email == normalizedEmail) {
+        existing = a;
+        break;
+      }
+    }
+
+    if (existing != null) {
+      existing
+        ..displayName = serverAccount.displayName
+        ..isPractitioner = serverAccount.isPractitioner
+        ..isVerified = serverAccount.isVerified
+        ..practitionerType = serverAccount.practitionerType
+        ..accountType = serverAccount.accountType
+        ..fhirPatientId = serverAccount.fhirPatientId
+        ..fhirPractitionerId = serverAccount.fhirPractitionerId
+        ..healthId = serverAccount.healthId
+        ..passwordHash = '';
+      await existing.save();
+    } else {
+      final local = UserAccount()
+        ..email = normalizedEmail
+        ..passwordHash = ''
+        ..displayName = serverAccount.displayName
+        ..isPractitioner = serverAccount.isPractitioner
+        ..isVerified = serverAccount.isVerified
+        ..practitionerType = serverAccount.practitionerType
+        ..accountType = serverAccount.accountType
+        ..fhirPatientId = serverAccount.fhirPatientId
+        ..fhirPractitionerId = serverAccount.fhirPractitionerId
+        ..healthId = serverAccount.healthId
+        ..createdAt = DateTime.now();
+      await box.add(local);
+    }
+  }
+
+  /// One-time cleanup: older app versions cached the plaintext password in
+  /// the local Hive `passwordHash` field. Credentials are never stored
+  /// locally anymore — blank any legacy values on startup.
+  Future<void> _scrubLocalCredentialCache() async {
+    final box = DatabaseService.userAccounts;
+    for (final key in box.keys.toList()) {
+      final account = box.get(key);
+      if (account != null && account.passwordHash.isNotEmpty) {
+        account.passwordHash = '';
+        await account.save();
+      }
+    }
+  }
+
+  UserAccount? _findCachedAccount(String email) {
+    final normalized = email.trim().toLowerCase();
+    for (final a in DatabaseService.userAccounts.values) {
+      if (a.email == normalized) return a;
+    }
+    return null;
+  }
+
+  Future<void> _clearSessionPrefs(SharedPreferences prefs) async {
+    await prefs.remove(_AuthKeys.isLoggedIn);
+    await prefs.remove(_AuthKeys.userEmail);
+    await prefs.remove(_AuthKeys.authMode);
   }
 
   AppUser _mapAccountToUser(UserAccount account) {
@@ -448,49 +476,6 @@ class AuthNotifier extends StateNotifier<AuthState> {
       avatarUrl: account.avatarUrl,
       healthId: account.healthId,
     );
-  }
-
-  /// Promote a Hive-only account to Serverpod on first login post-migration.
-  /// Only runs when: (a) server says creds are invalid, AND (b) local Hive
-  /// has a row with matching email+password. Mirrors the local practitioner
-  /// flags to the server so admin's verification queue picks them up.
-  /// Returns the new server account, or null if migration doesn't apply.
-  Future<api.UserAccount?> _migrateLocalAccountToServer(
-      String email, String password) async {
-    if (_serverpodClient == null) return null;
-    try {
-      final box = DatabaseService.userAccounts;
-      final normalized = email.trim().toLowerCase();
-      UserAccount? local;
-      for (final a in box.values) {
-        if (a.email == normalized) {
-          local = a;
-          break;
-        }
-      }
-      if (local == null) return null;
-      if (local.passwordHash != password) return null;
-
-      final created = await _serverpodClient.auth.signup(
-        normalized,
-        password,
-        local.displayName,
-      );
-      if (created.id == null) return created;
-
-      if (local.isPractitioner) {
-        final promoted = await _serverpodClient.auth.registerPractitioner(
-          created.id!,
-          local.practitionerType ?? 'doctor',
-          '',
-          '',
-        );
-        return promoted;
-      }
-      return created;
-    } catch (_) {
-      return null;
-    }
   }
 
   AppUser _mapServerAccountToUser(api.UserAccount account) {

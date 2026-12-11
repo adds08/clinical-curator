@@ -10,7 +10,9 @@ import 'package:cc_data/database/isar_service.dart';
 import 'package:cc_fhir_models/collections/fhir_resource_collection.dart';
 
 class LabOrderingScreen extends ConsumerStatefulWidget {
-  const LabOrderingScreen({super.key});
+  final String? patientId;
+
+  const LabOrderingScreen({super.key, this.patientId});
 
   @override
   ConsumerState<LabOrderingScreen> createState() => _LabOrderingScreenState();
@@ -39,7 +41,11 @@ class _LabOrderingScreenState extends ConsumerState<LabOrderingScreen> {
   @override
   void initState() {
     super.initState();
-    _patientRefController = TextEditingController();
+    _patientRefController = TextEditingController(
+      text: (widget.patientId != null && widget.patientId!.isNotEmpty)
+          ? 'Patient/${widget.patientId}'
+          : '',
+    );
     _testNameController = TextEditingController();
     _indicationController = TextEditingController();
     _resultValueController = TextEditingController();
@@ -268,8 +274,8 @@ class _LabOrderingScreenState extends ConsumerState<LabOrderingScreen> {
           ..createdAt = now,
       );
 
-      final toastColors = Theme.of(context).colorScheme;
       if (!mounted) return;
+      final toastColors = Theme.of(context).colorScheme;
       showToast(
         context: context,
         builder: (c, o) => SurfaceCard(

@@ -2,7 +2,10 @@ import 'package:serverpod/serverpod.dart';
 
 import '../errors/app_exceptions.dart';
 import '../generated/protocol.dart';
+import '../utils/auth_guard.dart';
 
+/// Health tips content library. Reads require an authenticated session;
+/// content management is admin-only.
 class HealthTipEndpoint extends Endpoint {
   /// List active health tips.
   Future<List<HealthTip>> listAll(
@@ -10,6 +13,7 @@ class HealthTipEndpoint extends Endpoint {
     int? limit,
     int? offset,
   }) async {
+    AuthGuard.requireAuthenticated(session);
     return await HealthTip.db.find(
       session,
       where: (t) => t.isActive.equals(true),
@@ -22,6 +26,7 @@ class HealthTipEndpoint extends Endpoint {
 
   /// Admin view: list every health tip regardless of `isActive`.
   Future<List<HealthTip>> listAllAdmin(Session session) async {
+    await AuthGuard.requireAdmin(session);
     return await HealthTip.db.find(
       session,
       orderBy: (t) => t.publishedAt,
@@ -35,6 +40,7 @@ class HealthTipEndpoint extends Endpoint {
     int? limit,
     int? offset,
   }) async {
+    AuthGuard.requireAuthenticated(session);
     return await HealthTip.db.find(
       session,
       where: (t) => t.isActive.equals(true) & t.category.equals(category),
@@ -46,10 +52,12 @@ class HealthTipEndpoint extends Endpoint {
   }
 
   Future<HealthTip?> getById(Session session, int id) async {
+    AuthGuard.requireAuthenticated(session);
     return await HealthTip.db.findById(session, id);
   }
 
   Future<HealthTip> create(Session session, HealthTip tip) async {
+    await AuthGuard.requireAdmin(session);
     final record = tip.copyWith(
       isActive: tip.isActive,
       createdAt: tip.createdAt,
@@ -58,6 +66,7 @@ class HealthTipEndpoint extends Endpoint {
   }
 
   Future<HealthTip> update(Session session, HealthTip tip) async {
+    await AuthGuard.requireAdmin(session);
     if (tip.id == null) {
       throw ValidationException('HealthTip.id is required for update.');
     }
@@ -65,6 +74,7 @@ class HealthTipEndpoint extends Endpoint {
   }
 
   Future<bool> delete(Session session, int id) async {
+    await AuthGuard.requireAdmin(session);
     final existing = await HealthTip.db.findById(session, id);
     if (existing == null) return false;
     await HealthTip.db.deleteRow(session, existing);

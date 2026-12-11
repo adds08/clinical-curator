@@ -629,7 +629,7 @@ class _SoapEncounterScreenState extends ConsumerState<SoapEncounterScreen> {
   }
 
   Future<void> _saveVitals(DateTime now, String patientRef) async {
-    void saveObs(String code, String display, String rawValue, String unit, String unitCode) {
+    Future<void> saveObs(String code, String display, String rawValue, String unit, String unitCode) async {
       if (rawValue.isEmpty) return;
       final numVal = double.tryParse(rawValue);
       if (numVal == null) return;
@@ -657,7 +657,7 @@ class _SoapEncounterScreenState extends ConsumerState<SoapEncounterScreen> {
         'valueQuantity': {'value': numVal, 'unit': unit, 'system': 'http://unitsofmeasure.org', 'code': unitCode},
       });
 
-      DatabaseService.fhirResources.add(
+      await DatabaseService.fhirResources.add(
         FhirResource()
           ..fhirId = id
           ..resourceType = 'Observation'
@@ -671,7 +671,7 @@ class _SoapEncounterScreenState extends ConsumerState<SoapEncounterScreen> {
       );
     }
 
-    void saveBpPanel() {
+    Future<void> saveBpPanel() async {
       final sys = double.tryParse(_sysController.text);
       final dia = double.tryParse(_diaController.text);
       if (sys == null && dia == null) return;
@@ -730,7 +730,7 @@ class _SoapEncounterScreenState extends ConsumerState<SoapEncounterScreen> {
         'component': components,
       });
 
-      DatabaseService.fhirResources.add(
+      await DatabaseService.fhirResources.add(
         FhirResource()
           ..fhirId = id
           ..resourceType = 'Observation'
@@ -744,12 +744,14 @@ class _SoapEncounterScreenState extends ConsumerState<SoapEncounterScreen> {
       );
     }
 
-    saveObs('8867-4', 'Heart Rate', _hrController.text, 'bpm', '/min');
-    saveBpPanel();
-    saveObs('8310-5', 'Temperature', _tempController.text, '°C', 'Cel');
-    saveObs('2708-6', 'SpO2', _spo2Controller.text, '%', '%');
-    saveObs('9279-1', 'Respiratory Rate', _rrController.text, '/min', '/min');
-    saveObs('29463-7', 'Body Weight', _weightController.text, 'kg', 'kg');
-    saveObs('8302-2', 'Body Height', _heightController.text, 'cm', 'cm');
+    await Future.wait<void>([
+      saveObs('8867-4', 'Heart Rate', _hrController.text, 'bpm', '/min'),
+      saveBpPanel(),
+      saveObs('8310-5', 'Temperature', _tempController.text, '°C', 'Cel'),
+      saveObs('2708-6', 'SpO2', _spo2Controller.text, '%', '%'),
+      saveObs('9279-1', 'Respiratory Rate', _rrController.text, '/min', '/min'),
+      saveObs('29463-7', 'Body Weight', _weightController.text, 'kg', 'kg'),
+      saveObs('8302-2', 'Body Height', _heightController.text, 'cm', 'cm'),
+    ]);
   }
 }

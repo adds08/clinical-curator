@@ -95,17 +95,43 @@ local `UserAccount` row. This must be replaced before production use.
 
 ## 6. Auth, authorization, consent, audit (current reality)
 
-- Serverpod EmailIdp/JWT is initialized in `server.dart`, but no application
-  endpoint consumes it and clients do not attach a key provider.
-- `auth.login` returns a `UserAccount`; it does not issue a session token.
+Updated 2026-12-10 — real session auth landed; see the FEATURE_TRACKER work
+log for the full change list.
+
+- **Sessions:** clients call `auth.login` (verifies app credentials and
+  lazily provisions the email-idp account for pre-migration users), then
+  `emailIdp.login` issues a JWT via the Serverpod auth module. Both apps
+  wire `ClientAuthSessionManager` (`packages/core/lib/auth/auth_session.dart`)
+  onto the generated client: tokens persist in flutter_secure_storage, are
+  attached to every RPC, and refresh via `jwtRefresh`.
+- **Enforcement:** every custom endpoint calls `AuthGuard.requireAuthenticated`
+  / `requireUser` / `requireAdmin` (`clinical_curator_server/lib/src/utils/
+  auth_guard.dart`) before doing work. `requireUser` resolves the app
+  `UserAccount` from the JWT subject (auth-user id → `EmailAccount` → email →
+  `user_accounts`). Identity-bound operations (profile, password, practitioner
+  registration, demo purge) use the session identity, never client-supplied
+  ids.
 - `UserAccount.passwordHash` is `scope=serverOnly`: retained in the server
   table/class, excluded from protocol serialization and from the generated
   client model.
-- `updateProfile` only writes `displayName`, `avatarUrl`, and `healthId`.
-- Admin authentication is a client-side gate on `accountType == 'admin'`.
+- `updateProfile` only writes `displayName`, `avatarUrl`, and `healthId` —
+  and only for the caller's own row.
+- Admin gating is server-side (`requireAdmin` on `admin.*`, RBAC/audit/health-
+  tip/organization writes); the client-side `accountType` check is a UX
+  layer on top, not the security boundary.
+- **Audit:** security-relevant actions (verification decisions, permission
+  changes, demo purges, password changes, practitioner registrations) are
+  written server-side by `ServerAudit` from the resolved session identity.
+  Client `AuditLogger` events remain best-effort and are no longer the only
+  trail; `audit.record` is admin-only.
 - Consent is a FHIR resource in Hive, not enforced by the server.
-- RBAC (`cc_rbac`) is UI-only and defaults to deny.
-- Audit events are written by the client; they are not tamper-evident.
+- RBAC (`cc_rbac`) is UI-only and defaults to deny; the server RBAC matrix
+  (`rbac.setPermission`) is admin-only.
+- **Known gaps (tracked):** no per-patient/tenant/consent ownership checks
+  yet (any authenticated user can read any synced resource); Hive boxes are
+  still unencrypted (credentials are no longer stored locally); `signOut`
+  is local-only because the auth module's `status` endpoint is not
+  registered; login throttling relies on the idp's failed-attempt tracking.
 
 ## 7. Build, config, and deployment
 
@@ -121,10 +147,22 @@ local `UserAccount` row. This must be replaced before production use.
 ## 8. Known structural issues
 
 1. Typed Hive boxes vs `fhir_resources`: two writable representations of the
-   same clinical facts.
-2. No endpoint-level authz/tenant/consent checks.
+   same clinical facts. The **write path** is bridged one-way by
+   `TypedBoxFhirMirror` (encounters/conditions/appointments are mirrored into
+   `fhir_resources` on every sync tick, with a one-time backfill); the
+   **read path** is not — server-pulled FHIR rows do not update the typed
+   boxes yet, and the remaining typed boxes (procedures, care plans,
+   medication requests, …) are not mirrored.
+2. Endpoint authN is enforced everywhere (2026-12-10), but authZ is coarse:
+   no per-patient/tenant/consent ownership checks — any authenticated client
+   can read any synced resource type.
 3. No HTTP FHIR R4 layer or server history/versioning.
-4. Orphaned screens/routes and hardcoded demo content remain.
+4. Orphaned screens/routes and hardcoded demo content remain (see
+   `docs/UIUX_PLAN.md` for the screen-level plan).
 5. Generated code is currently out of sync with `.spy.yaml` sources; codegen
    must be rerun and committed.
 6. `fhir 0.12.1` is discontinued; the R4 vs R4B model decision is unresolved.
+7. Local Hive boxes are unencrypted; hive_ce has built-in AES-256 support,
+   but enabling it requires a copy-migration for existing installs (tracked
+   in FEATURE_TRACKER — not done because it cannot be device-tested from
+   this workspace).

@@ -211,7 +211,7 @@ class _MedicalRecordsScreenState extends ConsumerState<MedicalRecordsScreen> {
   }
 
   // -------------------------------------------------------------------------
-  // Build unified entry list from providers + mock fallback
+  // Build unified entry list from the FHIR-backed patient data providers
   // -------------------------------------------------------------------------
 
   List<_TimelineEntry> _buildEntries(String patientRef, ColorScheme colors) {

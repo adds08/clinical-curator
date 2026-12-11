@@ -4,14 +4,24 @@ import 'package:serverpod/serverpod.dart';
 
 import '../errors/app_exceptions.dart';
 import '../generated/protocol.dart';
+import '../utils/auth_guard.dart';
+import '../utils/server_audit.dart';
 
 /// FHIR offline/online sync endpoint.
 ///
 /// Implements a simple `_since` timestamp pattern over Serverpod. Clients
-/// persist `lastSyncTimestamp_<resourceType>` locally; on each tick they
+/// persist `lastSyncTimestamp_<ResourceType>` locally; on each tick they
 /// call [since] to pull server-side changes, then [push] to upload their
 /// local dirty set. Server-side conflict resolution is last-write-wins
 /// by comparing `meta.lastUpdated` in the embedded JSON.
+///
+/// All methods require an authenticated session. Known limitations (tracked
+/// follow-ups, docs/FEATURE_TRACKER.md workstreams 1-3):
+/// - No per-patient/tenant scoping yet: any authenticated client can pull
+///   any resource type.
+/// - Conflict resolution trusts the client-supplied `meta.lastUpdated`;
+///   server-authoritative timestamps are not yet implemented.
+/// - No tombstones: deletes are not broadcast to other clients.
 class FhirSyncEndpoint extends Endpoint {
   static const _supportedTypes = {
     'Patient',
@@ -48,6 +58,7 @@ class FhirSyncEndpoint extends Endpoint {
     DateTime since, {
     int limit = 500,
   }) async {
+    AuthGuard.requireAuthenticated(session);
     if (!_supportedTypes.contains(resourceType)) {
       return FhirSyncBatchDto(
         resources: const [],
@@ -81,6 +92,7 @@ class FhirSyncEndpoint extends Endpoint {
     Session session,
     List<FhirResourceRecord> resources,
   ) async {
+    AuthGuard.requireAuthenticated(session);
     for (final incoming in resources) {
       if (!_supportedTypes.contains(incoming.resourceType)) {
         throw ValidationException(
@@ -128,23 +140,13 @@ class FhirSyncEndpoint extends Endpoint {
   }
 
   /// Admin-only. Deletes every FhirResourceRecord whose `patientReference`
-  /// matches one of the demo patient ids. The [adminEmail] is required and
-  /// cross-checked against `UserAccount.accountType == 'admin'`; there is no
-  /// null bypass. This is still client-asserted until session auth is wired,
-  /// so it must not be treated as a security boundary yet.
+  /// matches one of the demo patient ids.
+  ///
+  /// Authorization is resolved from the authenticated session
+  /// ([AuthGuard.requireAdmin]); the legacy [adminEmail] parameter is
+  /// ignored and kept only for protocol compatibility.
   Future<int> purgeDemoData(Session session, {String? adminEmail}) async {
-    final email = adminEmail?.trim().toLowerCase() ?? '';
-    if (email.isEmpty) {
-      throw Exception('purgeDemoData: admin role required');
-    }
-    final accounts = await UserAccount.db.find(
-      session,
-      where: (t) => t.email.equals(email),
-      limit: 1,
-    );
-    if (accounts.isEmpty || accounts.first.accountType != 'admin') {
-      throw Exception('purgeDemoData: admin role required');
-    }
+    final admin = await AuthGuard.requireAdmin(session);
     var total = 0;
     for (final ref in _demoPatientRefs) {
       final deleted = await FhirResourceRecord.db.deleteWhere(
@@ -153,6 +155,14 @@ class FhirSyncEndpoint extends Endpoint {
       );
       total += deleted.length;
     }
+    await ServerAudit.record(
+      session,
+      type: 'data-access',
+      action: 'D',
+      agent: admin,
+      entityType: 'Bundle',
+      detail: 'purgeDemoData count=$total',
+    );
     return total;
   }
 

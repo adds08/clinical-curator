@@ -1,11 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 
 import 'package:cc_core/constants/app_spacing.dart';
 import 'package:cc_data/database/isar_service.dart';
 import 'package:cc_core/theme/surface_theme.dart';
-import 'package:cc_core/router/route_names.dart';
 import 'package:cc_fhir_models/collections/appointment_collection.dart';
 import 'package:cc_fhir_models/collections/practitioner_role_collection.dart';
 import '../../../domain/providers/auth_provider.dart';
@@ -225,7 +223,7 @@ class _TelemedicineScreenState extends ConsumerState<TelemedicineScreen> {
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Text(
-                    'Connect with the next available specialist instantly.',
+                    'Book a slot below to consult with a specialist. Real-time video calls are coming in a future release.',
                     style: TextStyle(
                       fontSize: 13,
                       color: colors.mutedForeground,
@@ -236,44 +234,23 @@ class _TelemedicineScreenState extends ConsumerState<TelemedicineScreen> {
                   SizedBox(
                     width: double.infinity,
                     child: Button.primary(
-                      onPressed: doctors.isEmpty
-                          ? null
-                          : () {
-                              final next = doctors.first;
-                              showToast(
-                                context: context,
-                                builder: (ctx, overlay) => SurfaceCard(
-                                  child: Basic(
-                                    leading: Icon(LucideIcons.video,
-                                        color: colors.primary),
-                                    title: const Text(
-                                        'Finding available specialist...'),
-                                    subtitle: const Text(
-                                        'You will be connected shortly'),
-                                  ),
-                                ),
-                              );
-                              Future.delayed(
-                                  const Duration(milliseconds: 1200), () {
-                                if (mounted) {
-                                  final name = next.practitionerName != null
-                                      ? 'Dr. ${next.practitionerName}'
-                                      : null;
-                                  final params = <String, String>{};
-                                  if (name != null) params['name'] = name;
-                                  if (next.specialty != null) {
-                                    params['specialty'] = next.specialty!;
-                                  }
-                                  final uri = Uri(
-                                    path: RouteNames.serviceTelemedicineCall,
-                                    queryParameters:
-                                        params.isEmpty ? null : params,
-                                  );
-                                  // ignore: use_build_context_synchronously
-                                  context.push(uri.toString());
-                                }
-                              });
-                            },
+                      // Video calling is not implemented — no navigation to a
+                      // call screen; honest message instead.
+                      onPressed: () {
+                        showToast(
+                          context: context,
+                          builder: (ctx, overlay) => SurfaceCard(
+                            child: Basic(
+                              leading: Icon(LucideIcons.videoOff,
+                                  color: colors.mutedForeground),
+                              title: const Text(
+                                  'Video consultations are not yet available'),
+                              subtitle: const Text(
+                                  'Book a slot below to consult with a specialist'),
+                            ),
+                          ),
+                        );
+                      },
                       leading: const Icon(LucideIcons.video, size: 20),
                       child: const Text('Start Quick Consult'),
                     ),

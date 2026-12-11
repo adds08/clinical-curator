@@ -109,7 +109,7 @@ class AmbulanceNotifier extends StateNotifier<AmbulanceState> {
       // Try to push to server in background
       _pushToServer(request);
 
-      // Start simulation
+      // Start demo dispatch simulation (see _startSimulation)
       _startSimulation(request);
     } catch (e) {
       state = state.copyWith(
@@ -149,8 +149,9 @@ class AmbulanceNotifier extends StateNotifier<AmbulanceState> {
     }
   }
 
-  /// Simulates ambulance dispatch lifecycle:
-  /// 0s: requested → 2s: dispatched → 5s: enroute → 10s: arrived (waits for user confirmation)
+  /// Demo dispatch — simulated client-side for demonstration only; no live
+  /// dispatcher is connected.
+  /// Lifecycle: 0s: requested → 2s: dispatched → 5s: enroute → 10s: arrived (waits for user confirmation)
   void _startSimulation(AmbulanceRequestLocal request) {
     _simulationTimer?.cancel();
 

@@ -2,10 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 
-import 'package:cc_data/database/isar_service.dart';
 import 'package:cc_core/theme/clinical_colors.dart';
 import 'package:cc_core/widgets/page_header.dart';
 import '../../../domain/providers/auth_provider.dart';
+import '../../../domain/providers/notification_provider.dart';
 
 class NotificationsScreen extends ConsumerStatefulWidget {
   const NotificationsScreen({super.key});
@@ -15,23 +15,39 @@ class NotificationsScreen extends ConsumerStatefulWidget {
 }
 
 class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
+  String _loadedEmail = '';
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _loadForCurrentUser();
+    });
+  }
+
+  void _loadForCurrentUser() {
+    final email = ref.read(authProvider).user?.email ?? '';
+    if (email.isEmpty || email == _loadedEmail) return;
+    _loadedEmail = email;
+    ref.read(notificationProvider.notifier).loadForUser(email);
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final user = ref.watch(authProvider).user;
-    final userEmail = user?.email ?? '';
+    final userEmail = ref.watch(authProvider).user?.email ?? '';
+    final notifState = ref.watch(notificationProvider);
 
-    // Read real notifications from Hive
-    final allNotifications = DatabaseService.notificationRecords.values
-        .where((n) => n.userEmail == userEmail)
-        .toList()
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    // Re-sync the inbox when the signed-in user changes (e.g. account switch).
+    if (userEmail != _loadedEmail) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _loadForCurrentUser();
+      });
+    }
 
+    final allNotifications = notifState.notifications;
     final unreadNotifications = allNotifications.where((n) => !n.isRead).toList();
     final readNotifications = allNotifications.where((n) => n.isRead).toList();
-
-    // If no real notifications, show fallback UI
-    final hasRealData = allNotifications.isNotEmpty;
 
     return SafeArea(
       child: PageBody(
@@ -43,13 +59,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             subtitle: 'Reminders, results and updates',
             trailing: GhostButton(
                 onPressed: () async {
-                  for (final n in allNotifications) {
-                    if (!n.isRead) {
-                      n.isRead = true;
-                      await n.save();
-                    }
-                  }
-                  setState(() {});
+                  await ref
+                      .read(notificationProvider.notifier)
+                      .markAllAsRead(userEmail);
                   if (mounted) {
                     // ignore: use_build_context_synchronously
                     showToast(context: context, builder: (ctx, overlay) => SurfaceCard(child: Basic(title: const Text('All marked as read'))));
@@ -63,7 +75,39 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               ),
           ),
 
-          if (hasRealData) ...[
+          if (notifState.isLoading && allNotifications.isEmpty) ...[
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 48),
+              child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+            ),
+          ] else if (allNotifications.isEmpty) ...[
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 48),
+              child: Column(
+                children: [
+                  Icon(LucideIcons.bell, size: 40, color: colors.mutedForeground),
+                  const Gap(12),
+                  Text(
+                    'No notifications yet',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: colors.foreground,
+                    ),
+                  ),
+                  const Gap(4),
+                  Text(
+                    'Reminders, results and updates will appear here.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: colors.mutedForeground,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ] else ...[
             if (unreadNotifications.isNotEmpty) ...[
               _SectionHeader(label: 'UNREAD', colors: colors),
               const Gap(10),
@@ -71,9 +115,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 padding: const EdgeInsets.only(bottom: 8),
                 child: GestureDetector(
                   onTap: () async {
-                    n.isRead = true;
-                    await n.save();
-                    setState(() {});
+                    await ref
+                        .read(notificationProvider.notifier)
+                        .markAsRead(n);
                     if (n.relatedRoute != null && n.relatedRoute!.isNotEmpty && mounted) {
                       // ignore: use_build_context_synchronously
                       context.push(n.relatedRoute!);
@@ -117,53 +161,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 ),
               )),
             ],
-          ] else ...[
-            // Fallback: show static notifications when no real data
-            _SectionHeader(label: 'ACTIVE SERVICES', colors: colors),
-            const Gap(10),
-            _NotificationTile(
-              icon: LucideIcons.siren,
-              iconColor: colors.destructive,
-              iconBg: colors.criticalBackground,
-              title: 'Ambulance Dispatched',
-              subtitle: 'ETA 5-8 minutes',
-              time: 'Just now',
-              isActive: true,
-              colors: colors,
-            ),
-            const Gap(8),
-            _NotificationTile(
-              icon: LucideIcons.video,
-              iconColor: const Color(0xFF7C3AED),
-              iconBg: const Color(0xFF7C3AED).withValues(alpha: 0.1),
-              title: 'Upcoming Teleconsult',
-              subtitle: 'Cardiology consultation',
-              time: 'Today, 3:00 PM',
-              isActive: true,
-              colors: colors,
-            ),
-            const Gap(24),
-            _SectionHeader(label: 'RECENT', colors: colors),
-            const Gap(10),
-            _NotificationTile(
-              icon: LucideIcons.microscope,
-              iconColor: colors.oxygenSat,
-              iconBg: colors.oxygenSat.withValues(alpha: 0.1),
-              title: 'Lab Results Ready',
-              subtitle: 'Full Lipid Panel results available',
-              time: '2h ago',
-              colors: colors,
-            ),
-            const Gap(8),
-            _NotificationTile(
-              icon: LucideIcons.syringe,
-              iconColor: colors.primary,
-              iconBg: colors.primary.withValues(alpha: 0.1),
-              title: 'Vaccination Reminder',
-              subtitle: 'Annual flu shot due this month',
-              time: 'Yesterday',
-              colors: colors,
-            ),
           ],
 
           const Gap(40),

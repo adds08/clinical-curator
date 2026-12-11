@@ -23,6 +23,33 @@ class AiTriageScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Visible placeholder disclaimer
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+              decoration: BoxDecoration(
+                color: colors.primary.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Row(
+                children: [
+                  Icon(LucideIcons.info, size: 14, color: colors.primary),
+                  const Gap(AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      'Placeholder — AI triage is not connected yet. No symptoms are collected or analyzed here.',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: colors.primary,
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Gap(AppSpacing.lg),
             Card(
               padding: const EdgeInsets.all(AppSpacing.xl),
               child: Column(

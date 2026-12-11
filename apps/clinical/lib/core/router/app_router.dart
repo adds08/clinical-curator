@@ -49,6 +49,7 @@ import '../../features/notifications/screens/notifications_screen.dart';
 // New service screens
 import '../../features/hospitals/screens/hospitals_screen.dart';
 import '../../features/lab_booking/screens/lab_booking_screen.dart';
+import '../../features/lab_booking/screens/lab_ordering_screen.dart';
 import '../../features/pharmacy/screens/pharmacy_screen.dart';
 import '../../features/insurance/screens/insurance_screen.dart';
 // Admin extended routes also moved to apps/admin.
@@ -228,6 +229,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // ─── Clinical workflows (full-screen, no bottom nav) ─────────
       GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/clinical/encounters', pageBuilder: (_, state) => buildPage(state, const EncounterListScreen())),
       GoRoute(parentNavigatorKey: _rootNavigatorKey, path: '/clinical/start-encounter', pageBuilder: (_, state) => buildPage(state, const StartEncounterScreen(), type: RouteTransition.modal)),
+      // Lab ordering (clinician flow — writes ServiceRequest/DiagnosticReport resources)
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: '/clinical/lab-ordering/:patientId',
+        pageBuilder: (_, state) {
+          final id = state.pathParameters['patientId'] ?? '';
+          return buildPage(state, LabOrderingScreen(patientId: id));
+        },
+      ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: '/clinical/workspace/:id',

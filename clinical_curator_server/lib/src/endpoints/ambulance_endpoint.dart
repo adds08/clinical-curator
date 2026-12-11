@@ -2,13 +2,20 @@ import 'package:serverpod/serverpod.dart';
 
 import '../errors/app_exceptions.dart';
 import '../generated/protocol.dart';
+import '../utils/auth_guard.dart';
 
+/// Ambulance request workflow.
+///
+/// All methods require an authenticated session. Per-request ownership
+/// binding lands with the tenant model (docs/FEATURE_TRACKER.md
+/// workstream 1).
 class AmbulanceEndpoint extends Endpoint {
   /// Request an ambulance.
   Future<AmbulanceRequest> request(
     Session session,
     AmbulanceRequest request,
   ) async {
+    await AuthGuard.requireUser(session);
     final record = request.copyWith(
       status: 'requested',
       createdAt: DateTime.now(),
@@ -27,6 +34,7 @@ class AmbulanceEndpoint extends Endpoint {
     double? latitude,
     double? longitude,
   }) async {
+    await AuthGuard.requireUser(session);
     final existing = await AmbulanceRequest.db.findById(session, id);
     if (existing == null) throw NotFoundException('Request not found.');
 
@@ -48,6 +56,7 @@ class AmbulanceEndpoint extends Endpoint {
     int id,
     String reason,
   ) async {
+    await AuthGuard.requireUser(session);
     final existing = await AmbulanceRequest.db.findById(session, id);
     if (existing == null) throw NotFoundException('Request not found.');
     final updated = existing.copyWith(
@@ -66,6 +75,7 @@ class AmbulanceEndpoint extends Endpoint {
     int helpfulnessRating, {
     String? feedbackNotes,
   }) async {
+    await AuthGuard.requireUser(session);
     final existing = await AmbulanceRequest.db.findById(session, id);
     if (existing == null) throw NotFoundException('Request not found.');
     final updated = existing.copyWith(
@@ -80,6 +90,7 @@ class AmbulanceEndpoint extends Endpoint {
 
   /// Get an ambulance request by ID.
   Future<AmbulanceRequest?> getById(Session session, int id) async {
+    AuthGuard.requireAuthenticated(session);
     return await AmbulanceRequest.db.findById(session, id);
   }
 
@@ -88,6 +99,7 @@ class AmbulanceEndpoint extends Endpoint {
     Session session,
     String patientRef,
   ) async {
+    AuthGuard.requireAuthenticated(session);
     return await AmbulanceRequest.db.find(
       session,
       where: (t) => t.patientRef.equals(patientRef),
@@ -98,6 +110,7 @@ class AmbulanceEndpoint extends Endpoint {
 
   /// List active ambulance requests (including arrived, awaiting confirmation).
   Future<List<AmbulanceRequest>> listActive(Session session) async {
+    AuthGuard.requireAuthenticated(session);
     return await AmbulanceRequest.db.find(
       session,
       where: (t) =>

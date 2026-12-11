@@ -326,13 +326,13 @@ class _VitalsTabState extends State<_VitalsTab> {
     );
   }
 
-  void _saveVitals() {
+  Future<void> _saveVitals() async {
     final now = DateTime.now();
     final patientRef = widget.encounter.patientRef;
     final encRef = 'Encounter/${widget.encounter.fhirId}';
 
-    void saveObs(String code, String display, String rawValue,
-        String unit, String unitCode) {
+    Future<void> saveObs(String code, String display, String rawValue,
+        String unit, String unitCode) async {
       if (rawValue.isEmpty) return;
       final numVal = double.tryParse(rawValue);
       if (numVal == null) return;
@@ -370,7 +370,7 @@ class _VitalsTabState extends State<_VitalsTab> {
         },
       });
 
-      DatabaseService.fhirResources.add(FhirResource()
+      await DatabaseService.fhirResources.add(FhirResource()
         ..fhirId = id
         ..resourceType = 'Observation'
         ..jsonData = json
@@ -382,7 +382,7 @@ class _VitalsTabState extends State<_VitalsTab> {
         ..createdAt = now);
     }
 
-    void saveBpPanel() {
+    Future<void> saveBpPanel() async {
       final sys = double.tryParse(_systolic);
       final dia = double.tryParse(_diastolic);
       if (sys == null && dia == null) return;
@@ -445,7 +445,7 @@ class _VitalsTabState extends State<_VitalsTab> {
         'component': components,
       });
 
-      DatabaseService.fhirResources.add(FhirResource()
+      await DatabaseService.fhirResources.add(FhirResource()
         ..fhirId = id
         ..resourceType = 'Observation'
         ..jsonData = json
@@ -457,11 +457,13 @@ class _VitalsTabState extends State<_VitalsTab> {
         ..createdAt = now);
     }
 
-    saveObs('8867-4', 'Heart Rate', _heartRate, 'bpm', '/min');
-    saveBpPanel();
-    saveObs('8310-5', 'Temperature', _temperature, '°C', 'Cel');
-    saveObs('2708-6', 'SpO2', _spo2, '%', '%');
-    saveObs('9279-1', 'Respiratory Rate', _respRate, '/min', '/min');
+    await Future.wait<void>([
+      saveObs('8867-4', 'Heart Rate', _heartRate, 'bpm', '/min'),
+      saveBpPanel(),
+      saveObs('8310-5', 'Temperature', _temperature, '°C', 'Cel'),
+      saveObs('2708-6', 'SpO2', _spo2, '%', '%'),
+      saveObs('9279-1', 'Respiratory Rate', _respRate, '/min', '/min'),
+    ]);
 
     setState(() {
       _heartRate = '';

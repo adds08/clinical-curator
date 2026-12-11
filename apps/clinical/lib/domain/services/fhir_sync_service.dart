@@ -8,11 +8,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:cc_data/database/isar_service.dart';
+import 'package:cc_fhir_models/collections/appointment_collection.dart';
+import 'package:cc_fhir_models/collections/condition_collection.dart';
+import 'package:cc_fhir_models/collections/encounter_collection.dart';
 import 'package:cc_fhir_models/collections/fhir_resource_collection.dart';
 
 import '../providers/auth_provider.dart';
 import '../providers/serverpod_provider.dart';
 import 'audit_logger.dart';
+import 'fhir_reverse_projection.dart';
+import 'typed_box_fhir_mirror.dart';
 
 /// Resource types supported by [FhirSyncEndpoint.since/push].
 const List<String> kSyncResourceTypes = [
@@ -131,6 +136,13 @@ class FhirSyncService extends StateNotifier<FhirSyncState>
       return SyncReport(completedAt: DateTime.now());
     }
     if (state.isSyncing) return SyncReport(completedAt: DateTime.now());
+    // Mirror dirty typed-box rows (encounters/conditions/appointments) into
+    // the canonical fhir_resources store so the push below ships them.
+    // Local-only operation — runs even when offline. A mirror failure must
+    // not block the pull/push of the JSON-stored resource types.
+    try {
+      await TypedBoxFhirMirror.reconcile();
+    } catch (_) {}
     if (!state.isOnline) {
       final r = SyncReport.offline();
       state = state.copyWith(lastReport: r);
@@ -288,6 +300,7 @@ class FhirSyncService extends StateNotifier<FhirSyncState>
         ..lastUpdated = incomingMetaTs
         ..createdAt = incoming.createdAt;
       await box.add(fresh);
+      await _projectIntoTypedBoxes(incoming, incomingMetaTs);
       return const _UpsertResult.upserted();
     }
 
@@ -315,7 +328,170 @@ class FhirSyncService extends StateNotifier<FhirSyncState>
       ..category = incoming.category
       ..lastUpdated = incomingMetaTs;
     await local.save();
+    await _projectIntoTypedBoxes(incoming, incomingMetaTs);
     return const _UpsertResult.upserted();
+  }
+
+  /// Reverse projection (phase 2 of the typed-box mirror loop): after a
+  /// server-pulled row lands in `fhir_resources`, mirror it back into the
+  /// typed boxes the UI reads, so changes made on another device surface
+  /// here. Failure must never break the sync loop, hence the catch-all.
+  ///
+  /// Dirty typed rows are left untouched: `syncStatus == 1` means local
+  /// edits are still pending upload — local wins until pushed (the server
+  /// reconciles afterwards with LWW on meta.lastUpdated) — and `== 2` is a
+  /// local tombstone that must not be resurrected.
+  Future<void> _projectIntoTypedBoxes(
+    api.FhirResourceRecord incoming,
+    DateTime metaTs,
+  ) async {
+    try {
+      if (!isProjectedType(incoming.resourceType)) return;
+      final createdAt = incoming.createdAt;
+
+      if (incoming.resourceType == 'Encounter') {
+        final mapped = encounterFromFhirJson(incoming.jsonData);
+        if (mapped == null) return;
+        final fhirId = mapped.fhirId!;
+        EncounterLocal? existing;
+        for (final r in DatabaseService.encounters.values) {
+          if (r.fhirId == fhirId) {
+            existing = r;
+            break;
+          }
+        }
+        if (existing != null) {
+          if (existing.syncStatus != 0) return;
+          existing
+            ..status = mapped.status
+            ..classCode = mapped.classCode
+            ..patientRef = mapped.patientRef
+            ..practitionerRef = mapped.practitionerRef
+            ..practitionerName = mapped.practitionerName
+            ..startDate = mapped.startDate
+            ..endDate = mapped.endDate
+            ..organizationRef = mapped.organizationRef
+            ..reasonJson = mapped.reasonJson
+            ..updatedAt = metaTs;
+          await existing.save();
+        } else {
+          final row = EncounterLocal()
+            ..fhirId = mapped.fhirId
+            ..patientRef = mapped.patientRef
+            ..practitionerRef = mapped.practitionerRef
+            ..practitionerName = mapped.practitionerName
+            ..status = mapped.status
+            ..classCode = mapped.classCode
+            ..startDate = mapped.startDate
+            ..endDate = mapped.endDate
+            ..organizationRef = mapped.organizationRef
+            ..reasonJson = mapped.reasonJson
+            ..createdAt = createdAt
+            ..updatedAt = metaTs
+            ..syncStatus = 0;
+          await DatabaseService.encounters.add(row);
+        }
+        return;
+      }
+
+      if (incoming.resourceType == 'Condition') {
+        final mapped = conditionFromFhirJson(incoming.jsonData);
+        if (mapped == null) return;
+        final fhirId = mapped.fhirId!;
+        ConditionLocal? existing;
+        for (final r in DatabaseService.conditions.values) {
+          if (r.fhirId == fhirId) {
+            existing = r;
+            break;
+          }
+        }
+        if (existing != null) {
+          if (existing.syncStatus != 0) return;
+          existing
+            ..clinicalStatus = mapped.clinicalStatus
+            ..verificationStatus = mapped.verificationStatus
+            ..code = mapped.code
+            ..displayName = mapped.displayName
+            ..patientRef = mapped.patientRef
+            ..onsetDate = mapped.onsetDate
+            ..abatementDate = mapped.abatementDate
+            ..recordedDate = mapped.recordedDate
+            ..severity = mapped.severity
+            ..encounterRef = mapped.encounterRef
+            ..recorderRef = mapped.recorderRef
+            ..notes = mapped.notes
+            ..updatedAt = metaTs;
+          await existing.save();
+        } else {
+          final row = ConditionLocal()
+            ..fhirId = mapped.fhirId
+            ..patientRef = mapped.patientRef
+            ..code = mapped.code
+            ..displayName = mapped.displayName
+            ..clinicalStatus = mapped.clinicalStatus
+            ..verificationStatus = mapped.verificationStatus
+            ..onsetDate = mapped.onsetDate
+            ..abatementDate = mapped.abatementDate
+            ..recordedDate = mapped.recordedDate
+            ..severity = mapped.severity
+            ..encounterRef = mapped.encounterRef
+            ..recorderRef = mapped.recorderRef
+            ..notes = mapped.notes
+            ..createdAt = createdAt
+            ..updatedAt = metaTs
+            ..syncStatus = 0;
+          await DatabaseService.conditions.add(row);
+        }
+        return;
+      }
+
+      // Appointment.
+      final mapped = appointmentFromFhirJson(incoming.jsonData);
+      if (mapped == null) return;
+      final fhirId = mapped.fhirId!;
+      AppointmentLocal? existing;
+      for (final r in DatabaseService.appointments.values) {
+        if (r.fhirId == fhirId) {
+          existing = r;
+          break;
+        }
+      }
+      if (existing != null) {
+        if (existing.syncStatus != 0) return;
+        existing
+          ..patientRef = mapped.patientRef
+          ..patientName = mapped.patientName
+          ..practitionerRef = mapped.practitionerRef
+          ..practitionerName = mapped.practitionerName
+          ..appointmentType = mapped.appointmentType
+          ..status = mapped.status
+          ..scheduledAt = mapped.scheduledAt
+          ..durationMinutes = mapped.durationMinutes
+          ..specialty = mapped.specialty
+          ..notes = mapped.notes
+          ..updatedAt = metaTs;
+        await existing.save();
+      } else {
+        final row = AppointmentLocal()
+          ..fhirId = mapped.fhirId
+          ..patientRef = mapped.patientRef
+          ..patientName = mapped.patientName
+          ..practitionerRef = mapped.practitionerRef
+          ..practitionerName = mapped.practitionerName
+          ..appointmentType = mapped.appointmentType
+          ..status = mapped.status
+          ..scheduledAt = mapped.scheduledAt
+          ..durationMinutes = mapped.durationMinutes
+          ..specialty = mapped.specialty
+          ..notes = mapped.notes
+          ..createdAt = createdAt
+          ..updatedAt = metaTs
+          ..syncStatus = 0;
+        await DatabaseService.appointments.add(row);
+      }
+    } catch (_) {
+      // Projection is best-effort; never break the pull loop.
+    }
   }
 
   DateTime? _extractMetaLastUpdated(String jsonData) {

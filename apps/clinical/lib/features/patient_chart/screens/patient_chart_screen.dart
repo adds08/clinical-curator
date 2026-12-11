@@ -63,6 +63,11 @@ class _PatientChartScreenState extends ConsumerState<PatientChartScreen> {
             ),
           ],
           trailing: [
+            IconButton.ghost(
+              icon: const Icon(LucideIcons.flaskConical, size: 20),
+              onPressed: () => context.push('/clinical/lab-ordering/${widget.patientId}'),
+            ),
+            const SizedBox(width: AppSpacing.sm),
             Button.primary(
               onPressed: () => context.push('/clinical/start-encounter', extra: {'patientId': widget.patientId}),
               child: const Text('Start Encounter'),
@@ -629,7 +634,7 @@ class _VitalsSummaryRow extends StatelessWidget {
     }
 
     final summaryCards = <Widget>[];
-    void _addCard(String code, IconData icon, String label, String unit) {
+    void addCard(String code, IconData icon, String label, String unit) {
       final v = latest[code];
       if (v == null) return;
       final value = v['valueQuantity'];
@@ -637,12 +642,12 @@ class _VitalsSummaryRow extends StatelessWidget {
       summaryCards.add(_MiniVitalCard(icon: icon, label: label, value: '${value['value']}', unit: unit, color: colors.primary));
     }
 
-    _addCard('8480-6', LucideIcons.activity, 'Systolic', 'mmHg');
-    _addCard('8462-4', LucideIcons.activity, 'Diastolic', 'mmHg');
-    _addCard('8867-4', LucideIcons.heart, 'HR', 'bpm');
-    _addCard('2708-6', LucideIcons.wind, 'SpO2', '%');
-    _addCard('8310-5', LucideIcons.thermometer, 'Temp', '°C');
-    _addCard('9279-1', LucideIcons.waves, 'RR', '/min');
+    addCard('8480-6', LucideIcons.activity, 'Systolic', 'mmHg');
+    addCard('8462-4', LucideIcons.activity, 'Diastolic', 'mmHg');
+    addCard('8867-4', LucideIcons.heart, 'HR', 'bpm');
+    addCard('2708-6', LucideIcons.wind, 'SpO2', '%');
+    addCard('8310-5', LucideIcons.thermometer, 'Temp', '°C');
+    addCard('9279-1', LucideIcons.waves, 'RR', '/min');
 
     if (summaryCards.isEmpty) return const SizedBox.shrink();
 

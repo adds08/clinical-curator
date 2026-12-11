@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 
@@ -6,8 +7,29 @@ import 'package:cc_core/widgets/page_header.dart';
 import 'package:cc_core/widgets/motion/pressable.dart';
 import 'package:cc_core/widgets/motion/fade_slide_in.dart';
 
-class ServicesHubScreen extends StatelessWidget {
+import '../../../domain/services/reference_data_sync.dart';
+
+class ServicesHubScreen extends ConsumerStatefulWidget {
   const ServicesHubScreen({super.key});
+
+  @override
+  ConsumerState<ServicesHubScreen> createState() => _ServicesHubScreenState();
+}
+
+class _ServicesHubScreenState extends ConsumerState<ServicesHubScreen> {
+  @override
+  void initState() {
+    super.initState();
+    _warmReferenceCache();
+  }
+
+  /// Warms the organizations + health-tips caches so the service sub-pages
+  /// (hospitals, pharmacy, health tips) render server-published data.
+  Future<void> _warmReferenceCache() async {
+    final client = ReferenceDataSync.resolveClient(ref);
+    if (client == null) return;
+    await ReferenceDataSync.syncAll(client);
+  }
 
   @override
   Widget build(BuildContext context) {

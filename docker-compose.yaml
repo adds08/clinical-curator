@@ -2,16 +2,18 @@
 #   docker compose up -d --build
 #
 #   Clinical app: http://localhost:3000
+#   Admin web:    http://localhost:3001
 #   Server API:   http://localhost:8080
 #   Server web:   http://localhost:8082
 #   Postgres:     localhost:8090
 #   Redis:        localhost:8091
 #
 # Credentials come from .env (copy .env.example). No secrets are committed.
-# The demo seeds mock users/data on first start. Login with:
-#   patient@demo.np / patient123
-#   doctor@demo.np  / doctor123
-#   admin@demo.np   / admin123
+# The demo seeds mock users/data on first start (see
+# clinical_curator_server/bin/seed.dart). Login with:
+#   arjun@example.com / password123   (patient demo)
+#   arpan@example.com / password123   (practitioner demo)
+#   admin@example.com / admin123      (admin console)
 name: clinical-curator
 
 services:
@@ -100,6 +102,42 @@ services:
     image: clinical-curator-web:local
     ports:
       - "3000:80"
+    depends_on:
+      server:
+        condition: service_healthy
+
+  # Admin console (apps/admin) — mirrors the `web` service: same Flutter
+  # builder image, same Caddy same-origin /api proxy, same dart-define
+  # config handling (AppConfig reads ENV / SERVERPOD_URL). The Dockerfile is
+  # inlined here so the whole demo stack stays in this file; if a standalone
+  # apps/admin/Dockerfile is preferred later, move it verbatim and switch to
+  # `dockerfile: apps/admin/Dockerfile`.
+  # NOTE: apps/admin currently has no web/ platform folder — if `flutter
+  # build web` fails, run `flutter create --platforms=web .` in apps/admin.
+  admin-web:
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM ghcr.io/cirruslabs/flutter:stable AS build
+
+        WORKDIR /workspace
+        COPY . .
+
+        WORKDIR /workspace/apps/admin
+        RUN flutter pub get
+        RUN flutter build web --release \
+            --dart-define=ENV=mock \
+            --dart-define=SERVERPOD_URL=http://localhost:3001/api/
+
+        FROM caddy:2-alpine AS runtime
+
+        COPY --from=build /workspace/apps/admin/build/web /srv
+        COPY apps/clinical/Caddyfile /etc/caddy/Caddyfile
+
+        EXPOSE 80
+    image: clinical-curator-admin-web:local
+    ports:
+      - "3001:80"
     depends_on:
       server:
         condition: service_healthy

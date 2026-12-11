@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 
 import 'package:cc_core/constants/app_spacing.dart';
 import 'package:cc_core/widgets/page_header.dart';
-import 'package:cc_core/theme/clinical_colors.dart';
 import 'package:cc_core/constants/app_radius.dart';
 import 'package:cc_core/theme/surface_theme.dart';
 import 'package:cc_core/router/route_names.dart';
@@ -12,6 +12,8 @@ import '../../../domain/providers/auth_provider.dart';
 import '../../../domain/providers/role_provider.dart';
 import '../../../domain/providers/theme_provider.dart';
 import 'package:cc_fhir_models/models/user_role.dart';
+import '../widgets/change_password_dialog.dart';
+import '../widgets/profile_preferences.dart';
 import '../widgets/qr_share_sheet.dart';
 
 class ProfileSettingsScreen extends ConsumerStatefulWidget {
@@ -22,11 +24,43 @@ class ProfileSettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
-  bool _biometricLogin = true;
+  static const _languages = ['English', 'नेपाली (Nepali)', 'हिन्दी (Hindi)', 'मैथिली (Maithili)'];
+
   bool _hideProfileInfo = false;
   bool _notifyMessages = true;
   bool _notifyAlerts = true;
   bool _notifyLabs = false;
+  String _language = 'English';
+  String _specialty = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPrefs();
+  }
+
+  Future<void> _loadPrefs() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      _hideProfileInfo = prefs.getBool(ProfilePrefsKeys.hideProfileInfo) ?? false;
+      _notifyMessages = prefs.getBool(ProfilePrefsKeys.notifyMessages) ?? true;
+      _notifyAlerts = prefs.getBool(ProfilePrefsKeys.notifyAlerts) ?? true;
+      _notifyLabs = prefs.getBool(ProfilePrefsKeys.notifyLabs) ?? false;
+      _language = prefs.getString(ProfilePrefsKeys.language) ?? 'English';
+      _specialty = prefs.getString(ProfilePrefsKeys.specialty) ?? '';
+    });
+  }
+
+  Future<void> _setBoolPref(String key, bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(key, value);
+  }
+
+  Future<void> _setStringPref(String key, String value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(key, value);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +87,7 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
               initials: initials,
               healthId: healthId,
               isPractitioner: isPractitioner,
+              specialty: _specialty,
               onShareTap: () => QrShareSheet.show(context),
             ),
 
@@ -87,7 +122,7 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
                 _SettingRow(
                   icon: LucideIcons.languages,
                   label: 'Language',
-                  trailing: Text('English', style: TextStyle(fontSize: 13, color: colors.mutedForeground)),
+                  trailing: Text(_language, style: TextStyle(fontSize: 13, color: colors.mutedForeground)),
                   onTap: () => _openLanguageDrawer(),
                 ),
               ],
@@ -101,20 +136,21 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
             _SettingsGroup(
               children: [
                 _SettingRow(
-                  icon: LucideIcons.fingerprint,
-                  label: 'Biometric Login',
-                  trailing: Switch(value: _biometricLogin, onChanged: (v) => setState(() => _biometricLogin = v)),
-                ),
-                _SettingRow(
-                  icon: LucideIcons.shield,
-                  label: 'Two-Factor Auth',
+                  icon: LucideIcons.key,
+                  label: 'Change Password',
                   trailing: Icon(LucideIcons.chevronRight, size: 18, color: colors.mutedForeground),
-                  onTap: () => _open2FADrawer(),
+                  onTap: () => _changePassword(),
                 ),
                 _SettingRow(
                   icon: LucideIcons.eyeOff,
                   label: 'Hide Profile Info',
-                  trailing: Switch(value: _hideProfileInfo, onChanged: (v) => setState(() => _hideProfileInfo = v)),
+                  trailing: Switch(
+                    value: _hideProfileInfo,
+                    onChanged: (v) {
+                      setState(() => _hideProfileInfo = v);
+                      _setBoolPref(ProfilePrefsKeys.hideProfileInfo, v);
+                    },
+                  ),
                 ),
               ],
             ),
@@ -129,39 +165,35 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
                 _SettingRow(
                   icon: LucideIcons.messageSquare,
                   label: 'Patient Messages',
-                  trailing: Switch(value: _notifyMessages, onChanged: (v) => setState(() => _notifyMessages = v)),
+                  trailing: Switch(
+                    value: _notifyMessages,
+                    onChanged: (v) {
+                      setState(() => _notifyMessages = v);
+                      _setBoolPref(ProfilePrefsKeys.notifyMessages, v);
+                    },
+                  ),
                 ),
                 _SettingRow(
                   icon: LucideIcons.bellRing,
                   label: 'System Alerts',
-                  trailing: Switch(value: _notifyAlerts, onChanged: (v) => setState(() => _notifyAlerts = v)),
+                  trailing: Switch(
+                    value: _notifyAlerts,
+                    onChanged: (v) {
+                      setState(() => _notifyAlerts = v);
+                      _setBoolPref(ProfilePrefsKeys.notifyAlerts, v);
+                    },
+                  ),
                 ),
                 _SettingRow(
                   icon: LucideIcons.microscope,
                   label: 'Lab Reports',
-                  trailing: Switch(value: _notifyLabs, onChanged: (v) => setState(() => _notifyLabs = v)),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: AppSpacing.xxl),
-
-            // ── Backup ──
-            _SectionLabel(label: 'Backup & Restore'),
-            const SizedBox(height: AppSpacing.sm),
-            _SettingsGroup(
-              children: [
-                _SettingRow(
-                  icon: LucideIcons.download,
-                  label: 'Export backup (local)',
-                  trailing: Icon(LucideIcons.chevronRight, size: 18, color: colors.mutedForeground),
-                  onTap: _exportLocal,
-                ),
-                _SettingRow(
-                  icon: LucideIcons.upload,
-                  label: 'Import backup (local)',
-                  trailing: Icon(LucideIcons.chevronRight, size: 18, color: colors.mutedForeground),
-                  onTap: _importLocal,
+                  trailing: Switch(
+                    value: _notifyLabs,
+                    onChanged: (v) {
+                      setState(() => _notifyLabs = v);
+                      _setBoolPref(ProfilePrefsKeys.notifyLabs, v);
+                    },
+                  ),
                 ),
               ],
             ),
@@ -186,12 +218,6 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
                     trailing: Icon(LucideIcons.chevronRight, size: 18, color: colors.mutedForeground),
                     onTap: () => context.push(RouteNames.clinicianSettings),
                   ),
-                _SettingRow(
-                  icon: LucideIcons.messageCircle,
-                  label: 'Live Chat',
-                  trailing: Icon(LucideIcons.chevronRight, size: 18, color: colors.mutedForeground),
-                  onTap: () => _openLiveChatDrawer(),
-                ),
                 _SettingRow(
                   icon: LucideIcons.bookOpen,
                   label: 'User Manual',
@@ -234,11 +260,17 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
     );
   }
 
-  String _selectedLanguage = 'English';
+  Future<void> _changePassword() async {
+    final changed = await ChangePasswordDialog.show(context);
+    if (changed != true) return;
+    // The server revoked all tokens on success — force a fresh login.
+    await ref.read(authProvider.notifier).logout();
+    if (!mounted) return;
+    context.go(RouteNames.login);
+  }
 
   void _openLanguageDrawer() {
     final colors = Theme.of(context).colorScheme;
-    final languages = ['English', 'नेपाली (Nepali)', 'हिन्दी (Hindi)', 'मैथिली (Maithili)'];
     openDrawer(
       context: context,
       position: OverlayPosition.bottom,
@@ -256,11 +288,12 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
             const SizedBox(height: 4),
             Text('Select your preferred language', style: TextStyle(fontSize: 13, color: colors.mutedForeground)),
             const SizedBox(height: 20),
-            ...languages.map((lang) {
-              final isSelected = _selectedLanguage == lang || (_selectedLanguage == 'English' && lang == 'English');
+            ..._languages.map((lang) {
+              final isSelected = _language == lang;
               return GestureDetector(
                 onTap: () {
-                  setState(() => _selectedLanguage = lang);
+                  setState(() => _language = lang);
+                  _setStringPref(ProfilePrefsKeys.language, lang);
                   closeDrawer(ctx);
                   showToast(
                     context: context,
@@ -300,152 +333,6 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
     );
   }
 
-  void _open2FADrawer() {
-    final colors = Theme.of(context).colorScheme;
-    openDrawer(
-      context: context,
-      position: OverlayPosition.bottom,
-      showDragHandle: true,
-      draggable: true,
-      builder: (ctx) => SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Two-Factor Authentication',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: colors.foreground),
-            ),
-            const SizedBox(height: 4),
-            Text('Add an extra layer of security to your account', style: TextStyle(fontSize: 13, color: colors.mutedForeground)),
-            const SizedBox(height: 24),
-            _SettingRow(
-              icon: LucideIcons.messageSquare,
-              label: 'SMS Verification',
-              trailing: Switch(value: true, onChanged: (_) {}),
-            ),
-            const SizedBox(height: 8),
-            _SettingRow(
-              icon: LucideIcons.mail,
-              label: 'Email Verification',
-              trailing: Switch(value: false, onChanged: (_) {}),
-            ),
-            const SizedBox(height: 24),
-            Text(
-              'Phone Number',
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: colors.foreground),
-            ),
-            const SizedBox(height: 8),
-            const TextField(placeholder: Text('+977 98XXXXXXXX')),
-            const SizedBox(height: 20),
-            SizedBox(
-              width: double.infinity,
-              child: Button.primary(
-                onPressed: () {
-                  closeDrawer(ctx);
-                  showToast(
-                    context: context,
-                    builder: (c, o) => SurfaceCard(child: Basic(title: const Text('2FA settings updated'))),
-                  );
-                },
-                child: const Text('Save Settings'),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _openLiveChatDrawer() {
-    final colors = Theme.of(context).colorScheme;
-    final chatController = TextEditingController();
-    openDrawer(
-      context: context,
-      position: OverlayPosition.bottom,
-      showDragHandle: true,
-      draggable: true,
-      builder: (ctx) => SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Text(
-                  'Support Chat',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: colors.foreground),
-                ),
-                const Spacer(),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(color: colors.success.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(6)),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 6,
-                        height: 6,
-                        decoration: BoxDecoration(color: colors.success, shape: BoxShape.circle),
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        'Online',
-                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: colors.success),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: colors.muted, borderRadius: BorderRadius.circular(12)),
-              child: Text(
-                'Hello! How can we help you today? Our support team typically responds within 5 minutes.',
-                style: TextStyle(fontSize: 13, color: colors.foreground, height: 1.4),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(controller: chatController, placeholder: const Text('Type a message...')),
-                ),
-                const SizedBox(width: 8),
-                Button.primary(
-                  onPressed: () {
-                    closeDrawer(ctx);
-                    showToast(
-                      context: context,
-                      builder: (c, o) => SurfaceCard(child: Basic(title: const Text('Message sent! We\'ll respond shortly.'))),
-                    );
-                  },
-                  child: const Icon(LucideIcons.send, size: 18),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Future<void> _exportLocal() async {
-    showToast(
-      context: context,
-      builder: (c, o) => const SurfaceCard(child: Basic(title: Text('Export — use FhirFileCache.exportAll()'))),
-    );
-  }
-
-  Future<void> _importLocal() async {
-    showToast(
-      context: context,
-      builder: (c, o) => const SurfaceCard(child: Basic(title: Text('Import — use FhirFileCache for file import'))),
-    );
-  }
-
   void _lockApp() async {
     await ref.read(authProvider.notifier).logout();
     if (!mounted) return;
@@ -470,6 +357,7 @@ class _ProfileHero extends StatelessWidget {
   final String initials;
   final String healthId;
   final bool isPractitioner;
+  final String specialty;
   final VoidCallback onShareTap;
 
   const _ProfileHero({
@@ -477,6 +365,7 @@ class _ProfileHero extends StatelessWidget {
     required this.initials,
     required this.healthId,
     required this.isPractitioner,
+    required this.specialty,
     required this.onShareTap,
   });
 
@@ -499,9 +388,9 @@ class _ProfileHero extends StatelessWidget {
             name,
             style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: colors.foreground),
           ),
-          if (isPractitioner) ...[
+          if (isPractitioner && specialty.isNotEmpty) ...[
             const SizedBox(height: 4),
-            Text('Senior Cardiologist • Kathmandu', style: TextStyle(fontSize: 13, color: colors.mutedForeground)),
+            Text(specialty, style: TextStyle(fontSize: 13, color: colors.mutedForeground)),
           ],
 
           const SizedBox(height: AppSpacing.lg),
@@ -539,18 +428,6 @@ class _ProfileHero extends StatelessWidget {
             ),
           ),
 
-          // Practitioner stats
-          if (isPractitioner) ...[
-            const SizedBox(height: AppSpacing.lg),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _StatPill(value: '1,284', label: 'Consults', colors: colors),
-                const SizedBox(width: AppSpacing.sm),
-                _StatPill(value: '4.9 ★', label: 'Rating', colors: colors),
-              ],
-            ),
-          ],
         ],
       ),
     );
@@ -731,32 +608,3 @@ class _SettingRow extends StatelessWidget {
   }
 }
 
-// =============================================================================
-// Stat pill
-// =============================================================================
-
-class _StatPill extends StatelessWidget {
-  final String value;
-  final String label;
-  final ColorScheme colors;
-  const _StatPill({required this.value, required this.label, required this.colors});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(color: colors.muted, borderRadius: BorderRadius.circular(AppRadius.sm)),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            value,
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: colors.foreground),
-          ),
-          const SizedBox(width: 4),
-          Text(label, style: TextStyle(fontSize: 11, color: colors.mutedForeground)),
-        ],
-      ),
-    );
-  }
-}

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 
 import 'package:cc_core/constants/app_spacing.dart';
@@ -6,13 +7,69 @@ import 'package:cc_core/constants/app_radius.dart';
 import 'package:cc_core/theme/surface_theme.dart';
 import '../../../domain/providers/auth_provider.dart';
 import 'package:cc_core/widgets/sub_page_scaffold.dart';
-import 'package:cc_core/theme/clinical_colors.dart';
+import '../widgets/profile_preferences.dart';
 
-class ClinicianSettingsScreen extends ConsumerWidget {
+class ClinicianSettingsScreen extends ConsumerStatefulWidget {
   const ClinicianSettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ClinicianSettingsScreen> createState() =>
+      _ClinicianSettingsScreenState();
+}
+
+class _ClinicianSettingsScreenState
+    extends ConsumerState<ClinicianSettingsScreen> {
+  // Device-local specialty string. Follow-up: server-side persistence
+  // needs a UserAccount model change (add a `specialty` field server-side).
+  String _specialty = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSpecialty();
+  }
+
+  Future<void> _loadSpecialty() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _specialty =
+        prefs.getString(ProfilePrefsKeys.specialty) ?? '');
+  }
+
+  Future<void> _editSpecialty() async {
+    final controller = TextEditingController(text: _specialty);
+    final saved = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Edit specialty'),
+        content: SizedBox(
+          width: 320,
+          child: TextField(
+            controller: controller,
+            placeholder: const Text('e.g. Cardiology & Internal Medicine'),
+          ),
+        ),
+        actions: [
+          OutlineButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancel'),
+          ),
+          PrimaryButton(
+            onPressed: () => Navigator.of(ctx).pop(controller.text.trim()),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (saved == null || !mounted) return;
+    setState(() => _specialty = saved);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(ProfilePrefsKeys.specialty, saved);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final authState = ref.watch(authProvider);
     final user = authState.user;
@@ -51,11 +108,18 @@ class ClinicianSettingsScreen extends ConsumerWidget {
                                   ),
                                 ),
                                 const SizedBox(height: 2),
-                                Text(
-                                  'Cardiology & Internal Medicine',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: colors.mutedForeground,
+                                GestureDetector(
+                                  onTap: _editSpecialty,
+                                  child: Text(
+                                    _specialty.isNotEmpty
+                                        ? _specialty
+                                        : 'Add your specialty',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: _specialty.isNotEmpty
+                                          ? colors.mutedForeground
+                                          : colors.primary,
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(height: AppSpacing.md),
@@ -89,38 +153,11 @@ class ClinicianSettingsScreen extends ConsumerWidget {
                                     const SizedBox(
                                         width: AppSpacing.sm),
                                     Button.ghost(
-                                      onPressed: () {
-                                        showToast(
-                                          context: context,
-                                          builder: (ctx, overlay) =>
-                                              SurfaceCard(
-                                            child: Basic(
-                                              title: const Text(
-                                                  'Edit Profile'),
-                                              subtitle: const Text(
-                                                  'Profile editor opening...'),
-                                              leading: const Icon(
-                                                  LucideIcons.pencil,
-                                                  size: 18),
-                                            ),
-                                          ),
-                                          location: ToastLocation
-                                              .bottomRight,
-                                        );
-                                      },
+                                      onPressed: _editSpecialty,
                                       child: const Icon(LucideIcons.pencil,
                                           size: 16),
                                     ),
                                   ],
-                                ),
-                                const SizedBox(height: AppSpacing.sm),
-                                Text(
-                                  'Practice Efficiency: 98.4%',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: colors.primary,
-                                  ),
                                 ),
                               ],
                             ),
@@ -130,33 +167,6 @@ class ClinicianSettingsScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: AppSpacing.xxl),
 
-                    // -- Facility Management --
-                    _buildSectionHeader(context, 'Facility Management'),
-                    const SizedBox(height: AppSpacing.md),
-                    _buildFacilityCard(
-                      context: context,
-                      name: 'St. Jude Medical Center',
-                      role: 'Primary',
-                      staff: 45,
-                      patients: 120,
-                      alerts: 3,
-                      isActive: true,
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    _buildFacilityCard(
-                      context: context,
-                      name: 'Riverdale Clinic',
-                      role: 'Part-time',
-                      isActive: true,
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    _buildFacilityCard(
-                      context: context,
-                      name: 'City Hospital',
-                      role: 'On-Call',
-                      isActive: false,
-                    ),
-                    const SizedBox(height: AppSpacing.xxl),
 
                     // -- Notification Preferences --
                     _buildSectionHeader(context, 'Notification Preferences'),
@@ -164,121 +174,7 @@ class ClinicianSettingsScreen extends ConsumerWidget {
                     _ClinicianNotificationToggles(),
                     const SizedBox(height: AppSpacing.xxl),
 
-                    // -- Verification Audit Log --
-                    _buildSectionHeader(context, 'Verification Audit Log'),
-                    const SizedBox(height: AppSpacing.md),
-                    Card(
-                      padding: EdgeInsets.zero,
-                      fillColor:
-                          SurfaceTheme.colorFor(SurfaceLevel.lowest, context),
-                      borderRadius: AppRadius.cardRadius,
-                      child: Column(
-                        children: [
-                          // Header row
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.lg,
-                                vertical: AppSpacing.md),
-                            decoration: BoxDecoration(
-                              color: colors.muted,
-                              borderRadius: BorderRadius.only(
-                                topLeft:
-                                    Radius.circular(AppRadius.xl),
-                                topRight:
-                                    Radius.circular(AppRadius.xl),
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  flex: 3,
-                                  child: Text(
-                                    'DOCUMENT',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
-                                      color:
-                                          colors.mutedForeground,
-                                      letterSpacing: 0.5,
-                                    ),
-                                  ),
-                                ),
-                                Expanded(
-                                  flex: 2,
-                                  child: Text(
-                                    'STATUS',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
-                                      color:
-                                          colors.mutedForeground,
-                                      letterSpacing: 0.5,
-                                    ),
-                                  ),
-                                ),
-                                Expanded(
-                                  flex: 2,
-                                  child: Text(
-                                    'EXPIRES',
-                                    textAlign: TextAlign.end,
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
-                                      color:
-                                          colors.mutedForeground,
-                                      letterSpacing: 0.5,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          _buildAuditRow(context,
-                            document: 'Medical License',
-                            statusWidget: const PrimaryBadge(
-                                child: Text('ACTIVE')),
-                            expires: 'Dec 2025',
-                          ),
-                          _buildAuditRow(context,
-                            document: 'NMC Registration',
-                            statusWidget: const SecondaryBadge(
-                                child: Text('RENEW SOON')),
-                            expires: 'Mar 2026',
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xxl),
 
-                    // -- Export Data --
-                    Center(
-                      child: Button.outline(
-                        onPressed: () {
-                          showToast(
-                            context: context,
-                            builder: (ctx, overlay) => SurfaceCard(
-                              child: Basic(
-                                title:
-                                    const Text('Exporting Data'),
-                                subtitle: const Text(
-                                    'Clinician data export in progress...'),
-                                leading: const Icon(LucideIcons.download,
-                                    size: 18),
-                              ),
-                            ),
-                            location: ToastLocation.bottomRight,
-                          );
-                        },
-                        child: const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(LucideIcons.download, size: 16),
-                            SizedBox(width: 6),
-                            Text('Export Clinician Data'),
-                          ],
-                        ),
-                      ),
-                    ),
                     const SizedBox(height: AppSpacing.xxxl),
                   ],
                 ),
@@ -301,176 +197,6 @@ class ClinicianSettingsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildFacilityCard({
-    required BuildContext context,
-    required String name,
-    required String role,
-    int? staff,
-    int? patients,
-    int? alerts,
-    required bool isActive,
-  }) {
-    final colors = Theme.of(context).colorScheme;
-    return Card(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      fillColor: SurfaceTheme.colorFor(SurfaceLevel.lowest, context),
-      borderRadius: AppRadius.cardRadius,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      name,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: colors.foreground,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      role,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: colors.mutedForeground,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              isActive
-                  ? const PrimaryBadge(child: Text('Active'))
-                  : const SecondaryBadge(child: Text('Inactive')),
-            ],
-          ),
-          if (staff != null ||
-              patients != null ||
-              alerts != null) ...[
-            const SizedBox(height: AppSpacing.md),
-            Row(
-              children: [
-                if (staff != null) ...[
-                  _buildMiniStat(context, LucideIcons.users, '$staff staff'),
-                  const SizedBox(width: AppSpacing.lg),
-                ],
-                if (patients != null) ...[
-                  _buildMiniStat(
-                      context, LucideIcons.user, '$patients patients'),
-                  const SizedBox(width: AppSpacing.lg),
-                ],
-                if (alerts != null)
-                  _buildMiniStat(
-                      context, LucideIcons.triangleAlert, '$alerts alerts',
-                      color: colors.warning),
-              ],
-            ),
-          ],
-          const SizedBox(height: AppSpacing.md),
-          Button.ghost(
-            onPressed: () {
-              showToast(
-                context: context,
-                builder: (ctx, overlay) => SurfaceCard(
-                  child: Basic(
-                    title: Text('$name Details'),
-                    subtitle: const Text(
-                        'Opening facility management...'),
-                    leading:
-                        const Icon(LucideIcons.building, size: 18),
-                  ),
-                ),
-                location: ToastLocation.bottomRight,
-              );
-            },
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'View Details',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: colors.primary,
-                  ),
-                ),
-                SizedBox(width: 4),
-                Icon(LucideIcons.chevronRight,
-                    color: colors.primary, size: 16),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildMiniStat(BuildContext context, IconData icon, String text,
-      {Color? color}) {
-    final colors = Theme.of(context).colorScheme;
-    final c = color ?? colors.mutedForeground;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, color: c, size: 14),
-        const SizedBox(width: 4),
-        Text(
-          text,
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            color: c,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildAuditRow(BuildContext context, {
-    required String document,
-    required Widget statusWidget,
-    required String expires,
-  }) {
-    final colors = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg, vertical: AppSpacing.md),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 3,
-            child: Text(
-              document,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: colors.foreground,
-              ),
-            ),
-          ),
-          Expanded(
-            flex: 2,
-            child: statusWidget,
-          ),
-          Expanded(
-            flex: 2,
-            child: Text(
-              expires,
-              textAlign: TextAlign.end,
-              style: TextStyle(
-                fontSize: 12,
-                color: colors.mutedForeground,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   String _extractInitials(String name) {
     final cleaned =
@@ -504,6 +230,28 @@ class _ClinicianNotificationTogglesState
   bool _dailySummaryEmails = false;
 
   @override
+  void initState() {
+    super.initState();
+    _loadPrefs();
+  }
+
+  Future<void> _loadPrefs() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      _vitalSigns = prefs.getBool(ProfilePrefsKeys.notifyVitalSigns) ?? true;
+      _labResults = prefs.getBool(ProfilePrefsKeys.notifyLabResults) ?? true;
+      _dailySummaryEmails =
+          prefs.getBool(ProfilePrefsKeys.notifyDailyEmails) ?? false;
+    });
+  }
+
+  Future<void> _setPref(String key, bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(key, value);
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Card(
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -516,6 +264,7 @@ class _ClinicianNotificationTogglesState
             value: _vitalSigns,
             onChanged: (v) {
               setState(() => _vitalSigns = v);
+              _setPref(ProfilePrefsKeys.notifyVitalSigns, v);
               showToast(
                 context: context,
                 builder: (ctx, overlay) => SurfaceCard(
@@ -536,6 +285,7 @@ class _ClinicianNotificationTogglesState
             value: _labResults,
             onChanged: (v) {
               setState(() => _labResults = v);
+              _setPref(ProfilePrefsKeys.notifyLabResults, v);
               showToast(
                 context: context,
                 builder: (ctx, overlay) => SurfaceCard(
@@ -556,6 +306,7 @@ class _ClinicianNotificationTogglesState
             value: _dailySummaryEmails,
             onChanged: (v) {
               setState(() => _dailySummaryEmails = v);
+              _setPref(ProfilePrefsKeys.notifyDailyEmails, v);
               showToast(
                 context: context,
                 builder: (ctx, overlay) => SurfaceCard(

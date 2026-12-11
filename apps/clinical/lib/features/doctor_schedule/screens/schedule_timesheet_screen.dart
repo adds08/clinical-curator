@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 
+import 'package:cc_core/constants/app_colors.dart';
 import 'package:cc_core/constants/app_spacing.dart';
 import 'package:cc_core/constants/app_radius.dart';
 import 'package:cc_core/router/route_names.dart';
@@ -66,19 +67,27 @@ class _ScheduleTimesheetScreenState extends ConsumerState<ScheduleTimesheetScree
     });
   }
 
+  void _goToToday() {
+    setState(() {
+      _currentWeekStart = _findMonday(DateTime.now());
+      _buildWeekDates();
+      _selectedDateIndex = _weekDates.indexOf(_findToday());
+      if (_selectedDateIndex < 0) _selectedDateIndex = 0;
+    });
+  }
+
+  bool get _isCurrentWeek {
+    final now = DateTime.now();
+    final monday = _findMonday(now);
+    return _currentWeekStart.year == monday.year &&
+        _currentWeekStart.month == monday.month &&
+        _currentWeekStart.day == monday.day;
+  }
+
   DateTime get _selectedDate => _weekDates[_selectedDateIndex];
 
   int _slotCountForDate(DateTime date, List<ScheduleSlotLocal> slots) {
     return slots.where((s) => s.date.year == date.year && s.date.month == date.month && s.date.day == date.day).length;
-  }
-
-  Map<DateTime, List<ScheduleSlotLocal>> _groupedSlots(List<ScheduleSlotLocal> slots) {
-    final map = <DateTime, List<ScheduleSlotLocal>>{};
-    for (final s in slots) {
-      final day = DateTime(s.date.year, s.date.month, s.date.day);
-      map.putIfAbsent(day, () => []).add(s);
-    }
-    return map;
   }
 
   void _showSlotInfo() {
@@ -118,6 +127,12 @@ class _ScheduleTimesheetScreenState extends ConsumerState<ScheduleTimesheetScree
     final checkedInCount = todayAppts.where((a) => a.status == 'checked-in').length;
     final bookedCount = todayAppts.where((a) => a.status == 'booked').length;
     final allSlotsCount = slots.length;
+    final daySlots = slots
+        .where((s) =>
+            s.date.year == _selectedDate.year &&
+            s.date.month == _selectedDate.month &&
+            s.date.day == _selectedDate.day)
+        .toList();
 
     return Container(
       color: colors.background,
@@ -274,57 +289,35 @@ class _ScheduleTimesheetScreenState extends ConsumerState<ScheduleTimesheetScree
                 const SizedBox(height: AppSpacing.md),
               ],
 
-              // -- Schedule slots --
-              if (slots.isNotEmpty) ...[
-                Row(
-                  children: [
-                    Text(
-                      'Schedule Slots',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: colors.foreground, letterSpacing: -0.3),
-                    ),
-                    const SizedBox(width: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(color: colors.muted, borderRadius: BorderRadius.circular(8)),
-                      child: Text(
-                        '$allSlotsCount',
-                        style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: colors.mutedForeground),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                ..._groupedSlots(slots).entries.map(
-                  (entry) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: 4),
-                        child: Text(
-                          DateFormat('EEEE, MMM d, yyyy').format(entry.key),
-                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: colors.mutedForeground),
-                        ),
-                      ),
-                      ...entry.value.map(
-                        (s) => Padding(
-                          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                          child: _buildCompactSlotCard(s),
-                        ),
-                      ),
-                    ],
+              // -- Slots for the selected day --
+              Text(
+                'Slots on ${DateFormat('EEE, MMM d').format(_selectedDate)}',
+                style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: colors.foreground,
+                    letterSpacing: -0.3),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                'Bookable windows patients reserve. Pick a day above; use the '
+                'arrows to change weeks.',
+                style: TextStyle(
+                    fontSize: 11.5,
+                    color: colors.mutedForeground,
+                    height: 1.35),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              if (daySlots.isNotEmpty)
+                ...daySlots.map(
+                  (s) => Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                    child: _buildCompactSlotCard(s),
                   ),
-                ),
-              ] else ...[
-                _buildEmptyState('No schedule slots yet', LucideIcons.calendarPlus),
-                const SizedBox(height: AppSpacing.md),
-                SizedBox(
-                  width: double.infinity,
-                  child: Button.primary(
-                    onPressed: () => context.push(RouteNames.scheduleEntry),
-                    child: const Text('Create Your First Slot'),
-                  ),
-                ),
-              ],
+                )
+              else
+                _buildEmptyState(
+                    'No slots on this day yet', LucideIcons.calendarPlus),
             ],
           ),
           ),
@@ -363,21 +356,44 @@ class _ScheduleTimesheetScreenState extends ConsumerState<ScheduleTimesheetScree
             GestureDetector(
               onTap: _previousWeek,
               child: Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(color: colors.card, borderRadius: AppRadius.inputRadius),
-                child: Icon(LucideIcons.chevronLeft, size: 16, color: colors.foreground),
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: colors.card,
+                  borderRadius: AppRadius.inputRadius,
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Icon(LucideIcons.chevronLeft, size: 18, color: colors.foreground),
               ),
             ),
-            Text(
-              weekLabel,
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: colors.foreground),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  weekLabel,
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: colors.foreground),
+                ),
+                if (!_isCurrentWeek) ...[
+                  const SizedBox(width: 10),
+                  GestureDetector(
+                    onTap: _goToToday,
+                    child: Text(
+                      'Today',
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: colors.primary),
+                    ),
+                  ),
+                ],
+              ],
             ),
             GestureDetector(
               onTap: _nextWeek,
               child: Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(color: colors.card, borderRadius: AppRadius.inputRadius),
-                child: Icon(LucideIcons.chevronRight, size: 16, color: colors.foreground),
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: colors.card,
+                  borderRadius: AppRadius.inputRadius,
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Icon(LucideIcons.chevronRight, size: 18, color: colors.foreground),
               ),
             ),
           ],
@@ -616,14 +632,17 @@ class _ScheduleTimesheetScreenState extends ConsumerState<ScheduleTimesheetScree
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      '$remaining left',
+                      '${slot.bookedCount} of ${slot.maxPatients} booked',
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: 12.5,
                         fontWeight: FontWeight.w700,
-                        color: remaining > 0 ? colors.success : colors.destructive,
+                        color: remaining > 0 ? colors.foreground : colors.destructive,
                       ),
                     ),
-                    Text('${slot.bookedCount}/${slot.maxPatients}', style: TextStyle(fontSize: 12, color: colors.mutedForeground)),
+                    Text(
+                      remaining > 0 ? '$remaining open' : 'Full',
+                      style: TextStyle(fontSize: 11, color: colors.mutedForeground),
+                    ),
                   ],
                 ),
               ],

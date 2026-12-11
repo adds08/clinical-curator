@@ -4,13 +4,33 @@ import 'package:shadcn_flutter/shadcn_flutter.dart';
 
 import 'package:cc_core/constants/app_spacing.dart';
 import '../../../domain/providers/booking_flow_provider.dart';
+import '../../../domain/services/reference_data_sync.dart';
 import 'package:cc_core/widgets/sub_page_scaffold.dart';
 
-class BookingHubScreen extends ConsumerWidget {
+class BookingHubScreen extends ConsumerStatefulWidget {
   const BookingHubScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<BookingHubScreen> createState() => _BookingHubScreenState();
+}
+
+class _BookingHubScreenState extends ConsumerState<BookingHubScreen> {
+  @override
+  void initState() {
+    super.initState();
+    _warmOrganizationCache();
+  }
+
+  /// Warms the organizations cache so "Find a Hospital" opens with
+  /// server-published facilities.
+  Future<void> _warmOrganizationCache() async {
+    final client = ReferenceDataSync.resolveClient(ref);
+    if (client == null) return;
+    await ReferenceDataSync.syncOrganizations(client);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
     return SubPageScaffold(

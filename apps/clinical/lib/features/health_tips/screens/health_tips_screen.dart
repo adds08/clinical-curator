@@ -7,7 +7,8 @@ import 'package:cc_fhir_models/collections/health_tip_collection.dart';
 import 'package:cc_data/providers/health_tip_provider.dart';
 import 'package:cc_core/widgets/sub_page_scaffold.dart';
 import 'package:cc_core/widgets/empty_state.dart';
-import 'package:cc_core/theme/clinical_colors.dart';
+
+import '../../../domain/services/reference_data_sync.dart';
 
 class HealthTipsScreen extends ConsumerStatefulWidget {
   const HealthTipsScreen({super.key});
@@ -20,12 +21,45 @@ class _HealthTipsScreenState extends ConsumerState<HealthTipsScreen> {
   String _selectedCategory = 'All';
   final _searchController = TextEditingController();
   final _emailController = TextEditingController();
+  bool _syncing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncFromServer();
+  }
 
   @override
   void dispose() {
     _searchController.dispose();
     _emailController.dispose();
     super.dispose();
+  }
+
+  /// Read-through: healthTip.listAll() -> Hive cache -> providers.
+  /// On failure the box (MockSeed / previous sync) keeps rendering.
+  Future<void> _syncFromServer() async {
+    final client = ReferenceDataSync.resolveClient(ref);
+    if (client == null) return;
+    _syncing = true;
+    final ok = await ReferenceDataSync.syncHealthTips(client);
+    if (!mounted) return;
+    setState(() => _syncing = false);
+    if (ok) {
+      ref.read(healthTipRefreshProvider.notifier).state++;
+    }
+  }
+
+  /// Refreshes the selected category via healthTip.listByCategory so the
+  /// cache stays complete even if listAll's page cap hides older tips.
+  Future<void> _syncCategory(String category) async {
+    if (category == 'All') return;
+    final client = ReferenceDataSync.resolveClient(ref);
+    if (client == null) return;
+    final ok =
+        await ReferenceDataSync.syncHealthTips(client, category: category);
+    if (!mounted || !ok) return;
+    ref.read(healthTipRefreshProvider.notifier).state++;
   }
 
   @override
@@ -86,8 +120,10 @@ class _HealthTipsScreenState extends ConsumerState<HealthTipsScreen> {
                 itemBuilder: (context, i) {
                   final selected = categoryList[i] == _selectedCategory;
                   return Chip(
-                    onPressed: () =>
-                        setState(() => _selectedCategory = categoryList[i]),
+                    onPressed: () {
+                      setState(() => _selectedCategory = categoryList[i]);
+                      _syncCategory(categoryList[i]);
+                    },
                     child: Text(
                       categoryList[i],
                       style: TextStyle(
@@ -187,10 +223,20 @@ class _HealthTipsScreenState extends ConsumerState<HealthTipsScreen> {
               ),
 
             if (tips.isEmpty)
-              const EmptyState(
-                icon: LucideIcons.lightbulb,
-                title: 'No health tips available',
-              ),
+              if (allTips.isEmpty && _syncing)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 48),
+                  child: Center(
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                )
+              else
+                EmptyState(
+                  icon: LucideIcons.lightbulb,
+                  title: 'No health tips available',
+                  actionLabel: 'Retry',
+                  onAction: _syncFromServer,
+                ),
 
             const SizedBox(height: AppSpacing.xxl),
 
@@ -241,10 +287,10 @@ class _HealthTipsScreenState extends ConsumerState<HealthTipsScreen> {
                             context: context,
                             builder: (ctx, overlay) => SurfaceCard(
                               child: Basic(
-                                leading: Icon(LucideIcons.circleCheck,
-                                    color: colors.success),
+                                leading: Icon(LucideIcons.info,
+                                    color: colors.mutedForeground),
                                 title: const Text(
-                                    'Subscribed to Clinical Digest'),
+                                    'Subscriptions are not available yet'),
                               ),
                             ),
                           );

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_map/flutter_map.dart';
@@ -8,7 +9,10 @@ import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'package:cc_core/theme/clinical_colors.dart';
 import 'package:cc_fhir_models/collections/organization_collection.dart';
 import 'package:cc_data/providers/organization_provider.dart';
+import 'package:cc_core/widgets/empty_state.dart';
 import 'package:cc_core/widgets/sub_page_scaffold.dart';
+
+import '../../../domain/services/reference_data_sync.dart';
 
 class _Hospital {
   final String name;
@@ -70,11 +74,55 @@ class _HospitalsScreenState extends ConsumerState<HospitalsScreen> {
   String _filter = 'All';
   final _searchController = TextEditingController();
   bool _showMap = false;
+  bool _syncing = false;
+  Timer? _searchDebounce;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncFromServer();
+  }
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     _searchController.dispose();
     super.dispose();
+  }
+
+  /// Read-through: organization.listHospitals() -> Hive cache -> providers.
+  /// On failure the box (ReferenceSeed / previous sync) keeps rendering.
+  Future<void> _syncFromServer() async {
+    final client = ReferenceDataSync.resolveClient(ref);
+    if (client == null) return;
+    _syncing = true;
+    final ok = await ReferenceDataSync.syncHospitals(client);
+    if (!mounted) return;
+    setState(() => _syncing = false);
+    if (ok) {
+      ref.read(organizationRefreshProvider.notifier).state++;
+    }
+  }
+
+  void _onSearchChanged(String query) {
+    setState(() {});
+    _searchDebounce?.cancel();
+    final q = query.trim();
+    if (q.isEmpty) return;
+    _searchDebounce = Timer(
+      const Duration(milliseconds: 400),
+      () => _searchServer(q),
+    );
+  }
+
+  /// Server search merged into the cache; the local filter below remains
+  /// the offline fallback.
+  Future<void> _searchServer(String query) async {
+    final client = ReferenceDataSync.resolveClient(ref);
+    if (client == null) return;
+    final ok = await ReferenceDataSync.searchOrganizations(client, query);
+    if (!mounted || !ok) return;
+    ref.read(organizationRefreshProvider.notifier).state++;
   }
 
   List<_Hospital> _filtered(List<OrganizationLocal> orgs) {
@@ -123,7 +171,7 @@ class _HospitalsScreenState extends ConsumerState<HospitalsScreen> {
                 TextField(
                   controller: _searchController,
                   placeholder: const Text('Search hospitals...'),
-                  onChanged: (_) => setState(() {}),
+                  onChanged: _onSearchChanged,
                 ),
                 const SizedBox(height: 12),
                 SingleChildScrollView(
@@ -169,9 +217,20 @@ class _HospitalsScreenState extends ConsumerState<HospitalsScreen> {
 
           // Map or List view
           Expanded(
-            child: _showMap
-                ? _buildMapView(context, results)
-                : _buildListView(context, results),
+            child: orgs.isEmpty && _syncing
+                ? const Center(
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : orgs.isEmpty
+                    ? EmptyState(
+                        icon: LucideIcons.hospital,
+                        title: 'No hospitals available',
+                        actionLabel: 'Retry',
+                        onAction: _syncFromServer,
+                      )
+                    : _showMap
+                        ? _buildMapView(context, results)
+                        : _buildListView(context, results),
           ),
         ],
       ),

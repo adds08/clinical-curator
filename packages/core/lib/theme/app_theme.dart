@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import '../constants/app_colors.dart';
-import '../constants/app_typography.dart';
 import '../constants/app_radius.dart';
+import '../constants/app_typography.dart';
+import 'app_elevation.dart';
 
-/// Fallback font families applied to every shadcn `Typography.sans` style —
+/// Fallback font families applied to every `Typography.sans` style —
 /// lets the engine render Devanagari (Nepali) input + emoji without the
 /// "Could not find a set of Noto fonts" warning. Order matters: Devanagari
 /// first (user-entered Nepali patient names/notes), then broad multi-script
@@ -17,13 +18,14 @@ const List<String> _appFontFallback = <String>[
 ];
 
 shadcn.Typography _sansFallbackTypography() {
-  // Geist (bundled with shadcn_flutter, works offline), one step bolder than
-  // default for a confident enterprise feel, with Devanagari/emoji
-  // fallbacks so Nepali names and notes keep rendering.
+  // Plus Jakarta Sans (bundled in each app, UIUX_PLAN §3.2) replaces the
+  // old Geist default, one step bolder than default for a confident
+  // enterprise feel, with Devanagari/emoji fallbacks so Nepali names and
+  // notes keep rendering. `mono` stays GeistMono (bundled with
+  // shadcn_flutter, works offline).
   return shadcn.Typography.geist(
     sans: const TextStyle(
-      fontFamily: 'GeistSans',
-      package: 'shadcn_flutter',
+      fontFamily: AppTypography.fontFamily,
       fontWeight: FontWeight.w500,
     ).copyWith(
       fontFamilyFallback: _appFontFallback,
@@ -31,69 +33,71 @@ shadcn.Typography _sansFallbackTypography() {
   );
 }
 
-/// Builds the shadcn_flutter theme data with Clinical Precision Framework tokens.
+/// Builds the shadcn_flutter theme data with Clinical Precision Framework
+/// tokens, and the Material 3 [ThemeData]s that stock M3 widgets read
+/// inside `ShadcnApp` (wired via `ShadcnApp.materialTheme`).
 ///
 /// Key mapping notes (light theme):
-///   muted        — slate-100 (#F1F5F9), a very light neutral for muted surfaces
-///   mutedFg      — slate-500 (#64748B), readable but de-emphasised text
-///   accent       — blue-50  (#EFF6FF), the lightest primary tint for highlights
-///   accentFg     — primary blue, so accented text pops
-///   border       — slate-200 (#E2E8F0), almost invisible separator lines
-///   input        — slate-300 (#CBD5E1), subtle input field borders
-///   background   — very faint off-white (#F8FAFC) so cards lift off it
-///   radius       — 0.5 (tighter corners = more professional feel)
+///   primary      — brand deep blue (#004AC6); #2563EB survives only as
+///                  primaryContainer / gradient end
+///   muted        — mutedSurface (#F1F5F9), inputs/tiles/section blocks
+///   mutedFg      — inkSecondary (#64748B), de-emphasised text
+///   border/input — border (#E2E8F0), 1px separator lines
+///   background   — canvas (#F8FAFC), faint off-white so cards lift off it
+///   foreground   — ink (#191C1E)
+///   radius       — 0.5 (shadcn corner scale; M3 radii live in AppRadius)
 class AppTheme {
   AppTheme._();
 
-  // ──────────────────────────── Light ────────────────────────────
+  // ──────────────────────────── Light (shadcn) ─────────────────────────────
 
   static shadcn.ThemeData light() {
     return shadcn.ThemeData(
       colorScheme: shadcn.ColorScheme(
         brightness: Brightness.light,
 
-        // Primary
-        primary: const Color(0xFF2563EB),
+        // Primary — brand deep blue
+        primary: AppColors.primary,
         primaryForeground: AppColors.onPrimary,
 
         // Secondary
         secondary: AppColors.secondary,
         secondaryForeground: AppColors.onSecondary,
 
-        // Destructive
+        // Destructive — critical red
         destructive: AppColors.error,
         destructiveForeground: AppColors.onError,
 
-        // Background & foreground — faint off-white (slate-50)
-        background: const Color(0xFFF8FAFC),
-        foreground: AppColors.onSurface,
+        // Background & foreground — canvas + ink
+        background: AppColors.canvas,
+        foreground: AppColors.ink,
 
-        // Muted — light neutral (slate-100 / slate-500)
-        muted: const Color(0xFFF1F5F9),
-        mutedForeground: const Color(0xFF64748B),
+        // Muted — mutedSurface / inkSecondary
+        muted: AppColors.mutedSurface,
+        mutedForeground: AppColors.inkSecondary,
 
         // Card / popover — pure white so they lift off the background
-        card: Colors.white,
+        card: AppColors.card,
         cardForeground: AppColors.onSurface,
-        popover: Colors.white,
+        popover: AppColors.card,
         popoverForeground: AppColors.onSurface,
 
-        // Accent — very light primary tint (blue-50)
+        // Accent — light primary tint (blue-100)
         accent: const Color(0xFFDBEAFE),
         accentForeground: AppColors.primary,
 
-        // Border / input — almost invisible for no-line rule
-        border: const Color(0xFFE2E8F0), // soft clinical line
-        input: const Color(0xFFE2E8F0), // soft input border
+        // Border / input — soft clinical line
+        border: AppColors.border,
+        input: AppColors.border,
 
         // Ring — focus ring color
         ring: AppColors.primary,
 
         // Chart palette
-        chart1: const Color(0xFF2563EB),
+        chart1: AppColors.primary,
         chart2: const Color(0xFF14B8A6),
-        chart3: const Color(0xFFF59E0B),
-        chart4: const Color(0xFF64748B),
+        chart3: AppColors.warning,
+        chart4: AppColors.inkSecondary,
         chart5: const Color(0xFF7C3AED),
       ),
       typography: _sansFallbackTypography(),
@@ -101,7 +105,7 @@ class AppTheme {
     );
   }
 
-  // ──────────────────────────── Dark ─────────────────────────────
+  // ──────────────────────────── Dark (shadcn) ──────────────────────────────
 
   static shadcn.ThemeData dark() {
     return shadcn.ThemeData(
@@ -120,19 +124,19 @@ class AppTheme {
         destructive: const Color(0xFFF87171),
         destructiveForeground: AppColors.onError,
 
-        // Background & foreground — pure black / white
-        background: const Color(0xFF0B1220),
-        foreground: const Color(0xFFE2E8F0),
+        // Background & foreground — near-black navy / soft white
+        background: AppColors.darkSurface,
+        foreground: AppColors.darkOnSurface,
 
         // Muted — near-black / gray
-        muted: const Color(0xFF1E293B),
-        mutedForeground: const Color(0xFF94A3B8),
+        muted: AppColors.darkSurfaceContainer,
+        mutedForeground: AppColors.darkOnSurfaceVariant,
 
         // Card / popover — very dark gray
-        card: const Color(0xFF1E293B),
-        cardForeground: const Color(0xFFE2E8F0),
-        popover: const Color(0xFF1E293B),
-        popoverForeground: const Color(0xFFE2E8F0),
+        card: AppColors.darkSurfaceContainer,
+        cardForeground: AppColors.darkOnSurface,
+        popover: AppColors.darkSurfaceContainer,
+        popoverForeground: AppColors.darkOnSurface,
 
         // Accent — dark blue
         accent: const Color(0xFF1E293B),
@@ -157,54 +161,248 @@ class AppTheme {
     );
   }
 
-  // ──────────────────── Material fallback (light) ────────────────
+  // ──────────────────── Material 3 ThemeData (light) ───────────────────────
 
-  /// Material ThemeData for widgets that need it (e.g., flutter_map, fl_chart).
-  static ThemeData materialLight() {
+  /// Full Material 3 ThemeData (UIUX_PLAN §3) for stock M3 widgets
+  /// (Card, FilledButton, TextField, …) rendered inside `ShadcnApp` —
+  /// wire it through `ShadcnApp.materialTheme`. Fixed brand scheme
+  /// (`ColorScheme.fromSeed`, dynamic color off), Plus Jakarta Sans type
+  /// scale, and the §3.3 component themes.
+  static ThemeData materialLight() => _materialData(Brightness.light);
+
+  // ──────────────────── Material 3 ThemeData (dark) ────────────────────────
+
+  /// Dark counterpart of [materialLight]. Dark mode is not shipped in the
+  /// UI until the toggle lands — every color is a semantic token so this
+  /// stays a drop-in (UIUX_PLAN §1).
+  static ThemeData materialDark() => _materialData(Brightness.dark);
+
+  static ThemeData _materialData(Brightness brightness) {
+    final bool isDark = brightness == Brightness.dark;
+    final ColorScheme colorScheme = ColorScheme.fromSeed(
+      seedColor: AppColors.primary,
+      brightness: brightness,
+      // Brand overrides apply to light; the dark scheme keeps the seed's
+      // derived (lighter) primaries until the dark pass lands.
+      primary: isDark ? null : AppColors.primary,
+      onPrimary: isDark ? null : AppColors.onPrimary,
+      primaryContainer: isDark ? null : AppColors.primaryContainer,
+      onPrimaryContainer: isDark ? null : AppColors.onPrimaryContainer,
+      secondary: isDark ? null : AppColors.secondary,
+      onSecondary: isDark ? null : AppColors.onSecondary,
+      error: isDark ? null : AppColors.error,
+      onError: isDark ? null : AppColors.onError,
+      errorContainer: isDark ? null : AppColors.errorContainer,
+      onErrorContainer: isDark ? null : AppColors.onErrorContainer,
+      surface: isDark ? AppColors.darkSurface : AppColors.canvas,
+      onSurface: isDark ? AppColors.darkOnSurface : AppColors.ink,
+      onSurfaceVariant: isDark
+          ? AppColors.darkOnSurfaceVariant
+          : AppColors.inkSecondary,
+      outline: AppColors.outline,
+      outlineVariant: AppColors.outlineVariant,
+    );
+
     return ThemeData(
       useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: AppColors.primary,
-        primary: const Color(0xFF2563EB),
-        secondary: AppColors.secondary,
-        error: AppColors.error,
-        surface: const Color(0xFFF8FAFC),
-        onSurface: AppColors.onSurface,
-        brightness: Brightness.light,
-      ),
+      colorScheme: colorScheme,
+      fontFamily: AppTypography.fontFamily,
       textTheme: AppTypography.textTheme,
-      scaffoldBackgroundColor: const Color(0xFFF8FAFC),
+      scaffoldBackgroundColor:
+          isDark ? AppColors.darkSurface : AppColors.canvas,
+
+      // Card — flat (elevation 0), 16px radius, soft-shadow color for
+      // widgets that opt into elevation. CardThemeData has no `side`
+      // param in this Flutter version, so the 1px border comes from the
+      // kit's Card wrapper (UIUX_PLAN §4), not from here.
       cardTheme: CardThemeData(
         elevation: 0,
-        color: const Color(0xFFF1F5F9),
-        shape: RoundedRectangleBorder(
-          borderRadius: AppRadius.cardRadius,
+        color: isDark ? AppColors.darkSurfaceContainer : AppColors.card,
+        shadowColor: AppElevation.shadowSoftColor,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: AppRadius.cardRadius),
+      ),
+
+      // Buttons — radius 10, brand colors, generous targets.
+      filledButtonTheme: FilledButtonThemeData(
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.disabled)
+                ? AppColors.border
+                : AppColors.primary,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.disabled)
+                ? AppColors.inkMuted
+                : AppColors.onPrimary,
+          ),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(borderRadius: AppRadius.buttonRadius),
+          ),
+          padding: WidgetStatePropertyAll(
+            const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          ),
+          minimumSize: WidgetStatePropertyAll(const Size.fromHeight(50)),
+          textStyle: WidgetStatePropertyAll(
+            const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+          ),
         ),
       ),
-    );
-  }
-
-  // ──────────────────── Material fallback (dark) ─────────────────
-
-  static ThemeData materialDark() {
-    return ThemeData(
-      useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: AppColors.primary,
-        primary: const Color(0xFF3B82F6),
-        secondary: AppColors.secondary,
-        error: AppColors.error,
-        surface: const Color(0xFF0B1220),
-        onSurface: const Color(0xFFE2E8F0),
-        brightness: Brightness.dark,
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: ButtonStyle(
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.disabled)
+                ? AppColors.inkMuted
+                : AppColors.primary,
+          ),
+          side: WidgetStatePropertyAll(
+            const BorderSide(color: AppColors.border),
+          ),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(borderRadius: AppRadius.buttonRadius),
+          ),
+          padding: WidgetStatePropertyAll(
+            const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          ),
+          minimumSize: WidgetStatePropertyAll(const Size.fromHeight(48)),
+          textStyle: WidgetStatePropertyAll(
+            const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+          ),
+        ),
       ),
-      textTheme: AppTypography.textTheme,
-      scaffoldBackgroundColor: const Color(0xFF0B1220),
-      cardTheme: CardThemeData(
+      textButtonTheme: TextButtonThemeData(
+        style: ButtonStyle(
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.disabled)
+                ? AppColors.inkMuted
+                : AppColors.primary,
+          ),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(borderRadius: AppRadius.buttonRadius),
+          ),
+          textStyle: WidgetStatePropertyAll(
+            const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          ),
+        ),
+      ),
+
+      // Navigation — brand indicator at 12% alpha, 11px labels.
+      navigationBarTheme: NavigationBarThemeData(
         elevation: 0,
-        color: const Color(0xFF1E293B),
+        indicatorColor: AppColors.primary.withValues(alpha: 0.12),
+        labelTextStyle: WidgetStatePropertyAll(
+          const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+        ),
+      ),
+      navigationRailTheme: NavigationRailThemeData(
+        elevation: 0,
+        backgroundColor:
+            isDark ? AppColors.darkSurfaceContainer : AppColors.card,
+        indicatorColor: AppColors.primary.withValues(alpha: 0.12),
+        selectedLabelTextStyle: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          color: isDark ? AppColors.darkOnSurface : AppColors.ink,
+        ),
+        unselectedLabelTextStyle: const TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: AppColors.inkSecondary,
+        ),
+      ),
+
+      // Inputs — filled muted surface, radius 10, no underline.
+      inputDecorationTheme: InputDecorationThemeData(
+        filled: true,
+        fillColor:
+            isDark ? AppColors.darkSurfaceContainer : AppColors.mutedSurface,
+        border: OutlineInputBorder(
+          borderRadius: AppRadius.inputRadius,
+          borderSide: BorderSide.none,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: AppRadius.inputRadius,
+          borderSide: BorderSide.none,
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: AppRadius.inputRadius,
+          borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: AppRadius.inputRadius,
+          borderSide: BorderSide(color: colorScheme.error),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: AppRadius.inputRadius,
+          borderSide: BorderSide(color: colorScheme.error, width: 1.5),
+        ),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 14,
+        ),
+        hintStyle: const TextStyle(
+          fontSize: 13.5,
+          fontWeight: FontWeight.w500,
+          color: AppColors.inkMuted,
+        ),
+        prefixIconColor: AppColors.inkMuted,
+        suffixIconColor: AppColors.inkMuted,
+      ),
+
+      // Tabs — 2px brand indicator, 13px w600 labels.
+      tabBarTheme: TabBarThemeData(
+        indicatorColor: AppColors.primary,
+        dividerColor: AppColors.border,
+        dividerHeight: 1.0,
+        labelColor: AppColors.primary,
+        unselectedLabelColor: AppColors.inkSecondary,
+        labelStyle: const TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+        ),
+        unselectedLabelStyle: const TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+
+      // Dialogs — radius 20.
+      dialogTheme: DialogThemeData(
+        backgroundColor:
+            isDark ? AppColors.darkSurfaceContainer : AppColors.card,
+        surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: AppRadius.cardRadius,
+          borderRadius: BorderRadius.circular(AppRadius.xl), // 20
+        ),
+      ),
+
+      // Snack bars — radius 12, ink surface.
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: AppColors.ink,
+        contentTextStyle: const TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
+          color: Colors.white,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md), // 12
+        ),
+      ),
+
+      // Chips — radius 8, 1px border. (Badge has no shape/side param in
+      // BadgeThemeData; its 8px-radius look arrives with the Phase 1 kit.)
+      chipTheme: ChipThemeData(
+        side: const BorderSide(color: AppColors.border),
+        shape: RoundedRectangleBorder(borderRadius: AppRadius.chipRadius),
+        labelStyle: const TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      badgeTheme: BadgeThemeData(
+        textStyle: const TextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.w700,
         ),
       ),
     );

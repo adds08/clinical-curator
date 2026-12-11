@@ -91,11 +91,23 @@ class _ClinicalCuratorAppState extends ConsumerState<ClinicalCuratorApp>
     // observer start immediately.
     ref.watch(fhirSyncServiceProvider);
 
+    // ShadcnApp derives a default Material theme from the shadcn scheme; pass
+    // the full M3 ThemeData explicitly so stock M3 widgets (Card,
+    // FilledButton, TextField, …) render with brand tokens inside ShadcnApp
+    // (UIUX_PLAN §3/§7 Phase 0 pilot). Resolve dark mode the same way
+    // ShadcnLayer does (themeMode, falling back to platform brightness).
+    final bool platformDark = WidgetsBinding.instance.platformDispatcher
+            .platformBrightness ==
+        Brightness.dark;
+    final bool isDark = themeMode == ThemeMode.dark ||
+        (themeMode == ThemeMode.system && platformDark);
+
     Widget app = ShadcnApp.router(
       title: 'Clinical Curator',
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: themeMode,
+      materialTheme: isDark ? AppTheme.materialDark() : AppTheme.materialLight(),
       routerConfig: router,
       debugShowCheckedModeBanner: false,
       builder: _wrapWithSystemChrome,
