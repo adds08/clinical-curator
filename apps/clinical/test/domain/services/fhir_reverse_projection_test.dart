@@ -4,6 +4,7 @@ import 'package:cc_fhir_models/collections/appointment_collection.dart';
 import 'package:cc_fhir_models/collections/condition_collection.dart';
 import 'package:cc_fhir_models/collections/encounter_collection.dart';
 import 'package:clinical_curator/domain/services/fhir_reverse_projection.dart';
+import 'package:clinical_curator/domain/services/typed_box_fhir_mirror.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // Fixture JSON shapes copied from TypedBoxFhirMirror's private builders
@@ -454,6 +455,79 @@ void main() {
       final json = Map<String, dynamic>.from(_appointmentFixture);
       json.remove('status');
       expect(appointmentFromFhirJson(jsonEncode(json))!.status, 'booked');
+    });
+  });
+
+  group('booking-flow round-trip (real mirror builder -> projection)', () {
+    // Exact field set AppointmentNotifier.bookAppointment writes onto an
+    // AppointmentLocal (status 'booked', 30-minute slot, display names),
+    // pushed through the *public* TypedBoxFhirMirror.buildAppointmentJson
+    // (plus the meta wrapper the _upsert path adds) and back through
+    // appointmentFromFhirJson. Unlike the local emitters below, this pins
+    // the production builder itself.
+    test("'booked' appointment round-trips every booking field", () {
+      final AppointmentLocal booked = AppointmentLocal()
+        ..fhirId = 'appt-booking-001'
+        ..patientRef = 'Patient/pat-001'
+        ..practitionerRef = 'Practitioner/prac-001'
+        ..practitionerName = 'Dr. Amina Sharma'
+        ..patientName = 'Sita Devi'
+        ..appointmentType = 'Follow-up'
+        ..status = 'booked'
+        ..scheduledAt = DateTime.utc(2026, 4, 1, 14, 0)
+        ..durationMinutes = 30
+        ..specialty = 'Cardiology'
+        ..notes = 'Bring lab results'
+        ..createdAt = DateTime.utc(2026, 3, 20, 6, 0)
+        ..syncStatus = 1;
+
+      final Map<String, dynamic> built =
+          TypedBoxFhirMirror.buildAppointmentJson(booked, booked.createdAt);
+      final String encoded = jsonEncode(<String, dynamic>{
+        ...built,
+        'meta': {'lastUpdated': '2026-03-20T06:00:00.000Z'},
+      });
+
+      expect(built['status'], 'booked');
+
+      final AppointmentLocal? mapped = appointmentFromFhirJson(encoded);
+      expect(mapped, isNotNull);
+      expect(mapped!.fhirId, 'appt-booking-001');
+      expect(mapped.patientRef, 'Patient/pat-001');
+      expect(mapped.practitionerRef, 'Practitioner/prac-001');
+      expect(mapped.patientName, 'Sita Devi');
+      expect(mapped.practitionerName, 'Dr. Amina Sharma');
+      expect(mapped.appointmentType, 'Follow-up');
+      expect(mapped.status, 'booked');
+      expect(mapped.scheduledAt, DateTime.utc(2026, 4, 1, 14, 0));
+      expect(mapped.durationMinutes, 30);
+      expect(mapped.specialty, 'Cardiology');
+      expect(mapped.notes, 'Bring lab results');
+      expect(mapped.syncStatus, 0);
+    });
+
+    test("'completed' round-trips as fulfilled -> completed", () {
+      final AppointmentLocal done = AppointmentLocal()
+        ..fhirId = 'appt-booking-002'
+        ..patientRef = 'Patient/pat-002'
+        ..practitionerRef = 'Practitioner/prac-002'
+        ..practitionerName = 'Dr. Elena Vance'
+        ..patientName = 'Sunita Rajbhandari'
+        ..appointmentType = 'Consultation'
+        ..status = 'completed'
+        ..scheduledAt = DateTime.utc(2026, 4, 2, 9, 0)
+        ..durationMinutes = 30
+        ..createdAt = DateTime.utc(2026, 3, 21, 6, 0)
+        ..syncStatus = 1;
+
+      final Map<String, dynamic> built =
+          TypedBoxFhirMirror.buildAppointmentJson(done, done.createdAt);
+      expect(built['status'], 'fulfilled');
+
+      final AppointmentLocal? mapped =
+          appointmentFromFhirJson(jsonEncode(built));
+      expect(mapped, isNotNull);
+      expect(mapped!.status, 'completed');
     });
   });
 

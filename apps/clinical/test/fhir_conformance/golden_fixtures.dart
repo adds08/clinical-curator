@@ -141,6 +141,24 @@ const Set<String> appointmentStatusCodes = <String>{
   'arrived',
 };
 
+/// The complete R4 4.0.1 `appointmentstatus` code set
+/// (http://hl7.org/fhir/ValueSet/appointmentstatus). Every status the mirror
+/// emits must be one of these — 'pending' is NOT among them, which is why
+/// the mirror maps local 'pending' to 'booked'.
+const Set<String> appointmentStatusR4Codes = <String>{
+  'proposed',
+  'booked',
+  'arrived',
+  'waitlist',
+  'in-progress',
+  'fulfilled',
+  'cancelled',
+  'noshow',
+  'entered-in-error',
+  'checked-in',
+  'error',
+};
+
 /// Recursively collects every `system` URL value in a built resource map.
 void collectSystemUrls(dynamic node, void Function(String system) visit) {
   if (node is Map) {

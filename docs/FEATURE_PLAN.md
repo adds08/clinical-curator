@@ -70,6 +70,24 @@ router, (f) at least one test or screenshot-harness check.
 | 3.15 | **Payments** | `domain/payments/payment_gateway.dart:38-103` MockGateway + `TODO(payments)` Khalti/Esewa skeletons | Mock gateway | Dedicated workstream when monetization is in scope; not in this plan's critical path | — |
 | 3.16 | **AI triage** | `booking/screens/ai_triage_screen.dart:7-9` — "Informational placeholder… No AI integration is wired yet" | Placeholder | Remove or mark clearly as informational; AI integration is out of scope | S |
 
+## 3.5 Veyra Health feature backlog (2026-12-11)
+
+Features the team wants from the "Veyra Health | Clinical AI Dashboard"
+reference (Dribbble 27833435). None are wired today; each becomes a work item
+as its page passes the mock-first approval loop (UIUX_PLAN §0):
+
+| Feature | Reference screen | Current gap | Notes |
+|---|---|---|---|
+| AI-drafted SOAP notes, clinician-signed | Review & sign | SOAP screen writes notes directly; no draft/sign-off flow, no evidence links | Needs server model: draft note + evidence segments + signature event; audit via ServerAudit |
+| Evidence-linked review ("differs from source") | Review & sign | None | Link each note line to source transcript/record segment; UI pattern: amber "Differs from source" tag |
+| Pre-visit brief (history, meds, allergies, conflicts flagged) | Pre-visit brief | Patient chart shows lists; no conflict flags, no "prepared from N records" | Flag medication/allergy conflicts red; source chips per row |
+| Ask-AI panel with cited answers | Pre-visit brief | None | Out of scope until AI integration decision (see ai_triage placeholder); design slot reserved |
+| Timeline-scaled schedule (real appointment times) | Home dashboard | Schedule tab is list-based (day filter added 2026-12-11) | Time-rail layout in page-1 template |
+| "Time saved / notes faster" metrics | Home dashboard sidebar | None | Derived metric: draft time vs manual; store per-note timing server-side |
+| Notes-awaiting-approval queue | Home dashboard "Needs your attention" | Admin sees verification queue only | Clinician-side attention queue: notes to review/sign, overdue follow-ups, incomplete encounters |
+| Note templates | Setup nav | None | Clinic-template model + editor slots |
+| Recording & consent screen | Setup nav | Ambulance/telemedicine only; no encounter recording consent UI | Pairs with consent FHIR resource (already synced) |
+
 ## 4. Sequencing (fused with UIUX_PLAN phases — rebuild a screen = wire it)
 
 **Wave 1 — unblock empty/broken prod screens (S–M each, highest user value):**

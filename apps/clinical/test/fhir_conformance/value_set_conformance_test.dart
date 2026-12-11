@@ -113,7 +113,9 @@ void main() {
         'noshow': 'noshow',
         'waitlist': 'waitlist',
         'proposed': 'proposed',
-        'pending': 'pending',
+        // 'pending' is not a valid R4 appointmentstatus code, so the mirror
+        // collapses it to 'booked' rather than emitting garbage.
+        'pending': 'booked',
       };
       mappings.forEach((String local, String expected) {
         final AppointmentLocal a = buildAppointmentFixture(status: local);
@@ -124,19 +126,44 @@ void main() {
           expected,
           reason: 'local status "$local" must map to "$expected"',
         );
-        // Every mapping output must also be a code the Appendix A
-        // appointment row sanctions for R4 appointmentstatus.
+        // Every mapping output must also be a valid R4 4.0.1
+        // appointmentstatus code (the superset Appendix A pins for the
+        // statuses the app emits today).
         expect(
-          appointmentStatusCodes.union(<String>{
-            'noshow',
-            'waitlist',
-            'proposed',
-            'pending',
-          }),
+          appointmentStatusR4Codes,
           contains(expected),
           reason: 'mapped status "$expected" is not a valid appointmentstatus',
         );
       });
+    });
+
+    test('unknown local status still falls back to a valid appointmentstatus',
+        () {
+      final AppointmentLocal a = buildAppointmentFixture(status: 'mystery');
+      final Map<String, dynamic> json =
+          TypedBoxFhirMirror.buildAppointmentJson(a, mirrorTimestamp);
+      expect(appointmentStatusR4Codes, contains(json['status']));
+      expect(json['status'], 'booked');
+    });
+
+    test('Appointment emits no terminology system URLs outside Appendix A',
+        () {
+      // Appointment.status is a plain code (bound to appointmentstatus), not
+      // a CodeableConcept, so the builder emits no `system` URLs at all; the
+      // walker must find none, pinning that no coded element sneaks in.
+      final Set<String> emitted = <String>{};
+      collectSystemUrls(
+        TypedBoxFhirMirror.buildAppointmentJson(
+          buildAppointmentFixture(),
+          mirrorTimestamp,
+        ),
+        emitted.add,
+      );
+      expect(emitted, isEmpty,
+          reason: 'Appointment must not carry unbound system URLs');
+      for (final String system in emitted) {
+        expect(allowedSystems, contains(system));
+      }
     });
   });
 }

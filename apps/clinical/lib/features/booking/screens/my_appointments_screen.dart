@@ -1,15 +1,24 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' show Gap, LucideIcons;
 
+import 'package:cc_core/constants/app_colors.dart';
+import 'package:cc_core/constants/app_radius.dart';
 import 'package:cc_core/constants/app_spacing.dart';
-import 'package:cc_data/database/isar_service.dart';
-import 'package:cc_core/theme/clinical_colors.dart';
-import 'package:cc_fhir_models/collections/appointment_collection.dart';
-import '../../../domain/providers/auth_provider.dart';
 import 'package:cc_core/widgets/sub_page_scaffold.dart';
-import '../../shared/widgets/practitioner_verified_badge.dart';
+import 'package:cc_fhir_models/collections/appointment_collection.dart';
 
+import '../../../domain/providers/appointment_provider.dart';
+import '../../../domain/providers/auth_provider.dart';
+import '../../shared/widgets/practitioner_verified_badge.dart';
+import '../widgets/status_pill.dart';
+
+/// Patient-side appointment list (Upcoming / Past / Cancelled tabs).
+///
+/// Loads through `appointment.listForPatient` (server-first, Hive cache
+/// fallback via [AppointmentNotifier.loadAppointments]); taps open the
+/// appointment detail screen.
 class MyAppointmentsScreen extends ConsumerStatefulWidget {
   const MyAppointmentsScreen({super.key});
 
@@ -24,20 +33,42 @@ class _MyAppointmentsScreenState
   static const _tabs = ['Upcoming', 'Past', 'Cancelled'];
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  }
+
+  void _load() {
+    final patientId =
+        ref.read(authProvider).user?.fhirPatientId ?? '';
+    if (patientId.isEmpty) return;
+    ref
+        .read(appointmentProvider.notifier)
+        .loadAppointments('Patient/$patientId');
+  }
+
+  Future<void> _refresh() async {
+    final patientId =
+        ref.read(authProvider).user?.fhirPatientId ?? '';
+    if (patientId.isEmpty) return;
+    await ref
+        .read(appointmentProvider.notifier)
+        .loadAppointments('Patient/$patientId');
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final authState = ref.watch(authProvider);
-    final patientId = authState.user?.fhirPatientId ?? '';
+    final appointmentState = ref.watch(appointmentProvider);
+    final patientId = ref.watch(authProvider).user?.fhirPatientId ?? '';
     final patientRef =
         patientId.isNotEmpty ? 'Patient/$patientId' : '';
 
     final now = DateTime.now();
-    final allAppointments = DatabaseService.appointments.values
+    final all = appointmentState.appointments
         .where((a) => a.patientRef == patientRef)
-        .toList()
-      ..sort((a, b) => b.scheduledAt.compareTo(a.scheduledAt));
+        .toList();
 
-    final upcoming = allAppointments
+    final upcoming = all
         .where((a) =>
             a.scheduledAt.isAfter(now) &&
             a.status != 'cancelled' &&
@@ -45,15 +76,15 @@ class _MyAppointmentsScreenState
         .toList()
       ..sort((a, b) => a.scheduledAt.compareTo(b.scheduledAt));
 
-    final past = allAppointments
+    final past = all
         .where((a) =>
             a.scheduledAt.isBefore(now) || a.status == 'completed')
         .where((a) => a.status != 'cancelled')
-        .toList();
+        .toList()
+      ..sort((a, b) => b.scheduledAt.compareTo(a.scheduledAt));
 
-    final cancelled = allAppointments
-        .where((a) => a.status == 'cancelled')
-        .toList();
+    final cancelled = all.where((a) => a.status == 'cancelled').toList()
+      ..sort((a, b) => b.scheduledAt.compareTo(a.scheduledAt));
 
     final lists = [upcoming, past, cancelled];
     final currentList = lists[_selectedTab];
@@ -61,42 +92,46 @@ class _MyAppointmentsScreenState
     return SubPageScaffold(
       title: 'My Appointments',
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Tabs
           Padding(
             padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.xl, vertical: AppSpacing.md),
+              horizontal: AppSpacing.xl,
+              vertical: AppSpacing.md,
+            ),
             child: Row(
               children: List.generate(_tabs.length, (i) {
                 final selected = _selectedTab == i;
-                final count = lists[i].length;
                 return Expanded(
                   child: GestureDetector(
                     onTap: () => setState(() => _selectedTab = i),
                     child: Container(
                       margin: EdgeInsets.only(
-                          right: i < _tabs.length - 1 ? AppSpacing.sm : 0),
-                      padding: const EdgeInsets.symmetric(vertical: 10),
+                        right:
+                            i < _tabs.length - 1 ? AppSpacing.sm : 0,
+                      ),
+                      padding:
+                          const EdgeInsets.symmetric(vertical: 10),
                       decoration: BoxDecoration(
                         color: selected
-                            ? colors.primary
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(10),
-                        border: selected
-                            ? null
-                            : Border.all(
-                                color:
-                                    colors.border.withValues(alpha: 0.3)),
+                            ? AppColors.primary
+                            : AppColors.card,
+                        borderRadius: BorderRadius.circular(AppRadius.md),
+                        border: Border.all(
+                          color: selected
+                              ? AppColors.primary
+                              : AppColors.border,
+                        ),
                       ),
                       child: Center(
                         child: Text(
-                          '${_tabs[i]} ($count)',
+                          '${_tabs[i]} (${lists[i].length})',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                             color: selected
-                                ? colors.primaryForeground
-                                : colors.foreground,
+                                ? AppColors.onPrimary
+                                : AppColors.ink,
                           ),
                         ),
                       ),
@@ -106,52 +141,63 @@ class _MyAppointmentsScreenState
               }),
             ),
           ),
-
-          // List
+          if (appointmentState.usedCache)
+            const Padding(
+              padding:
+                  EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+              child: _CacheBanner(
+                message:
+                    'Showing cached appointments — server unreachable.',
+              ),
+            ),
+          if (appointmentState.errorMessage != null &&
+              !appointmentState.usedCache)
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.xl,
+                vertical: AppSpacing.xs,
+              ),
+              child: Text(
+                appointmentState.errorMessage!,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.critical,
+                ),
+              ),
+            ),
           Expanded(
-            child: currentList.isEmpty
-                ? Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(LucideIcons.calendar,
-                            size: 48, color: colors.mutedForeground),
-                        const Gap(AppSpacing.md),
-                        Text(
-                          'No ${_tabs[_selectedTab].toLowerCase()} appointments',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: colors.mutedForeground,
+            child: appointmentState.isLoading && currentList.isEmpty
+                ? const _AppointmentsLoading()
+                : currentList.isEmpty
+                    ? _EmptyAppointments(
+                        tab: _tabs[_selectedTab],
+                        onBook: _selectedTab == 0
+                            ? () => context.push('/booking')
+                            : null,
+                      )
+                    : RefreshIndicator(
+                        onRefresh: _refresh,
+                        child: ListView.separated(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.xl,
+                            vertical: AppSpacing.sm,
                           ),
+                          itemCount: currentList.length,
+                          separatorBuilder: (_, _) =>
+                              const Gap(AppSpacing.md),
+                          itemBuilder: (context, index) {
+                            final appt = currentList[index];
+                            return _AppointmentCard(
+                              appointment: appt,
+                              onTap: () {
+                                context.push(
+                                  '/booking/appointment/${appt.key}',
+                                );
+                              },
+                            );
+                          },
                         ),
-                        if (_selectedTab == 0) ...[
-                          const Gap(AppSpacing.lg),
-                          Button.primary(
-                            onPressed: () => context.push('/booking'),
-                            child: const Text('Book an Appointment'),
-                          ),
-                        ],
-                      ],
-                    ),
-                  )
-                : ListView.separated(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.xl),
-                    itemCount: currentList.length,
-                    separatorBuilder: (_, _) =>
-                        const Gap(AppSpacing.md),
-                    itemBuilder: (context, index) {
-                      final appt = currentList[index];
-                      return _AppointmentCard(
-                        appointment: appt,
-                        onTap: () {
-                          context.push(
-                              '/booking/appointment/${appt.key}');
-                        },
-                      );
-                    },
-                  ),
+                      ),
           ),
         ],
       ),
@@ -170,164 +216,118 @@ class _AppointmentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final statusColor = _statusColor(appointment.status, colors);
-
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        decoration: BoxDecoration(
-          color: colors.card,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: colors.primary.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Center(
-                    child: Text(
-                      _initials(appointment.practitionerName),
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: colors.primary,
+      child: Card(
+        margin: EdgeInsets.zero,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryContainer,
+                      borderRadius: AppRadius.iconRadius,
+                    ),
+                    child: Center(
+                      child: Text(
+                        _initials(appointment.practitionerName),
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.primary,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                const Gap(14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Dr. ${appointment.practitionerName}',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          color: colors.foreground,
+                  const Gap(14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Dr. ${appointment.practitionerName}',
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.ink,
+                          ),
                         ),
-                      ),
-                      const Gap(2),
-                      Text(
-                        appointment.specialty ?? 'General',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: colors.primary,
+                        const Gap(2),
+                        Text(
+                          appointment.specialty ?? 'General',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.primary,
+                          ),
                         ),
-                      ),
-                      const Gap(4),
-                      PractitionerVerifiedBadge(practitionerRef: appointment.practitionerRef),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: statusColor.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    _statusLabel(appointment.status),
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: statusColor,
+                        const Gap(4),
+                        PractitionerVerifiedBadge(
+                          practitionerRef: appointment.practitionerRef,
+                        ),
+                      ],
                     ),
                   ),
-                ),
-              ],
-            ),
-            const Gap(AppSpacing.md),
-            Row(
-              children: [
-                Icon(LucideIcons.calendar,
-                    size: 14, color: colors.mutedForeground),
-                const Gap(6),
-                Text(
-                  _formatDate(appointment.scheduledAt),
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: colors.mutedForeground,
+                  StatusPill.forAppointmentStatus(appointment.status),
+                ],
+              ),
+              const Gap(AppSpacing.md),
+              Row(
+                children: [
+                  const Icon(
+                    LucideIcons.calendar,
+                    size: 14,
+                    color: AppColors.inkMuted,
                   ),
-                ),
-                const Gap(AppSpacing.lg),
-                Icon(LucideIcons.clock,
-                    size: 14, color: colors.mutedForeground),
-                const Gap(6),
-                Text(
-                  _formatTime(appointment.scheduledAt),
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: colors.mutedForeground,
+                  const Gap(6),
+                  Text(
+                    _formatDate(appointment.scheduledAt),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: AppColors.inkSecondary,
+                    ),
                   ),
-                ),
-                const Gap(AppSpacing.lg),
-                Icon(LucideIcons.timer,
-                    size: 14, color: colors.mutedForeground),
-                const Gap(6),
-                Text(
-                  '${appointment.durationMinutes} min',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: colors.mutedForeground,
+                  const Gap(AppSpacing.lg),
+                  const Icon(
+                    LucideIcons.clock,
+                    size: 14,
+                    color: AppColors.inkMuted,
                   ),
-                ),
-              ],
-            ),
-          ],
+                  const Gap(6),
+                  Text(
+                    _formatTime(appointment.scheduledAt),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: AppColors.inkSecondary,
+                    ),
+                  ),
+                  const Gap(AppSpacing.lg),
+                  const Icon(
+                    LucideIcons.timer,
+                    size: 14,
+                    color: AppColors.inkMuted,
+                  ),
+                  const Gap(6),
+                  Text(
+                    '${appointment.durationMinutes} min',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: AppColors.inkSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
-  }
-
-  Color _statusColor(String status, ColorScheme colors) {
-    switch (status) {
-      case 'booked':
-      case 'confirmed':
-        return colors.primary;
-      case 'checked-in':
-      case 'in-progress':
-        return colors.warning;
-      case 'completed':
-        return colors.success;
-      case 'cancelled':
-      case 'no-show':
-        return colors.destructive;
-      default:
-        return colors.mutedForeground;
-    }
-  }
-
-  String _statusLabel(String status) {
-    switch (status) {
-      case 'booked':
-        return 'Booked';
-      case 'confirmed':
-        return 'Confirmed';
-      case 'checked-in':
-        return 'Checked In';
-      case 'in-progress':
-        return 'In Progress';
-      case 'completed':
-        return 'Completed';
-      case 'cancelled':
-        return 'Cancelled';
-      case 'no-show':
-        return 'No Show';
-      default:
-        return status;
-    }
   }
 
   String _initials(String name) {
@@ -341,7 +341,7 @@ class _AppointmentCard extends StatelessWidget {
   String _formatDate(DateTime date) {
     const months = [
       'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
     ];
     return '${months[date.month - 1]} ${date.day}, ${date.year}';
   }
@@ -353,5 +353,107 @@ class _AppointmentCard extends StatelessWidget {
     if (hour < 12) return '$hour:$minute AM';
     if (hour == 12) return '12:$minute PM';
     return '${hour - 12}:$minute PM';
+  }
+}
+
+class _AppointmentsLoading extends StatelessWidget {
+  const _AppointmentsLoading();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.separated(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xl,
+        vertical: AppSpacing.sm,
+      ),
+      itemCount: 3,
+      separatorBuilder: (_, _) => const Gap(AppSpacing.md),
+      itemBuilder: (context, index) => Container(
+        height: 120,
+        decoration: BoxDecoration(
+          color: AppColors.mutedSurface,
+          borderRadius: AppRadius.cardRadius,
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyAppointments extends StatelessWidget {
+  final String tab;
+  final VoidCallback? onBook;
+
+  const _EmptyAppointments({required this.tab, this.onBook});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            LucideIcons.calendar,
+            size: 48,
+            color: AppColors.inkMuted,
+          ),
+          const Gap(AppSpacing.md),
+          Text(
+            'No ${tab.toLowerCase()} appointments',
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: AppColors.inkSecondary,
+            ),
+          ),
+          if (onBook != null) ...[
+            const Gap(AppSpacing.lg),
+            FilledButton(
+              onPressed: onBook,
+              child: const Text('Book an Appointment'),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _CacheBanner extends StatelessWidget {
+  final String message;
+
+  const _CacheBanner({required this.message});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.warningContainer,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(
+          color: AppColors.warning.withValues(alpha: 0.3),
+        ),
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            LucideIcons.wifiOff,
+            size: 16,
+            color: AppColors.warning,
+          ),
+          const Gap(AppSpacing.sm),
+          Expanded(
+            child: Text(
+              message,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: AppColors.warning,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

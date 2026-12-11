@@ -24,11 +24,22 @@ class _NavItem {
   final IconData unselectedIcon;
   final String label;
   final String short;
+
+  /// Mock count badge for the expanded nav panel (design v3 shell);
+  /// stays null for every role/item until real counts are wired.
+  /// Clinician values mirror the dashboard mock: Schedule = 8 appointments
+  /// today, Alerts = 3 patients needing attention (AI Daily Summary "03").
+  final int? badge;
+
+  /// Section-group header shown above the item in the expanded panel.
+  final String? group;
   const _NavItem({
     required this.selectedIcon,
     required this.unselectedIcon,
     required this.label,
     this.short = '',
+    this.badge,
+    this.group,
   });
 }
 
@@ -48,12 +59,12 @@ class AppScaffold extends ConsumerWidget {
         ];
       case UserRole.clinician:
         return const [
-          _NavItem(selectedIcon: LucideIcons.layoutDashboard, unselectedIcon: LucideIcons.layoutDashboard, label: 'Dashboard', short: 'Home'),
-          _NavItem(selectedIcon: LucideIcons.users, unselectedIcon: LucideIcons.users, label: 'Patients', short: 'Patients'),
-          _NavItem(selectedIcon: LucideIcons.calendar, unselectedIcon: LucideIcons.calendar, label: 'Schedule', short: 'Schedule'),
-          _NavItem(selectedIcon: LucideIcons.briefcaseMedical, unselectedIcon: LucideIcons.briefcaseMedical, label: 'Services', short: 'Services'),
-          _NavItem(selectedIcon: LucideIcons.bell, unselectedIcon: LucideIcons.bell, label: 'Alerts', short: 'Alerts'),
-          _NavItem(selectedIcon: LucideIcons.user, unselectedIcon: LucideIcons.user, label: 'Profile', short: 'Profile'),
+          _NavItem(selectedIcon: LucideIcons.layoutDashboard, unselectedIcon: LucideIcons.layoutDashboard, label: 'Dashboard', short: 'Home', group: 'Clinical'),
+          _NavItem(selectedIcon: LucideIcons.users, unselectedIcon: LucideIcons.users, label: 'Patients', short: 'Patients', group: 'Clinical'),
+          _NavItem(selectedIcon: LucideIcons.calendar, unselectedIcon: LucideIcons.calendar, label: 'Schedule', short: 'Schedule', badge: 8, group: 'Clinical'),
+          _NavItem(selectedIcon: LucideIcons.briefcaseMedical, unselectedIcon: LucideIcons.briefcaseMedical, label: 'Services', short: 'Services', group: 'Workspace'),
+          _NavItem(selectedIcon: LucideIcons.bell, unselectedIcon: LucideIcons.bell, label: 'Alerts', short: 'Alerts', badge: 3, group: 'Workspace'),
+          _NavItem(selectedIcon: LucideIcons.user, unselectedIcon: LucideIcons.user, label: 'Profile', short: 'Profile', group: 'Account'),
         ];
       case UserRole.admin:
         return const [
@@ -68,7 +79,7 @@ class AppScaffold extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final role = ref.watch(roleProvider);
     final entries = _items(role)
-        .map((i) => NavEntry(icon: i.selectedIcon, label: i.label, short: i.short))
+        .map((i) => NavEntry(icon: i.selectedIcon, label: i.label, short: i.short, badge: i.badge, group: i.group))
         .toList();
     final idx = navigationShell.currentIndex;
     final size = windowSizeOf(context);

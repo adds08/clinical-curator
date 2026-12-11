@@ -45,7 +45,9 @@ class TypedBoxFhirMirror {
     'OBSENC': 'observation',
   };
 
-  /// Maps local appointment statuses onto FHIR R4 `appointmentstatus`.
+  /// Maps local appointment statuses onto FHIR R4 `appointmentstatus`
+  /// (http://hl7.org/fhir/ValueSet/appointmentstatus). 'pending' is not a
+  /// valid R4 appointmentstatus code, so it collapses to 'booked'.
   static const _appointmentStatusMap = {
     'booked': 'booked',
     'cancelled': 'cancelled',
@@ -56,7 +58,7 @@ class TypedBoxFhirMirror {
     'noshow': 'noshow',
     'waitlist': 'waitlist',
     'proposed': 'proposed',
-    'pending': 'pending',
+    'pending': 'booked',
   };
 
   static Future<void> reconcile() async {
@@ -368,9 +370,12 @@ class TypedBoxFhirMirror {
       'status': _appointmentStatusMap[a.status] ?? 'booked',
       if (a.specialty != null && a.specialty!.isNotEmpty)
         'specialty': {'text': a.specialty},
-      'appointmentType': [
-        {'text': a.appointmentType},
-      ],
+      // R4 CodeableConcept must carry non-empty coding/text; omit the
+      // element entirely when the local appointmentType is blank.
+      if (a.appointmentType.isNotEmpty)
+        'appointmentType': [
+          {'text': a.appointmentType},
+        ],
       if (a.notes != null && a.notes!.isNotEmpty) 'description': a.notes,
       'start': start.toIso8601String(),
       'end': end.toIso8601String(),

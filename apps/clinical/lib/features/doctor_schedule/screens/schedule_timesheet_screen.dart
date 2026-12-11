@@ -14,6 +14,7 @@ import 'package:cc_core/widgets/motion/fade_slide_in.dart';
 import 'package:cc_fhir_models/collections/appointment_collection.dart';
 import 'package:cc_fhir_models/collections/schedule_slot_collection.dart';
 import '../../../domain/providers/auth_provider.dart';
+import '../../../domain/providers/schedule_provider.dart';
 import 'package:cc_data/providers/practitioner_data_provider.dart';
 
 enum _ScheduleView { week, calendar }
@@ -39,6 +40,21 @@ class _ScheduleTimesheetScreenState extends ConsumerState<ScheduleTimesheetScree
     _buildWeekDates();
     _selectedDateIndex = _weekDates.indexOf(_findToday());
     if (_selectedDateIndex < 0) _selectedDateIndex = 0;
+    // Server-first refresh: pull this practitioner's slots from
+    // schedule.listSlots into the local mirror (cache fallback on failure).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _refreshSlots();
+    });
+  }
+
+  String get _practitionerRef {
+    final user = ref.read(authProvider).user;
+    final rawRef = user?.fhirPractitionerId ?? user?.id ?? '';
+    return rawRef.startsWith('Practitioner/') ? rawRef : 'Practitioner/$rawRef';
+  }
+
+  void _refreshSlots() {
+    ref.read(scheduleProvider.notifier).refreshSlots(_practitionerRef);
   }
 
   DateTime _findMonday(DateTime d) => d.subtract(Duration(days: d.weekday - 1));
@@ -589,8 +605,23 @@ class _ScheduleTimesheetScreenState extends ConsumerState<ScheduleTimesheetScree
           ),
         );
         if (confirmed == true) {
-          await slot.delete();
-          ref.read(slotRefreshProvider.notifier).state++;
+          // Server-first delete (schedule.deleteSlot); the provider mirrors
+          // the removal into the local box and bumps the refresh trigger.
+          final deleted =
+              await ref.read(scheduleProvider.notifier).deleteSlot(slot.key as int);
+          if (!deleted && mounted) {
+            final message = ref.read(scheduleProvider).errorMessage ??
+                'Could not delete the slot.';
+            showToast(
+              context: context,
+              builder: (ctx, overlay) => SurfaceCard(
+                child: Basic(
+                  leading: Icon(LucideIcons.triangleAlert, color: colors.warning),
+                  title: Text(message),
+                ),
+              ),
+            );
+          }
         }
       },
       child: Card(

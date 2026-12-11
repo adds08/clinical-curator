@@ -6,10 +6,10 @@ import '../utils/auth_guard.dart';
 
 /// Practitioner schedule slots and booking.
 ///
-/// All methods require an authenticated session. Known follow-up:
-/// [bookSlot] does a read-modify-write without a transaction/row lock, so
-/// concurrent bookings can overbook a slot (tracked in
-/// docs/FEATURE_TRACKER.md).
+/// All methods require an authenticated session. [bookSlot] is atomic: the
+/// capacity check and the bookedCount increment run inside one transaction
+/// with a `SELECT ... FOR UPDATE` row lock, so concurrent bookings are
+/// serialized per slot and can never exceed `maxPatients`.
 class ScheduleEndpoint extends Endpoint {
   /// Create a new schedule slot.
   Future<ScheduleSlot> createSlot(Session session, ScheduleSlot slot) async {
@@ -67,26 +67,47 @@ class ScheduleEndpoint extends Endpoint {
           t.practitionerRef.equals(practitionerRef) &
           (t.date >= startOfDay) &
           (t.date < endOfDay) &
-          t.status.equals('available'),
+          t.status.equals('available') &
+          (t.bookedCount < t.maxPatients),
       orderBy: (t) => t.date,
     );
   }
 
   /// Increment booked count for a slot.
+  ///
+  /// The capacity check and increment run inside a single transaction with
+  /// an exclusive row lock (`SELECT ... FOR UPDATE` via
+  /// [LockMode.forUpdate]), so two concurrent bookings for the same slot
+  /// serialize: the second one re-reads the committed count and either
+  /// increments it or hits the capacity guard. Throws [NotFoundException]
+  /// when the slot does not exist and [ConflictException] when it is full.
   Future<ScheduleSlot> bookSlot(Session session, int slotId) async {
     await AuthGuard.requireUser(session);
-    final slot = await ScheduleSlot.db.findById(session, slotId);
-    if (slot == null) throw NotFoundException('Slot not found.');
-    if (slot.bookedCount >= slot.maxPatients) {
-      throw ConflictException('Slot is full.');
-    }
+    return await session.db.transaction((transaction) async {
+      final slot = await ScheduleSlot.db.findById(
+        session,
+        slotId,
+        transaction: transaction,
+        lockMode: LockMode.forUpdate,
+        lockBehavior: LockBehavior.wait,
+      );
+      if (slot == null) throw NotFoundException('Slot not found.');
+      if (slot.bookedCount >= slot.maxPatients) {
+        throw ConflictException('Slot is full.');
+      }
 
-    final updated = slot.copyWith(
-      bookedCount: slot.bookedCount + 1,
-      status:
-          slot.bookedCount + 1 >= slot.maxPatients ? 'fully_booked' : 'available',
-      updatedAt: DateTime.now(),
-    );
-    return await ScheduleSlot.db.updateRow(session, updated);
+      final nextCount = slot.bookedCount + 1;
+      final updated = slot.copyWith(
+        bookedCount: nextCount,
+        status:
+            nextCount >= slot.maxPatients ? 'fully_booked' : 'available',
+        updatedAt: DateTime.now(),
+      );
+      return await ScheduleSlot.db.updateRow(
+        session,
+        updated,
+        transaction: transaction,
+      );
+    });
   }
 }

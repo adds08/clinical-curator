@@ -313,13 +313,39 @@ class _RescheduleScreenState extends ConsumerState<RescheduleScreen> {
       final slot = DatabaseService.scheduleSlots.get(_selectedSlotKey!);
       if (slot == null) return;
 
-      // Parse new time
+      // 1) Reserve a seat in the new slot. The server-side increment is
+      // atomic (row-locked transaction); a conflict means the slot filled
+      // up and the reschedule must not proceed.
+      final booked = await ref
+          .read(scheduleProvider.notifier)
+          .bookSlot(_selectedSlotKey!);
+      if (!booked) {
+        if (mounted) {
+          setState(() => _isSubmitting = false);
+          final message = ref.read(scheduleProvider).errorMessage ??
+              'Could not book the new slot.';
+          showToast(
+            context: context,
+            builder: (ctx, overlay) => SurfaceCard(
+              child: Basic(
+                leading: Icon(LucideIcons.triangleAlert,
+                    color: Theme.of(context).colorScheme.warning),
+                title: Text(message),
+              ),
+            ),
+          );
+        }
+        return;
+      }
+
+      // 2) Move the appointment locally. There is no server endpoint to
+      // reschedule an existing appointment yet, so the change stays queued
+      // (syncStatus=1) and reaches the server via the FHIR sync engine.
       final date = _selectedDate;
       final newScheduledAt = DateTime(
           date.year, date.month, date.day,
           _parseHour(slot.startTime), _parseMinute(slot.startTime));
 
-      // Update appointment
       appointment
         ..scheduledAt = newScheduledAt
         ..durationMinutes = slot.slotDurationMinutes
@@ -327,16 +353,11 @@ class _RescheduleScreenState extends ConsumerState<RescheduleScreen> {
         ..syncStatus = 1;
       await appointment.save();
 
-      // Book new slot
-      await ref
-          .read(scheduleProvider.notifier)
-          .bookSlot(_selectedSlotKey!);
-
       if (mounted) {
         context.pop();
       }
     } catch (_) {
-      setState(() => _isSubmitting = false);
+      if (mounted) setState(() => _isSubmitting = false);
     }
   }
 

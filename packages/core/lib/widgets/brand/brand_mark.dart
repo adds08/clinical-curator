@@ -3,7 +3,7 @@ import 'dart:ui' show PathMetric, MaskFilter, BlurStyle;
 
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 
-import '../../constants/brand_colors.dart';
+import '../../constants/app_colors.dart';
 
 /// The Clinical Curator logo.
 /// [showTile] true  → gradient rounded tile with white glyph (default).
@@ -63,7 +63,7 @@ class _BrandMarkPainter extends CustomPainter {
         ..shader = const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [BrandColors.blue, BrandColors.teal],
+          colors: [AppColors.primary, AppColors.accentTeal],
         ).createShader(rect);
       canvas.drawRRect(
         RRect.fromRectAndRadius(rect, Radius.circular(24 * s)),

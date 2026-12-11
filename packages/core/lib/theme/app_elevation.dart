@@ -1,24 +1,36 @@
 import 'package:flutter/painting.dart';
 
-/// Elevation / shadow tokens (UIUX_PLAN §3.3).
+/// Elevation / shadow tokens (Veyra v3).
 ///
-/// Two shadows only — borders carry surface separation; shadows are reserved
-/// for genuine float (cards/sheets) and heroes.
+/// Borders carry surface separation; shadows are hairline-only. No heavy
+/// shadows — cards stay flat with a 1px #DDE3E1 border plus an optional
+/// `0 1px 2px rgba(4,11,12,.04)` hairline.
 class AppElevation {
   AppElevation._();
 
-  /// `0 2px 10px rgba(0,0,0,.06)` — cards and sheets.
-  static const Color shadowSoftColor = Color(0x0F000000);
+  /// `0 1px 2px rgba(4,11,12,.04)` — the only shadow Veyra cards use.
+  static const Color shadowHairlineColor = Color(0x0A040B0C);
+  static const List<BoxShadow> shadowHairline = <BoxShadow>[
+    BoxShadow(
+      color: shadowHairlineColor,
+      offset: Offset(0, 1),
+      blurRadius: 2,
+    ),
+  ];
+
+  /// `0 2px 8px rgba(4,11,12,.05)` — cards/sheets that opt into a lift.
+  static const Color shadowSoftColor = Color(0x0D040B0C);
   static const List<BoxShadow> shadowSoft = <BoxShadow>[
     BoxShadow(
       color: shadowSoftColor,
       offset: Offset(0, 2),
-      blurRadius: 10,
+      blurRadius: 8,
     ),
   ];
 
-  /// `0 8px 28px rgba(0,74,198,.28)` — hero panels (login brand panel,
-  /// future HeroCard).
+  /// `0 8px 28px` — hero panels (login brand panel, future HeroCard).
+  /// Still brand-blue: the login gradient comes from `BrandColors` (not yet
+  /// re-tokened), so this shadow keeps matching it until that pass lands.
   static const Color shadowHeroColor = Color(0x47004AC6);
   static const List<BoxShadow> shadowHero = <BoxShadow>[
     BoxShadow(

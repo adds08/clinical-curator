@@ -128,6 +128,46 @@ R4-4.0.1 guarantee. Rationale:
 5. **CI gate:** the conformance suite runs in the existing Flutter test job; it fails the
    build on any shape drift.
 
+### 4.1 Addendum — appointment conformance hardening (2026-12-11)
+
+Audit of `TypedBoxFhirMirror` / `fhir_reverse_projection` against R4 4.0.1
+Appointment found and fixed two genuine mismatches (golden tests updated to
+pin them):
+
+1. **`appointmentType` blank handling** — the builder used to emit
+   `appointmentType: [{'text': ''}]` for an empty local value; a CodeableConcept
+   with empty text is invalid R4. The element is now omitted when blank
+   (`appointmentType` is 0..1 in R4). Pinned by
+   `test/fhir_conformance/appointment_golden_test.dart` ("optional elements
+   are omitted when absent").
+2. **`'pending'` status** — `'pending'` is not a valid `appointmentstatus`
+   code (http://hl7.org/fhir/ValueSet/appointmentstatus), so the mirror now
+   maps local `'pending'` → `'booked'` instead of emitting garbage. No local
+   writer emits `'pending'` for `AppointmentLocal` today; this closes the
+   latent hole. Pinned by `value_set_conformance_test.dart`.
+
+New/updated golden tests pin:
+
+- **Booking-flow round-trip** (`test/domain/services/fhir_reverse_projection_test.dart`):
+  the exact field set `AppointmentNotifier.bookAppointment` writes
+  (fhirId, patientRef, practitionerRef, status `'booked'`, scheduledAt,
+  durationMinutes 30, patient/practitioner display names) through the *public*
+  `buildAppointmentJson` + meta wrapper and back through
+  `appointmentFromFhirJson`; `'completed'` round-trips as
+  `fulfilled → completed`.
+- **Required elements** (appointment golden): `resourceType`, non-empty `id`,
+  `status` ∈ R4 appointmentstatus, parseable `start`/`end`, `minutesDuration`,
+  two participants with `actor.reference` (`Patient/…`, `Practitioner/…`) and
+  participation `status: 'accepted'`.
+- **Symmetric status table** (appointment golden): local↔FHIR both directions
+  for booked/cancelled/completed↔fulfilled/checked-in/arrived/fulfilled.
+- **Value sets** (`value_set_conformance_test.dart`): every emitted status ∈
+  the full R4 appointmentstatus code set (`appointmentStatusR4Codes` in
+  `golden_fixtures.dart`, superset of the Appendix A row); unknown statuses
+  fall back to a valid code; Appointment emits no terminology `system` URLs
+  (status is a plain code, not a CodeableConcept).
+- Encounter/Condition goldens are unchanged (no regressions).
+
 ## 5. Migration path (`fhir 0.12.1` → `fhir_r4`)
 
 Order (each step keeps the workspace green; `fhir_migrate` output is a starting point,

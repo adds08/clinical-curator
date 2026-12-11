@@ -281,10 +281,27 @@ class _AppointmentDetailScreenState
   }
 
   Future<void> _cancelAppointment(AppointmentLocal appointment) async {
-    await ref
+    final ok = await ref
         .read(appointmentProvider.notifier)
         .cancelAppointment(appointment.key as int);
-    setState(() {});
+    if (!ok && mounted) {
+      final message = ref.read(appointmentProvider).errorMessage ??
+          'Could not cancel the appointment.';
+      final colors = Theme.of(context).colorScheme;
+      showToast(
+        context: context,
+        builder: (ctx, overlay) => SurfaceCard(
+          child: Basic(
+            leading: Icon(
+              LucideIcons.triangleAlert,
+              color: colors.warning,
+            ),
+            title: Text(message),
+          ),
+        ),
+      );
+    }
+    if (mounted) setState(() {});
   }
 
   Color _statusColor(String status, ColorScheme colors) {

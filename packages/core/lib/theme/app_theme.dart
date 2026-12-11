@@ -33,18 +33,17 @@ shadcn.Typography _sansFallbackTypography() {
   );
 }
 
-/// Builds the shadcn_flutter theme data with Clinical Precision Framework
-/// tokens, and the Material 3 [ThemeData]s that stock M3 widgets read
-/// inside `ShadcnApp` (wired via `ShadcnApp.materialTheme`).
+/// Builds the shadcn_flutter theme data with Veyra (v3) tokens, and the
+/// Material 3 [ThemeData]s that stock M3 widgets read inside `ShadcnApp`
+/// (wired via `ShadcnApp.materialTheme`).
 ///
 /// Key mapping notes (light theme):
-///   primary      — brand deep blue (#004AC6); #2563EB survives only as
-///                  primaryContainer / gradient end
-///   muted        — mutedSurface (#F1F5F9), inputs/tiles/section blocks
-///   mutedFg      — inkSecondary (#64748B), de-emphasised text
-///   border/input — border (#E2E8F0), 1px separator lines
-///   background   — canvas (#F8FAFC), faint off-white so cards lift off it
-///   foreground   — ink (#191C1E)
+///   primary      — deep pine (#0C3A31); buttons, active nav, sidebar rail
+///   muted        — mutedSurface (#EEF1F0), inputs/tiles/section blocks
+///   mutedFg      — inkSecondary (#4F5A5C), de-emphasised text
+///   border/input — border (#DDE3E1), 1px separator lines
+///   background   — canvas (#F6F7F6), calm off-white so cards lift off it
+///   foreground   — ink (#040B0C)
 ///   radius       — 0.5 (shadcn corner scale; M3 radii live in AppRadius)
 class AppTheme {
   AppTheme._();
@@ -56,7 +55,7 @@ class AppTheme {
       colorScheme: shadcn.ColorScheme(
         brightness: Brightness.light,
 
-        // Primary — brand deep blue
+        // Primary — deep pine (Veyra v3)
         primary: AppColors.primary,
         primaryForeground: AppColors.onPrimary,
 
@@ -82,8 +81,8 @@ class AppTheme {
         popover: AppColors.card,
         popoverForeground: AppColors.onSurface,
 
-        // Accent — light primary tint (blue-100)
-        accent: const Color(0xFFDBEAFE),
+        // Accent — sage tint (Veyra v3), foreground pine
+        accent: const Color(0xFFEDF1E4),
         accentForeground: AppColors.primary,
 
         // Border / input — soft clinical line
@@ -95,10 +94,10 @@ class AppTheme {
 
         // Chart palette
         chart1: AppColors.primary,
-        chart2: const Color(0xFF14B8A6),
+        chart2: const Color(0xFF2F6B5C),
         chart3: AppColors.warning,
         chart4: AppColors.inkSecondary,
-        chart5: const Color(0xFF7C3AED),
+        chart5: const Color(0xFF7A6A8F),
       ),
       typography: _sansFallbackTypography(),
       radius: 0.5, // 8px corners: enterprise-sharp, not square
@@ -113,15 +112,15 @@ class AppTheme {
         brightness: Brightness.dark,
 
         // Primary
-        primary: const Color(0xFF3B82F6),
-        primaryForeground: AppColors.onPrimary,
+        primary: const Color(0xFF7FBFA9),
+        primaryForeground: const Color(0xFF04120D),
 
         // Secondary
         secondary: AppColors.secondary,
         secondaryForeground: AppColors.onSecondary,
 
         // Destructive
-        destructive: const Color(0xFFF87171),
+        destructive: const Color(0xFFF97066),
         destructiveForeground: AppColors.onError,
 
         // Background & foreground — near-black navy / soft white
@@ -138,23 +137,23 @@ class AppTheme {
         popover: AppColors.darkSurfaceContainer,
         popoverForeground: AppColors.darkOnSurface,
 
-        // Accent — dark blue
-        accent: const Color(0xFF1E293B),
-        accentForeground: const Color(0xFFBFDBFE),
+        // Accent — dark pine tint
+        accent: const Color(0xFF16241F),
+        accentForeground: AppColors.accentSage,
 
-        // Border / input — dark gray
-        border: const Color(0xFF334155),
-        input: const Color(0xFF334155),
+        // Border / input — dark pine-gray
+        border: const Color(0xFF2A3B36),
+        input: const Color(0xFF2A3B36),
 
         // Ring
         ring: AppColors.primaryContainer,
 
         // Chart palette (slightly brighter for dark bg)
-        chart1: const Color(0xFF3B82F6),
-        chart2: const Color(0xFF22D3EE),
-        chart3: const Color(0xFFFBBF24),
-        chart4: const Color(0xFFA78BFA),
-        chart5: const Color(0xFF34D399),
+        chart1: const Color(0xFF7FBFA9),
+        chart2: const Color(0xFF9AD1BF),
+        chart3: const Color(0xFFE3B878),
+        chart4: const Color(0xFFB0A3C4),
+        chart5: AppColors.accentSage,
       ),
       typography: _sansFallbackTypography(),
       radius: 0.5,
@@ -211,16 +210,20 @@ class AppTheme {
       scaffoldBackgroundColor:
           isDark ? AppColors.darkSurface : AppColors.canvas,
 
-      // Card — flat (elevation 0), 16px radius, soft-shadow color for
-      // widgets that opt into elevation. CardThemeData has no `side`
-      // param in this Flutter version, so the 1px border comes from the
-      // kit's Card wrapper (UIUX_PLAN §4), not from here.
+      // Card — flat (elevation 0), 16px radius, 1px Veyra border. The
+      // border rides on the shape because CardThemeData has no `side`
+      // param in this Flutter version; shadows stay hairline-only (v3).
       cardTheme: CardThemeData(
         elevation: 0,
         color: isDark ? AppColors.darkSurfaceContainer : AppColors.card,
-        shadowColor: AppElevation.shadowSoftColor,
+        shadowColor: AppElevation.shadowHairlineColor,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: AppRadius.cardRadius),
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.cardRadius,
+          side: BorderSide(
+            color: isDark ? const Color(0xFF24312B) : AppColors.border,
+          ),
+        ),
       ),
 
       // Buttons — radius 10, brand colors, generous targets.

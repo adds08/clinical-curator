@@ -3,6 +3,7 @@
 // the local-status → appointmentstatus mapping.
 
 import 'package:cc_fhir_models/collections/appointment_collection.dart';
+import 'package:clinical_curator/domain/services/fhir_reverse_projection.dart';
 import 'package:clinical_curator/domain/services/typed_box_fhir_mirror.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -88,11 +89,15 @@ void main() {
         ..specialty = null
         ..notes = null
         ..patientName = ''
-        ..practitionerName = '';
+        ..practitionerName = ''
+        ..appointmentType = '';
       final Map<String, dynamic> json =
           TypedBoxFhirMirror.buildAppointmentJson(a, mirrorTimestamp);
       expect(json.containsKey('specialty'), isFalse);
       expect(json.containsKey('description'), isFalse);
+      // R4 CodeableConcept must not carry an empty text — a blank local
+      // appointmentType omits the element entirely (0..1 in R4).
+      expect(json.containsKey('appointmentType'), isFalse);
       final List<Map<String, dynamic>> participants =
           json['participant'] as List<Map<String, dynamic>>;
       expect(
@@ -104,6 +109,92 @@ void main() {
         (participants[1]['actor'] as Map<String, dynamic>)
             .containsKey('display'),
         isFalse,
+      );
+    });
+
+    test('R4 required elements are always present', () {
+      // Appointment.status (1..1), start (1..1); the mirror also pins end +
+      // minutesDuration (both derivable, but emitted per the golden shape)
+      // and participant[].actor.reference + participant[].status.
+      final Map<String, dynamic> json = TypedBoxFhirMirror.buildAppointmentJson(
+        buildAppointmentFixture(),
+        mirrorTimestamp,
+      );
+      expect(json['resourceType'], 'Appointment');
+      expect(json['id'], isA<String>());
+      expect((json['id'] as String).isNotEmpty, isTrue);
+      expect(appointmentStatusR4Codes, contains(json['status']));
+      expect(DateTime.tryParse(json['start'] as String), isNotNull);
+      expect(DateTime.tryParse(json['end'] as String), isNotNull);
+      expect(json['minutesDuration'], 30);
+
+      final List<Map<String, dynamic>> participants =
+          json['participant'] as List<Map<String, dynamic>>;
+      expect(participants.length, 2);
+      for (final Map<String, dynamic> p in participants) {
+        final Map<String, dynamic> actor = p['actor'] as Map<String, dynamic>;
+        expect(actor['reference'], isA<String>());
+        expect((actor['reference'] as String).contains('/'), isTrue);
+        // participant.status uses the participation-status codes; the mirror
+        // pins 'accepted'.
+        expect(p['status'], 'accepted');
+      }
+      expect(
+        (participants[0]['actor'] as Map<String, dynamic>)['reference'],
+        startsWith('Patient/'),
+      );
+      expect(
+        (participants[1]['actor'] as Map<String, dynamic>)['reference'],
+        startsWith('Practitioner/'),
+      );
+    });
+
+    test('status mapping stays inside the R4 code space both directions', () {
+      // The local->FHIR map is many-to-one (completed+fulfilled->fulfilled,
+      // pending->booked) and the reverse
+      // projection collapses unknowns to 'booked', so strict two-way
+      // symmetry cannot hold. The invariants that matter:
+      //  - forward output is always a valid R4 appointmentstatus code
+      //  - reverse output is always a (valid) local status
+      //  - the completed <-> fulfilled pair round-trips exactly
+      const Map<String, String> table = <String, String>{
+        'booked': 'booked',
+        'cancelled': 'cancelled',
+        'completed': 'fulfilled',
+        'checked-in': 'checked-in',
+        'arrived': 'arrived',
+        'fulfilled': 'fulfilled',
+        'pending': 'booked',
+        'proposed': 'proposed',
+        'noshow': 'noshow',
+        'waitlist': 'waitlist',
+      };
+      table.forEach((String local, String fhir) {
+        final AppointmentLocal a = buildAppointmentFixture(status: local);
+        final Map<String, dynamic> json =
+            TypedBoxFhirMirror.buildAppointmentJson(a, mirrorTimestamp);
+        expect(json['status'], fhir,
+            reason: 'forward: "$local" must emit "$fhir"');
+        expect(appointmentStatusR4Codes.contains(json['status']), isTrue,
+            reason: 'forward output must be a valid R4 appointmentstatus');
+      });
+      for (final String code in appointmentStatusR4Codes) {
+        final String local = appointmentStatusFromFhir(code);
+        expect(local, isNotEmpty);
+        final AppointmentLocal a = buildAppointmentFixture(status: local);
+        final Map<String, dynamic> json =
+            TypedBoxFhirMirror.buildAppointmentJson(a, mirrorTimestamp);
+        expect(appointmentStatusR4Codes.contains(json['status']), isTrue,
+            reason: 'reverse("$code")="$local" must forward to a valid code');
+      }
+      // Exact round-trip for the pair that matters clinically.
+      expect(appointmentStatusFromFhir('fulfilled'), 'completed');
+      final AppointmentLocal done =
+          buildAppointmentFixture(status: 'completed');
+      expect(
+        TypedBoxFhirMirror.buildAppointmentJson(done, mirrorTimestamp)
+            ['status'],
+        'fulfilled',
       );
     });
   });

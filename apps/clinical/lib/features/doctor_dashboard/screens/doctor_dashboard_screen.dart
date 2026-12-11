@@ -1,159 +1,70 @@
-import 'dart:convert';
-
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:fhir/r4.dart' as fhir;
-import 'package:intl/intl.dart';
-import 'package:shadcn_flutter/shadcn_flutter.dart';
 
-import 'package:cc_data/database/isar_service.dart';
-import 'package:cc_core/router/route_names.dart';
-import 'package:cc_core/theme/clinical_colors.dart';
-import 'package:cc_core/theme/surface_theme.dart';
-import 'package:cc_core/widgets/health_ui.dart';
-import 'package:cc_core/widgets/motion/fade_slide_in.dart';
-import 'package:cc_core/widgets/motion/animated_count.dart';
-import 'package:cc_core/widgets/page_header.dart';
-import 'package:cc_core/widgets/section_card.dart';
-import 'package:cc_core/widgets/empty_state.dart';
-import 'package:cc_fhir_models/collections/appointment_collection.dart';
-import 'package:cc_fhir_models/collections/fhir_resource_collection.dart';
+import 'package:cc_core/constants/app_colors.dart';
+import 'package:cc_core/constants/app_radius.dart';
+import 'package:cc_core/constants/app_spacing.dart';
+import 'package:cc_core/theme/app_elevation.dart';
+
 import '../../../domain/providers/auth_provider.dart';
-import '../../shared/widgets/sync_chip.dart';
-import 'package:cc_data/providers/practitioner_data_provider.dart';
+import 'doctor_dashboard_mock.dart';
 
+/// Clinician Overview — design v3 "template page" (mock-first).
+///
+/// VISUAL = MediSense dashboard signature (editorial greeting, oversized stat
+/// cards with one warm card, dark AI-summary card, floating pill toggles,
+/// big rounded cards) on Veyra-calm tokens (pine primary, sage + bronze
+/// accents, off-white canvas). UTILITY = Veyra workflow shape (day-at-a-glance
+/// timeline, attention queue, time-to-sign metric).
+///
+/// All data comes from `doctor_dashboard_mock.dart` until this page passes
+/// the design review; live providers are wired afterwards.
 class DoctorDashboardScreen extends ConsumerWidget {
   const DoctorDashboardScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = Theme.of(context).colorScheme;
-    final authState = ref.watch(authProvider);
-    final patientCount = ref.watch(patientCountProvider);
-    final practRef = authState.user?.fhirPractitionerId ?? '';
-    final todayAppts = ref.watch(todayAppointmentsProvider(practRef));
-    final opdAppts = ref.watch(todayOpdProvider(practRef));
-    final doctorName =
-        (authState.user?.displayName ?? 'Doctor').replaceAll('Dr. ', '');
+    final user = ref.watch(authProvider).user;
+    final name = user?.displayName ?? 'Dr. Arpan Shrestha';
 
-    final completedCount =
-        todayAppts.where((a) => a.status == 'completed').length;
-
-    return Scaffold(
-      backgroundColor: colors.background,
+    return Container(
+      color: AppColors.canvas,
       child: SafeArea(
         child: SingleChildScrollView(
-          padding: pagePadding(context),
-          child: PageBody(
-            child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              FadeSlideIn(index: 0, child: _DashTopBar(doctorName: doctorName)),
-              FadeSlideIn(
-                index: 1,
-                child: HealthHero(
-                padding: const EdgeInsets.all(22),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('TODAY AT A GLANCE',
-                                  style: TextStyle(
-                                      color:
-                                          Colors.white.withValues(alpha: 0.65),
-                                      fontSize: 9.5,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: 1.2)),
-                              const SizedBox(height: 6),
-                              Text('${_greetingFor(DateTime.now())}, Dr. $doctorName',
-                                  style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 22,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: -0.5,
-                                      height: 1.1)),
-                              const SizedBox(height: 4),
-                              Text(
-                                  'You have ${opdAppts.length} OPD visits and '
-                                  '${todayAppts.length} appointments today.',
-                                  style: TextStyle(
-                                      color:
-                                          Colors.white.withValues(alpha: 0.75),
-                                      fontSize: 12,
-                                      height: 1.4)),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                width: 7,
-                                height: 7,
-                                decoration: const BoxDecoration(
-                                  color: HealthPalette.mint,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                              const SizedBox(width: 5),
-                              const Text('On duty',
-                                  style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w700)),
-                            ],
-                          ),
-                        ),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1320),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final wide = constraints.maxWidth >= 1180;
+                  final left = _LeftColumn(wide: wide);
+                  final right = const _RightColumn();
+
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _GreetingHeader(name: name),
+                      const SizedBox(height: AppSpacing.lg),
+                      if (wide)
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(child: left),
+                            const SizedBox(width: AppSpacing.lg),
+                            SizedBox(width: 380, child: right),
+                          ],
+                        )
+                      else ...[
+                        left,
+                        const SizedBox(height: AppSpacing.lg),
+                        right,
                       ],
-                    ),
-                    const SizedBox(height: 20),
-                    Row(
-                      children: [
-                        Expanded(
-                            child: _HeroStat(
-                                value: patientCount, label: 'Patients')),
-                        const SizedBox(width: 10),
-                        Expanded(
-                            child: _HeroStat(
-                                value: opdAppts.length,
-                                label: 'OPD today')),
-                        const SizedBox(width: 10),
-                        Expanded(
-                            child: _HeroStat(
-                                value: completedCount,
-                                label: 'Completed')),
-                      ],
-                    ),
-                  ],
-                ),
+                    ],
+                  );
+                },
               ),
-              ),
-              const SizedBox(height: 28),
-              FadeSlideIn(index: 2, child: _TodaysSchedule(appointments: todayAppts)),
-
-              const SizedBox(height: 32),
-              FadeSlideIn(index: 3, child: _PatientQueue(opdAppointments: opdAppts)),
-
-              const SizedBox(height: 32),
-              FadeSlideIn(index: 4, child: _PendingConsults()),
-
-              const SizedBox(height: 32),
-              FadeSlideIn(index: 5, child: _QuickTools()),
-            ],
-          ),
+            ),
           ),
         ),
       ),
@@ -161,752 +72,400 @@ class DoctorDashboardScreen extends ConsumerWidget {
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+// ═══════════════════════════════ Greeting ══════════════════════════════════
 
-class _DashTopBar extends StatelessWidget {
-  final String doctorName;
-  const _DashTopBar({required this.doctorName});
-
-  @override
-  Widget build(BuildContext context) {
-    return PageHeader(
-      title: 'Dashboard',
-      subtitle: DateFormat('EEEE, MMM d, yyyy').format(DateTime.now()),
-      trailing: const SyncChip(),
-    );
-  }
-}
-
-class _HeroStat extends StatelessWidget {
-  final num value;
-  final String label;
-  const _HeroStat({required this.value, required this.label});
+class _GreetingHeader extends StatelessWidget {
+  final String name;
+  const _GreetingHeader({required this.name});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AnimatedCount(
-            value: value,
-            style: const TextStyle(
-                color: Colors.white,
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
-                height: 1),
-          ),
-          const SizedBox(height: 3),
-          Text(label,
-              style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.7),
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600)),
-        ],
-      ),
-    );
-  }
-}
-class _TodaysSchedule extends StatelessWidget {
-  final List<AppointmentLocal> appointments;
-  const _TodaysSchedule({required this.appointments});
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return SectionCard(
-      title: "Today's Schedule",
-      badge: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-        decoration: BoxDecoration(
-            color: colors.success.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(6)),
-        child: Text('LIVE',
-            style: TextStyle(
-                fontSize: 10,
+    return LayoutBuilder(
+      builder: (context, c) {
+        final compact = c.maxWidth < 720;
+        final heading = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Good morning, $name',
+              style: const TextStyle(
+                fontSize: 34,
                 fontWeight: FontWeight.w700,
-                color: colors.success,
-                letterSpacing: 0.5)),
-      ),
-      child: appointments.isEmpty
-          ? const EmptyState(
-              icon: LucideIcons.calendarX,
-              title: 'No appointments today',
-            )
-          : SizedBox(
-              height: 110,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: appointments.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 12),
-                itemBuilder: (context, index) {
-                  final appt = appointments[index];
-                  final isActive = appt.status == 'checked-in';
-                  final isComplete = appt.status == 'completed';
-                  final timeStr =
-                      DateFormat('hh:mm a').format(appt.scheduledAt);
-                  return _ScheduleCard(
-                    time: timeStr,
-                    title: appt.patientName,
-                    subtitle: _typeLabel(appt.appointmentType),
-                    isActive: isActive,
-                    isComplete: isComplete,
-                  );
-                },
+                letterSpacing: -1.2,
+                height: 1.1,
+                color: AppColors.ink,
               ),
             ),
-    );
-  }
-  String _typeLabel(String type) {
-    switch (type) {
-      case 'opd':
-        return 'OPD';
-      case 'telemedicine':
-        return 'Virtual';
-      default:
-        return type;
-    }
-  }
-}
-
-class _ScheduleCard extends StatelessWidget {
-  final String time;
-  final String title;
-  final String subtitle;
-  final bool isActive;
-  final bool isComplete;
-  const _ScheduleCard(
-      {required this.time,
-      required this.title,
-      required this.subtitle,
-      this.isActive = false,
-      this.isComplete = false});
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Container(
-      width: 150,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: isActive
-            ? colors.primary.withValues(alpha: 0.06)
-            : colors.card,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: isActive ? [] : [SurfaceTheme.ambientShadow],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(time,
-                  style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: isActive
-                          ? colors.primary
-                          : colors.mutedForeground)),
-              const SizedBox(height: 4),
-              Text(title,
-                  style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: colors.foreground),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis),
-            ],
-          ),
-          if (isActive)
-            Row(children: [
-              Container(
-                  width: 6,
-                  height: 6,
-                  decoration: BoxDecoration(
-                      color: colors.success, shape: BoxShape.circle)),
-              const SizedBox(width: 4),
-              Text('Checked In',
-                  style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: colors.success)),
-            ])
-          else if (isComplete)
-            Row(children: [
-              Icon(LucideIcons.check, size: 12, color: colors.mutedForeground),
-              const SizedBox(width: 4),
-              Text('Done',
-                  style: TextStyle(
-                      fontSize: 11, color: colors.mutedForeground)),
-            ])
-          else
-            Text(subtitle,
-                style:
-                    TextStyle(fontSize: 12, color: colors.mutedForeground)),
-        ],
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-
-class _PatientQueue extends StatelessWidget {
-  final List<AppointmentLocal> opdAppointments;
-  const _PatientQueue({required this.opdAppointments});
-
-  @override
-  Widget build(BuildContext context) {
-    // Show only non-completed OPD patients
-    final queue =
-        opdAppointments.where((a) => a.status != 'completed').toList();
-
-    return SectionCard(
-      title: 'OPD Patient Queue',
-      actionLabel: 'View All',
-      onAction: () => context.go(RouteNames.clinicianSchedule),
-      child: queue.isEmpty
-          ? const EmptyState(
-              icon: LucideIcons.users,
-              title: 'No patients in queue',
-            )
-          : Column(
-              children: queue.asMap().entries.map((entry) {
-                final i = entry.key;
-                final appt = entry.value;
-                final initials = appt.patientName
-                    .split(' ')
-                    .where((w) => w.isNotEmpty)
-                    .take(2)
-                    .map((w) => w[0].toUpperCase())
-                    .join();
-                final timeStr =
-                    DateFormat('hh:mm a').format(appt.scheduledAt);
-                final isCheckedIn = appt.status == 'checked-in';
-
-                return Padding(
-                  padding:
-                      EdgeInsets.only(bottom: i < queue.length - 1 ? 8 : 0),
-                  child: _QueueCard(
-                    name: appt.patientName,
-                    initials: initials,
-                    time: timeStr,
-                    condition: appt.notes ?? appt.specialty ?? 'OPD',
-                    isCheckedIn: isCheckedIn,
-                    showActions: isCheckedIn,
-                    patientRef: appt.patientRef,
-                  ),
-                );
-              }).toList(),
+            const SizedBox(height: 2),
+            const Text(
+              "here's today at a glance.",
+              style: TextStyle(
+                fontSize: 26,
+                fontWeight: FontWeight.w500,
+                letterSpacing: -0.8,
+                height: 1.15,
+                color: AppColors.inkMuted,
+              ),
             ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 10,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: const [
+                _MetaDot(),
+                Text(
+                  'Friday, Dec 11',
+                  style: _metaStyle,
+                ),
+                _MetaDot(),
+                Text('8 appointments today', style: _metaStyle),
+                _MetaDot(),
+                Text('6 notes awaiting approval', style: _metaStyle),
+              ],
+            ),
+          ],
+        );
+
+        final actions = Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _PinePill(
+              label: 'Start rounds',
+              icon: Icons.arrow_forward_rounded,
+              onTap: () {},
+            ),
+            const SizedBox(width: 10),
+            _IconChip(
+              icon: Icons.calendar_today_outlined,
+              onTap: () {},
+            ),
+          ],
+        );
+
+        if (compact) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [heading, const SizedBox(height: 14), actions],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: heading),
+            const SizedBox(width: 16),
+            actions,
+          ],
+        );
+      },
+    );
+  }
+
+  static const TextStyle _metaStyle = TextStyle(
+    fontSize: 12.5,
+    fontWeight: FontWeight.w600,
+    color: AppColors.inkSecondary,
+  );
+}
+
+class _MetaDot extends StatelessWidget {
+  const _MetaDot();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 5,
+      height: 5,
+      decoration: const BoxDecoration(
+        color: AppColors.accentBronze,
+        shape: BoxShape.circle,
+      ),
     );
   }
 }
-class _QueueCard extends StatelessWidget {
-  final String name, initials, time, condition;
-  final bool isCheckedIn;
-  final bool showActions;
-  final String patientRef;
-  const _QueueCard({
-    required this.name,
-    required this.initials,
-    required this.time,
-    required this.condition,
-    required this.isCheckedIn,
-    this.showActions = false,
-    required this.patientRef,
+
+// ═══════════════════════════════ Left column ═══════════════════════════════
+
+class _LeftColumn extends StatelessWidget {
+  final bool wide;
+  const _LeftColumn({required this.wide});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _StatRow(wide: wide),
+        const SizedBox(height: AppSpacing.lg),
+        const _EncountersCard(),
+        const SizedBox(height: AppSpacing.lg),
+        const _ScheduleCard(),
+        const SizedBox(height: AppSpacing.lg),
+        const _AttentionCard(),
+      ],
+    );
+  }
+}
+
+// ─────────────────────────────── Stat row ──────────────────────────────────
+
+class _StatRow extends StatelessWidget {
+  final bool wide;
+  const _StatRow({required this.wide});
+
+  @override
+  Widget build(BuildContext context) {
+    final cards = [
+      for (var i = 0; i < mockStats.length; i++)
+        _StatCard(stat: mockStats[i], warm: i == 1, showDots: i == 0),
+    ];
+
+    if (wide) {
+      return Row(
+        children: [
+          for (var i = 0; i < cards.length; i++) ...[
+            if (i > 0) const SizedBox(width: AppSpacing.md),
+            Expanded(child: cards[i]),
+          ],
+        ],
+      );
+    }
+    return LayoutBuilder(
+      builder: (context, c) {
+        final twoUp = c.maxWidth >= 560;
+        if (!twoUp) {
+          return Column(
+            children: [
+              for (var i = 0; i < cards.length; i++) ...[
+                if (i > 0) const SizedBox(height: AppSpacing.md),
+                cards[i],
+              ],
+            ],
+          );
+        }
+        return Column(
+          children: [
+            Row(children: [
+              Expanded(child: cards[0]),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(child: cards[1]),
+            ]),
+            const SizedBox(height: AppSpacing.md),
+            Row(children: [
+              Expanded(child: cards[2]),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(child: cards[3]),
+            ]),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _StatCard extends StatelessWidget {
+  final MockStat stat;
+  final bool warm;
+  final bool showDots;
+  const _StatCard({
+    required this.stat,
+    required this.warm,
+    required this.showDots,
   });
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return GestureDetector(
-      onTap: () {
-        final patientId = patientRef.replaceFirst('Patient/', '');
-        context.push('/patient-detail/$patientId');
-      },
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-            color: colors.card,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [SurfaceTheme.ambientShadow]),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Avatar(initials: initials, size: 36),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(children: [
-                        Text(name,
-                            style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                                color: colors.foreground)),
-                      ]),
-                      const SizedBox(height: 4),
-                      Row(children: [
-                        Text(condition,
-                            style: TextStyle(
-                                fontSize: 12,
-                                color: colors.mutedForeground),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis),
-                        if (isCheckedIn) ...[
-                          const SizedBox(width: 8),
-                          DestructiveBadge(
-                              child: const Text('IN QUEUE',
-                                  style: TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w700))),
-                        ],
-                      ]),
-                    ],
+    final ink = warm ? Colors.white : AppColors.ink;
+    final label = warm ? Colors.white.withValues(alpha: 0.82) : AppColors.inkMuted;
+    final deltaColor = warm
+        ? Colors.white.withValues(alpha: 0.9)
+        : (stat.deltaUp ? AppColors.success : AppColors.critical);
+
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: warm ? AppColors.accentBronze : AppColors.card,
+        borderRadius: AppRadius.cardRadius,
+        border: warm ? null : Border.all(color: AppColors.border),
+        boxShadow: warm ? AppElevation.shadowSoft : null,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  stat.label,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: label,
                   ),
                 ),
-                SecondaryBadge(
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  const Icon(LucideIcons.clock, size: 12),
-                  const SizedBox(width: 4),
-                  Text(time,
-                      style: const TextStyle(
-                          fontSize: 10, fontWeight: FontWeight.w600)),
-                ])),
-              ],
-            ),
-            if (showActions) ...[
-              const SizedBox(height: 14),
-              Row(children: [
-                Expanded(
-                    child: Button.primary(
-                  onPressed: () => _openRecordDrawer(context),
-                  child: const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(LucideIcons.mic, size: 14),
-                        SizedBox(width: 4),
-                        Text('Start Record',
-                            style: TextStyle(
-                                fontSize: 12, fontWeight: FontWeight.w600))
-                      ]),
-                )),
-                const SizedBox(width: 8),
-                Expanded(
-                    child: Button.outline(
-                  onPressed: () => _openVitalsDrawer(context),
-                  child: const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(LucideIcons.heartPulse, size: 14),
-                        SizedBox(width: 4),
-                        Text('Vitals',
-                            style: TextStyle(
-                                fontSize: 12, fontWeight: FontWeight.w600))
-                      ]),
-                )),
-              ]),
+              ),
+              Icon(Icons.insights_rounded, size: 15, color: label),
             ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _openRecordDrawer(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final complaintCtrl = TextEditingController();
-    final findingsCtrl = TextEditingController();
-    final diagnosisCtrl = TextEditingController();
-    final planCtrl = TextEditingController();
-
-    openDrawer(
-      context: context,
-      position: OverlayPosition.bottom,
-      showDragHandle: true,
-      draggable: true,
-      builder: (ctx) => SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Clinical Record',
-                style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    color: colors.foreground)),
-            const SizedBox(height: 4),
-            Text('Patient: $name',
-                style:
-                    TextStyle(fontSize: 13, color: colors.mutedForeground)),
-            const SizedBox(height: 20),
-            TextField(
-                controller: complaintCtrl,
-                placeholder: const Text('Chief complaint...')),
-            const SizedBox(height: 12),
-            TextField(
-                controller: findingsCtrl,
-                placeholder: const Text('Examination findings...'),
-                maxLines: 3),
-            const SizedBox(height: 12),
-            TextField(
-                controller: diagnosisCtrl,
-                placeholder: const Text('Diagnosis / Assessment...')),
-            const SizedBox(height: 12),
-            TextField(
-                controller: planCtrl,
-                placeholder: const Text('Treatment plan / Orders...')),
-            const SizedBox(height: 20),
-            SizedBox(
-              width: double.infinity,
-              child: Button.primary(
-                onPressed: () async {
-                  final now = DateTime.now();
-                  final obsId =
-                      'obs-note-${now.millisecondsSinceEpoch}';
-                  final noteText = [
-                    if (complaintCtrl.text.trim().isNotEmpty)
-                      'Complaint: ${complaintCtrl.text.trim()}',
-                    if (findingsCtrl.text.trim().isNotEmpty)
-                      'Findings: ${findingsCtrl.text.trim()}',
-                    if (diagnosisCtrl.text.trim().isNotEmpty)
-                      'Assessment: ${diagnosisCtrl.text.trim()}',
-                    if (planCtrl.text.trim().isNotEmpty)
-                      'Plan: ${planCtrl.text.trim()}',
-                  ].join('\n');
-
-                  if (noteText.isEmpty) {
-                    closeDrawer(ctx);
-                    return;
-                  }
-
-                  final obs = fhir.Observation(
-                    fhirId: obsId,
-                    status: fhir.FhirCode('final'),
-                    code: fhir.CodeableConcept(
-                      coding: [
-                        fhir.Coding(
-                            system: fhir.FhirUri('http://loinc.org'),
-                            code: fhir.FhirCode('34109-9'),
-                            display: 'Clinical Note')
-                      ],
-                      text: 'Clinical Note',
-                    ),
-                    subject: fhir.Reference(reference: patientRef),
-                    effectiveDateTime: fhir.FhirDateTime(now),
-                    valueString: noteText,
-                  );
-
-                  final resource = FhirResource()
-                    ..fhirId = obsId
-                    ..resourceType = 'Observation'
-                    ..jsonData = jsonEncode(obs.toJson())
-                    ..patientReference = patientRef
-                    ..category = 'clinical-note'
-                    ..syncStatus = 1
-                    ..isDownloadedOffline = true
-                    ..lastUpdated = now
-                    ..createdAt = now;
-
-                  await DatabaseService.fhirResources.add(resource);
-
-                  if (!context.mounted) return;
-                  closeDrawer(ctx);
-                  showToast(
-                      context: context,
-                      builder: (c, o) => SurfaceCard(
-                          child: Basic(
-                              title:
-                                  Text('Record saved for $name'))));
-                },
-                child: const Text('Save Record'),
-              ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            stat.value,
+            style: TextStyle(
+              fontSize: 30,
+              fontWeight: FontWeight.w700,
+              height: 1.0,
+              letterSpacing: -0.6,
+              color: ink,
             ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _openVitalsDrawer(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final sysCtrl = TextEditingController();
-    final diaCtrl = TextEditingController();
-    final hrCtrl = TextEditingController();
-    final tempCtrl = TextEditingController();
-    final spo2Ctrl = TextEditingController();
-    final rrCtrl = TextEditingController();
-
-    openDrawer(
-      context: context,
-      position: OverlayPosition.bottom,
-      showDragHandle: true,
-      draggable: true,
-      builder: (ctx) => SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Record Vitals',
-                style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    color: colors.foreground)),
-            const SizedBox(height: 4),
-            Text('Patient: $name',
-                style:
-                    TextStyle(fontSize: 13, color: colors.mutedForeground)),
-            const SizedBox(height: 20),
-            Row(children: [
-              Expanded(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                    Text('Systolic (mmHg)',
-                        style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: colors.foreground)),
-                    const SizedBox(height: 6),
-                    TextField(
-                        controller: sysCtrl,
-                        placeholder: const Text('120')),
-                  ])),
-              const SizedBox(width: 12),
-              Expanded(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                    Text('Diastolic (mmHg)',
-                        style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: colors.foreground)),
-                    const SizedBox(height: 6),
-                    TextField(
-                        controller: diaCtrl,
-                        placeholder: const Text('80')),
-                  ])),
-            ]),
-            const SizedBox(height: 12),
-            Row(children: [
-              Expanded(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                    Text('Heart Rate (bpm)',
-                        style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: colors.foreground)),
-                    const SizedBox(height: 6),
-                    TextField(
-                        controller: hrCtrl,
-                        placeholder: const Text('72')),
-                  ])),
-              const SizedBox(width: 12),
-              Expanded(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                    Text('Temperature (\u00B0F)',
-                        style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: colors.foreground)),
-                    const SizedBox(height: 6),
-                    TextField(
-                        controller: tempCtrl,
-                        placeholder: const Text('98.6')),
-                  ])),
-            ]),
-            const SizedBox(height: 12),
-            Row(children: [
-              Expanded(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                    Text('SpO\u2082 (%)',
-                        style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: colors.foreground)),
-                    const SizedBox(height: 6),
-                    TextField(
-                        controller: spo2Ctrl,
-                        placeholder: const Text('98')),
-                  ])),
-              const SizedBox(width: 12),
-              Expanded(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                    Text('Resp Rate (/min)',
-                        style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: colors.foreground)),
-                    const SizedBox(height: 6),
-                    TextField(
-                        controller: rrCtrl,
-                        placeholder: const Text('16')),
-                  ])),
-            ]),
-            const SizedBox(height: 20),
-            SizedBox(
-              width: double.infinity,
-              child: Button.primary(
-                onPressed: () async {
-                  final now = DateTime.now();
-
-                  final sys = double.tryParse(sysCtrl.text);
-                  final dia = double.tryParse(diaCtrl.text);
-                  if (sys != null && dia != null) {
-                    final bpId = 'obs-bp-${now.millisecondsSinceEpoch}';
-                    final bp = fhir.Observation(
-                      fhirId: bpId,
-                      status: fhir.FhirCode('final'),
-                      code: fhir.CodeableConcept(coding: [
-                        fhir.Coding(
-                            system: fhir.FhirUri('http://loinc.org'),
-                            code: fhir.FhirCode('85354-9'),
-                            display: 'Blood Pressure')
-                      ]),
-                      subject: fhir.Reference(reference: patientRef),
-                      effectiveDateTime: fhir.FhirDateTime(now),
-                      component: [
-                        fhir.ObservationComponent(
-                            code: fhir.CodeableConcept(coding: [
-                              fhir.Coding(
-                                  system:
-                                      fhir.FhirUri('http://loinc.org'),
-                                  code: fhir.FhirCode('8480-6'))
-                            ]),
-                            valueQuantity: fhir.Quantity(
-                                value: fhir.FhirDecimal(sys),
-                                unit: 'mmHg')),
-                        fhir.ObservationComponent(
-                            code: fhir.CodeableConcept(coding: [
-                              fhir.Coding(
-                                  system:
-                                      fhir.FhirUri('http://loinc.org'),
-                                  code: fhir.FhirCode('8462-4'))
-                            ]),
-                            valueQuantity: fhir.Quantity(
-                                value: fhir.FhirDecimal(dia),
-                                unit: 'mmHg')),
-                      ],
-                    );
-                    await DatabaseService.fhirResources.add(FhirResource()
-                      ..fhirId = bpId
-                      ..resourceType = 'Observation'
-                      ..jsonData = jsonEncode(bp.toJson())
-                      ..patientReference = patientRef
-                      ..category = 'vital-signs'
-                      ..syncStatus = 1
-                      ..isDownloadedOffline = true
-                      ..lastUpdated = now
-                      ..createdAt = now);
-                  }
-
-                  final hr = double.tryParse(hrCtrl.text);
-                  if (hr != null) {
-                    final hrId = 'obs-hr-${now.millisecondsSinceEpoch}';
-                    final hrObs = fhir.Observation(
-                      fhirId: hrId,
-                      status: fhir.FhirCode('final'),
-                      code: fhir.CodeableConcept(coding: [
-                        fhir.Coding(
-                            system: fhir.FhirUri('http://loinc.org'),
-                            code: fhir.FhirCode('8867-4'),
-                            display: 'Heart Rate')
-                      ]),
-                      subject: fhir.Reference(reference: patientRef),
-                      effectiveDateTime: fhir.FhirDateTime(now),
-                      valueQuantity: fhir.Quantity(
-                          value: fhir.FhirDecimal(hr), unit: 'bpm'),
-                    );
-                    await DatabaseService.fhirResources.add(FhirResource()
-                      ..fhirId = hrId
-                      ..resourceType = 'Observation'
-                      ..jsonData = jsonEncode(hrObs.toJson())
-                      ..patientReference = patientRef
-                      ..category = 'vital-signs'
-                      ..syncStatus = 1
-                      ..isDownloadedOffline = true
-                      ..lastUpdated = now
-                      ..createdAt = now);
-                  }
-
-                  if (!context.mounted) return;
-                  closeDrawer(ctx);
-                  showToast(
-                      context: context,
-                      builder: (c, o) => SurfaceCard(
-                          child: Basic(
-                              title:
-                                  Text('Vitals saved for $name'))));
-                },
-                child: const Text('Save Vitals'),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Icon(
+                stat.deltaUp
+                    ? Icons.arrow_upward_rounded
+                    : Icons.arrow_downward_rounded,
+                size: 13,
+                color: deltaColor,
               ),
-            ),
-          ],
-        ),
+              const SizedBox(width: 3),
+              Expanded(
+                child: Text(
+                  stat.delta,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: deltaColor,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              if (showDots) const _SparkDots(),
+            ],
+          ),
+        ],
       ),
     );
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+class _SparkDots extends StatelessWidget {
+  const _SparkDots();
 
-class _PendingConsults extends StatelessWidget {
+  static const _values = [0.35, 0.55, 0.4, 0.75, 0.6, 0.95];
+
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-          color: colors.primary, borderRadius: BorderRadius.circular(16)),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final v in _values)
+          Container(
+            width: 4,
+            height: 4 + (v * 10),
+            margin: const EdgeInsets.only(left: 3),
+            decoration: BoxDecoration(
+              color: AppColors.accentSage.withValues(alpha: 0.6 + v * 0.4),
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+// ─────────────────────────────── Encounter chart ───────────────────────────
+
+class _EncountersCard extends StatelessWidget {
+  const _EncountersCard();
+
+  static const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+  @override
+  Widget build(BuildContext context) {
+    final maxV = mockEncounterWeek.reduce((a, b) => a > b ? a : b);
+    return _V3Card(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Pending Consults',
-              style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: colors.primaryForeground)),
-          const SizedBox(height: 16),
-          _ConsultItem(
-              icon: LucideIcons.image,
-              title: 'Radiology',
-              subtitle: 'MRI Review - Ward 4B'),
-          const SizedBox(height: 12),
-          _ConsultItem(
-              icon: LucideIcons.heartPulse,
-              title: 'Cardiology',
-              subtitle: 'ECG Interpretation'),
-          const SizedBox(height: 16),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Encounters this week',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.ink,
+                      ),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      'Completed and in-progress visits',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: AppColors.inkMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const _PillTabs(labels: ['Week', 'Month']),
+            ],
+          ),
+          const SizedBox(height: 18),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              const Text(
+                '26',
+                style: TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.6,
+                  color: AppColors.ink,
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: 4),
+                  child: Text(
+                    'encounters · 12 today',
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 11.5, color: AppColors.inkMuted),
+                  ),
+                ),
+              ),
+              _Tag(
+                label: 'Peak Thu · 6',
+                bg: AppColors.accentSage.withValues(alpha: 0.35),
+                fg: AppColors.ink,
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
           SizedBox(
-            width: double.infinity,
-            child: Button.outline(
-              onPressed: () =>
-                  GoRouter.of(context).go(RouteNames.clinicianPatients),
-              child: Text('Review All (5)',
-                  style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: colors.primaryForeground)),
+            height: 96,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                for (var i = 0; i < mockEncounterWeek.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 10),
+                  Expanded(
+                    child: _BarColumn(
+                      value: mockEncounterWeek[i],
+                      max: maxV,
+                      label: _days[i],
+                      isToday: i == 4,
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
         ],
@@ -915,192 +474,954 @@ class _PendingConsults extends StatelessWidget {
   }
 }
 
-class _ConsultItem extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  const _ConsultItem(
-      {required this.icon, required this.title, required this.subtitle});
+class _BarColumn extends StatelessWidget {
+  final double value;
+  final double max;
+  final String label;
+  final bool isToday;
+  const _BarColumn({
+    required this.value,
+    required this.max,
+    required this.label,
+    required this.isToday,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final h = 72 * (value / max);
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        Container(
+          height: h.clamp(8, 72),
+          decoration: BoxDecoration(
+            color: isToday
+                ? AppColors.accentBronze
+                : AppColors.accentSage.withValues(alpha: 0.75),
+            borderRadius: BorderRadius.circular(5),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 10,
+            fontWeight: isToday ? FontWeight.w700 : FontWeight.w600,
+            color: isToday ? AppColors.ink : AppColors.inkMuted,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ─────────────────────────────── Timeline ──────────────────────────────────
+
+class _ScheduleCard extends StatelessWidget {
+  const _ScheduleCard();
+
+  @override
+  Widget build(BuildContext context) {
+    const completed = 1;
+    const total = 8;
+    return _V3Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 10,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              const Text(
+                "Today's schedule",
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.ink,
+                ),
+              ),
+              Text(
+                '$completed of $total completed',
+                style: const TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.inkMuted,
+                ),
+              ),
+              _SegmentProgress(done: completed, total: total),
+              _TextLink(label: 'View all', onTap: () {}),
+            ],
+          ),
+          const SizedBox(height: 14),
+          for (var i = 0; i < mockSchedule.length; i++) ...[
+            if (i > 0) const SizedBox(height: 8),
+            _AppointmentRow(appt: mockSchedule[i]),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _SegmentProgress extends StatelessWidget {
+  final int done;
+  final int total;
+  const _SegmentProgress({required this.done, required this.total});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < total; i++) ...[
+          if (i > 0) const SizedBox(width: 3),
+          Container(
+            width: 10,
+            height: 4,
+            decoration: BoxDecoration(
+              color: i < done
+                  ? AppColors.success
+                  : AppColors.borderStrong.withValues(alpha: 0.6),
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _AppointmentRow extends StatelessWidget {
+  final MockAppointment appt;
+  const _AppointmentRow({required this.appt});
+
+  @override
+  Widget build(BuildContext context) {
+    final (tint, border, pillBg, pillInk) = switch (appt.status) {
+      MockApptStatus.completed => (
+          AppColors.successContainer.withValues(alpha: 0.5),
+          null,
+          AppColors.successContainer,
+          AppColors.success,
+        ),
+      MockApptStatus.inProgress => (
+          AppColors.warningContainer.withValues(alpha: 0.7),
+          AppColors.warning,
+          AppColors.warningContainer,
+          AppColors.warningText,
+        ),
+      MockApptStatus.upNext => (
+          AppColors.card,
+          AppColors.ink,
+          AppColors.mutedSurface,
+          AppColors.ink,
+        ),
+      MockApptStatus.upcoming => (
+          AppColors.card,
+          null,
+          AppColors.mutedSurface,
+          AppColors.inkSecondary,
+        ),
+    };
+
+    final pillLabel = switch (appt.status) {
+      MockApptStatus.completed => 'Completed',
+      MockApptStatus.inProgress => 'In progress',
+      MockApptStatus.upNext => 'Up next',
+      MockApptStatus.upcoming => 'Upcoming',
+    };
+
+    final isActive = appt.status == MockApptStatus.inProgress ||
+        appt.status == MockApptStatus.upNext;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 62,
+          child: Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  appt.start,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: isActive ? AppColors.accentBronze : AppColors.ink,
+                  ),
+                ),
+                Text(
+                  appt.end,
+                  style: const TextStyle(
+                    fontSize: 10.5,
+                    color: AppColors.inkMuted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Expanded(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: tint,
+              borderRadius: AppRadius.inputRadius,
+              border: Border.all(
+                color: border ?? AppColors.border,
+                width: border == AppColors.ink ? 1.2 : 1,
+              ),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        appt.name,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: appt.isBreak
+                              ? AppColors.inkSecondary
+                              : AppColors.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 1),
+                      Text(
+                        appt.meta,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AppColors.inkMuted,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                _Tag(label: pillLabel, bg: pillBg, fg: pillInk),
+                if (appt.status == MockApptStatus.upNext) ...[
+                  const SizedBox(width: 10),
+                  GestureDetector(
+                    onTap: () {},
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'Start',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
+                          SizedBox(width: 4),
+                          Icon(Icons.arrow_forward_rounded,
+                              size: 13, color: Colors.white),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ─────────────────────────────── Attention ─────────────────────────────────
+
+class _AttentionCard extends StatelessWidget {
+  const _AttentionCard();
+
+  @override
+  Widget build(BuildContext context) {
+    const total = 12;
+    return _V3Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Needs your attention',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.ink,
+                  ),
+                ),
+              ),
+              Text(
+                '$total items',
+                style: const TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.inkMuted,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(3),
+            child: Row(
+              children: [
+                for (final item in MockDashboard.attention)
+                  Expanded(
+                    flex: item.count,
+                    child: Container(
+                      height: 6,
+                      color: item.ink,
+                      margin: const EdgeInsets.only(right: 2),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          for (var i = 0; i < MockDashboard.attention.length; i++) ...[
+            if (i > 0)
+              const Divider(height: 16, thickness: 1, color: AppColors.border),
+            _AttentionRow(item: MockDashboard.attention[i]),
+          ],
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton(
+              onPressed: () {},
+              style: OutlinedButton.styleFrom(
+                side: const BorderSide(color: AppColors.borderStrong),
+                foregroundColor: AppColors.ink,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                padding: const EdgeInsets.symmetric(vertical: 12),
+              ),
+              child: const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    'View all pending',
+                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+                  ),
+                  SizedBox(width: 6),
+                  Icon(Icons.chevron_right_rounded, size: 16),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AttentionRow extends StatelessWidget {
+  final MockAttentionItem item;
+  const _AttentionRow({required this.item});
+
+  @override
+  Widget build(BuildContext context) {
     return Row(
       children: [
         Container(
-          width: 36,
-          height: 36,
+          width: 30,
+          height: 30,
           decoration: BoxDecoration(
-              color: colors.primaryForeground.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(8)),
-          child: Icon(icon, color: colors.primaryForeground, size: 18),
+            color: item.tint,
+            borderRadius: BorderRadius.circular(9),
+          ),
+          child: Icon(item.icon, size: 15, color: item.ink),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 10),
         Expanded(
-            child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title,
-                style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: colors.primaryForeground)),
-            Text(subtitle,
-                style: TextStyle(
-                    fontSize: 12,
-                    color:
-                        colors.primaryForeground.withValues(alpha: 0.7))),
-          ],
-        )),
-        Icon(LucideIcons.chevronRight,
-            color: colors.primaryForeground.withValues(alpha: 0.5),
-            size: 18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                item.label,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.ink,
+                ),
+              ),
+              Text(
+                item.sub,
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: AppColors.inkMuted,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Text(
+          '${item.count}',
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: AppColors.ink,
+          ),
+        ),
+        const Icon(Icons.chevron_right_rounded,
+            size: 16, color: AppColors.inkMuted),
       ],
     );
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+// ═══════════════════════════════ Right column ══════════════════════════════
 
-class _QuickTools extends StatelessWidget {
+class _RightColumn extends StatelessWidget {
+  const _RightColumn();
+
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Column(
+    return const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Quick Tools',
-            style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: colors.foreground)),
-        const SizedBox(height: 12),
-        GridView.count(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          crossAxisCount: 2,
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: 2.4,
-          children: [
-            _ToolCard(
-                icon: LucideIcons.userSearch,
-                label: 'Find Patient',
-                onTap: () => context.go(RouteNames.clinicianPatients)),
-            _ToolCard(
-                icon: LucideIcons.send,
-                label: 'New Referral',
-                onTap: () => _openFormDrawer(context, 'New Referral', [
-                      'Referring to (Specialist name)',
-                      'Specialty / Department',
-                      'Reason for referral',
-                      'Urgency (Routine / Urgent)'
-                    ])),
-            _ToolCard(
-                icon: LucideIcons.pill,
-                label: 'E-Prescribe',
-                onTap: () => _openFormDrawer(context, 'E-Prescribe', [
-                      'Medication name',
-                      'Dosage & frequency',
-                      'Duration (days)',
-                      'Special instructions'
-                    ])),
-            _ToolCard(
-                icon: LucideIcons.flaskConical,
-                label: 'Lab Orders',
-                onTap: () => _openFormDrawer(context, 'Lab Order', [
-                      'Test name(s)',
-                      'Clinical indication',
-                      'Fasting required? (Yes/No)',
-                      'Urgency (Routine / STAT)'
-                    ])),
-          ],
-        ),
+        _AiSummaryCard(),
+        SizedBox(height: AppSpacing.lg),
+        _TimeToSignCard(),
+        SizedBox(height: AppSpacing.lg),
+        _SavedThisWeekCard(),
       ],
     );
   }
+}
 
-  void _openFormDrawer(
-      BuildContext context, String title, List<String> fields) {
-    final colors = Theme.of(context).colorScheme;
-    openDrawer(
-      context: context,
-      position: OverlayPosition.bottom,
-      showDragHandle: true,
-      draggable: true,
-      builder: (ctx) => SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title,
-                style: TextStyle(
-                    fontSize: 20,
+class _AiSummaryCard extends StatelessWidget {
+  const _AiSummaryCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.ink,
+        borderRadius: AppRadius.cardRadius,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'AI Daily Summary',
+                  style: TextStyle(
+                    fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: colors.foreground)),
-            const SizedBox(height: 20),
-            ...fields.map((f) => Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: TextField(placeholder: Text(f)),
-                )),
-            const SizedBox(height: 8),
-            SizedBox(
-              width: double.infinity,
-              child: Button.primary(
-                onPressed: () {
-                  closeDrawer(ctx);
-                  showToast(
-                      context: context,
-                      builder: (c, o) => SurfaceCard(
-                          child: Basic(
-                              title: Text(
-                                  '$title submitted successfully'))));
-                },
-                child: const Text('Submit'),
+                    color: Colors.white,
+                  ),
+                ),
               ),
-            ),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 5,
+                      height: 5,
+                      decoration: const BoxDecoration(
+                        color: AppColors.accentBronze,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      'Updated 2m ago',
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white.withValues(alpha: 0.75),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              const Text(
+                '03',
+                style: TextStyle(
+                  fontSize: 46,
+                  fontWeight: FontWeight.w700,
+                  height: 1.0,
+                  letterSpacing: -1.5,
+                  color: Colors.white,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Text(
+                    'patients need\nyour attention today',
+                    style: TextStyle(
+                      fontSize: 12,
+                      height: 1.35,
+                      color: Colors.white.withValues(alpha: 0.6),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          for (var i = 0; i < MockDashboard.insights.length; i++) ...[
+            if (i > 0)
+              Divider(
+                height: 18,
+                thickness: 1,
+                color: Colors.white.withValues(alpha: 0.12),
+              ),
+            _AiInsightRow(insight: MockDashboard.insights[i]),
           ],
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: GestureDetector(
+                  onTap: () {},
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 11),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            'Review with AI',
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.ink,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 5),
+                        const Icon(Icons.arrow_forward_rounded,
+                            size: 14, color: AppColors.ink),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              GestureDetector(
+                onTap: () {},
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 14, vertical: 11),
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.25)),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    'View report',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white.withValues(alpha: 0.85),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AiInsightRow extends StatelessWidget {
+  final MockAiInsight insight;
+  const _AiInsightRow({required this.insight});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          width: 26,
+          height: 26,
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: const Icon(Icons.auto_awesome, size: 13,
+              color: AppColors.accentSage),
+        ),
+        const SizedBox(width: 9),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                insight.title,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
+                ),
+              ),
+              Text(
+                insight.source,
+                style: TextStyle(
+                  fontSize: 10.5,
+                  color: Colors.white.withValues(alpha: 0.55),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Icon(Icons.chevron_right_rounded,
+            size: 16, color: Colors.white.withValues(alpha: 0.35)),
+      ],
+    );
+  }
+}
+
+class _TimeToSignCard extends StatelessWidget {
+  const _TimeToSignCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return _V3Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Time to sign',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.ink,
+                  ),
+                ),
+              ),
+              Text(
+                'Last 7 days',
+                style: TextStyle(
+                  fontSize: 10.5,
+                  color: AppColors.inkMuted.withValues(alpha: 0.9),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              const Text(
+                MockDashboard.timeToSign,
+                style: TextStyle(
+                  fontSize: 30,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.6,
+                  height: 1,
+                  color: AppColors.ink,
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: 3),
+                  child: Text(
+                    'avg · encounter → signed note',
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 10.5, color: AppColors.inkMuted),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          const Row(
+            children: [
+              Icon(Icons.arrow_downward_rounded,
+                  size: 12, color: AppColors.success),
+              SizedBox(width: 3),
+              Text(
+                MockDashboard.timeToSignDelta,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.success,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              for (var i = 0; i < MockDashboard.timeToSignDots.length; i++) ...[
+                if (i > 0) const SizedBox(width: 12),
+                Column(
+                  children: [
+                    Container(
+                      width: 7,
+                      height: 7,
+                      decoration: BoxDecoration(
+                        color: i == MockDashboard.timeToSignDots.length - 1
+                            ? AppColors.accentBronze
+                            : AppColors.ink,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    SizedBox(
+                        height: 26 *
+                            (MockDashboard.timeToSignDots[i] /
+                                MockDashboard.timeToSignDots.first)),
+                    Container(
+                      width: 2,
+                      height: 4,
+                      color: AppColors.border,
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+          const Divider(height: 18, thickness: 1, color: AppColors.border),
+          Row(
+            children: [
+              Container(
+                width: 6,
+                height: 6,
+                decoration: const BoxDecoration(
+                  color: AppColors.accentBronze,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: const [
+                    Text(
+                      'Sunita Thapa · note open',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.ink,
+                      ),
+                    ),
+                    Text(
+                      MockDashboard.openNoteMeta,
+                      style:
+                          TextStyle(fontSize: 10.5, color: AppColors.inkMuted),
+                    ),
+                  ],
+                ),
+              ),
+              _TextLink(label: 'Review', onTap: () {}),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SavedThisWeekCard extends StatelessWidget {
+  const _SavedThisWeekCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final maxV = MockDashboard.savedBars.reduce((a, b) => a > b ? a : b);
+    return _V3Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'This week with Clinical Curator',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.inkSecondary.withValues(alpha: 0.9),
+                  ),
+                ),
+              ),
+              const Icon(Icons.visibility_outlined,
+                  size: 15, color: AppColors.inkMuted),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              const Text(
+                MockDashboard.savedThisWeek,
+                style: TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.5,
+                  height: 1,
+                  color: AppColors.ink,
+                ),
+              ),
+              const SizedBox(width: 6),
+              const Padding(
+                padding: EdgeInsets.only(bottom: 2),
+                child: Text(
+                  'saved',
+                  style: TextStyle(fontSize: 12, color: AppColors.inkMuted),
+                ),
+              ),
+              const Spacer(),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  for (var i = 0; i < MockDashboard.savedBars.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 4),
+                    Container(
+                      width: 9,
+                      height: 8 + (26 * (MockDashboard.savedBars[i] / maxV)),
+                      decoration: BoxDecoration(
+                        color: i == MockDashboard.savedBars.length - 1
+                            ? AppColors.accentBronze
+                            : AppColors.accentSage,
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            MockDashboard.savedFootnote,
+            style: TextStyle(fontSize: 10.5, color: AppColors.inkMuted),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ═══════════════════════════════ Shared bits ═══════════════════════════════
+
+class _V3Card extends StatelessWidget {
+  final Widget child;
+  const _V3Card({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: AppRadius.cardRadius,
+        border: Border.all(color: AppColors.border),
+      ),
+      child: child,
+    );
+  }
+}
+
+class _Tag extends StatelessWidget {
+  final String label;
+  final Color bg;
+  final Color fg;
+  const _Tag({required this.label, required this.bg, required this.fg});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.w700,
+          color: fg,
         ),
       ),
     );
   }
 }
 
-class _ToolCard extends StatelessWidget {
-  final IconData icon;
+class _PinePill extends StatelessWidget {
   final String label;
+  final IconData icon;
   final VoidCallback onTap;
-  const _ToolCard(
-      {required this.icon, required this.label, required this.onTap});
+  const _PinePill({
+    required this.label,
+    required this.icon,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
         decoration: BoxDecoration(
-            color: colors.card,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [SurfaceTheme.ambientShadow]),
+          color: AppColors.primary,
+          borderRadius: BorderRadius.circular(999),
+        ),
         child: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                  color: colors.muted,
-                  borderRadius: BorderRadius.circular(8)),
-              child: Icon(icon, color: colors.primary, size: 18),
+            Text(
+              label,
+              style: const TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+                color: Colors.white,
+              ),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-                child: Text(label,
-                    style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: colors.foreground))),
+            const SizedBox(width: 6),
+            Icon(icon, size: 14, color: Colors.white),
           ],
         ),
       ),
@@ -1108,9 +1429,104 @@ class _ToolCard extends StatelessWidget {
   }
 }
 
-String _greetingFor(DateTime now) {
-  final h = now.hour;
-  if (h < 12) return 'Good morning';
-  if (h < 17) return 'Good afternoon';
-  return 'Good evening';
+class _IconChip extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback onTap;
+  const _IconChip({required this.icon, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(11),
+        decoration: BoxDecoration(
+          color: AppColors.card,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Icon(icon, size: 16, color: AppColors.inkSecondary),
+      ),
+    );
+  }
+}
+
+class _PillTabs extends StatefulWidget {
+  final List<String> labels;
+  const _PillTabs({required this.labels});
+
+  @override
+  State<_PillTabs> createState() => _PillTabsState();
+}
+
+class _PillTabsState extends State<_PillTabs> {
+  int _selected = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: AppColors.mutedSurface,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < widget.labels.length; i++)
+            GestureDetector(
+              onTap: () => setState(() => _selected = i),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 160),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                decoration: BoxDecoration(
+                  color: i == _selected ? AppColors.card : Colors.transparent,
+                  borderRadius: BorderRadius.circular(999),
+                  boxShadow: i == _selected
+                      ? AppElevation.shadowHairline
+                      : null,
+                ),
+                child: Text(
+                  widget.labels[i],
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: i == _selected ? AppColors.ink : AppColors.inkMuted,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TextLink extends StatelessWidget {
+  final String label;
+  final VoidCallback onTap;
+  const _TextLink({required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+              color: AppColors.primary,
+            ),
+          ),
+          const Icon(Icons.chevron_right_rounded,
+              size: 14, color: AppColors.primary),
+        ],
+      ),
+    );
+  }
 }

@@ -23,6 +23,7 @@ class _BookingConfirmationScreenState
     extends ConsumerState<BookingConfirmationScreen> {
   final _reasonController = TextEditingController();
   bool _isSubmitting = false;
+  String? _error;
 
   @override
   void dispose() {
@@ -207,6 +208,35 @@ class _BookingConfirmationScreenState
 
             const Gap(AppSpacing.xxxl),
 
+            if (_error != null) ...[
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(AppSpacing.md),
+                decoration: BoxDecoration(
+                  color: colors.destructive.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  children: [
+                    Icon(LucideIcons.triangleAlert,
+                        size: 16, color: colors.destructive),
+                    const Gap(AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        _error!,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w500,
+                          color: colors.destructive,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Gap(AppSpacing.lg),
+            ],
+
             // Confirm button
             SizedBox(
               width: double.infinity,
@@ -243,7 +273,10 @@ class _BookingConfirmationScreenState
   }
 
   Future<void> _confirmBooking(BuildContext context, WidgetRef ref) async {
-    setState(() => _isSubmitting = true);
+    setState(() {
+      _isSubmitting = true;
+      _error = null;
+    });
 
     try {
       final booking = ref.read(bookingFlowProvider);
@@ -263,25 +296,55 @@ class _BookingConfirmationScreenState
           date.year, date.month, date.day,
           _parseHour(slot.startTime), _parseMinute(slot.startTime));
 
-      // Create appointment
-      await ref.read(appointmentProvider.notifier).bookAppointment(
-            patientRef: patientRef,
-            practitionerRef: booking.selectedDoctor!.practitionerRef,
-            practitionerName:
-                booking.selectedDoctor!.practitionerName ?? 'Unknown',
-            patientName: patientName,
-            appointmentType: booking.appointmentType,
-            scheduledAt: scheduledAt,
-            durationMinutes: slot.slotDurationMinutes,
-            specialty: booking.selectedDoctor!.specialty,
-            notes: _reasonController.text.trim().isNotEmpty
-                ? _reasonController.text.trim()
-                : null,
-          );
-
-      // Update slot booked count
+      // 1) Reserve a seat in the slot. The server-side increment is atomic
+      // (row-locked transaction); a conflict means the slot filled up in
+      // the meantime and the booking must not proceed.
       if (slot.key != null) {
-        await ref.read(scheduleProvider.notifier).bookSlot(slot.key as int);
+        final seatBooked = await ref
+            .read(scheduleProvider.notifier)
+            .bookSlot(slot.key as int);
+        if (!seatBooked) {
+          final message = ref.read(scheduleProvider).errorMessage ??
+              'Could not book this slot. It may be full.';
+          if (mounted) {
+            setState(() {
+              _isSubmitting = false;
+              _error = message;
+            });
+          }
+          return;
+        }
+      }
+
+      // 2) Create the appointment (server-first; queued locally when the
+      // server is unreachable, then mirrored to FHIR by the sync engine).
+      final booked = await ref
+          .read(appointmentProvider.notifier)
+          .bookAppointment(
+                patientRef: patientRef,
+                practitionerRef: booking.selectedDoctor!.practitionerRef,
+                practitionerName:
+                    booking.selectedDoctor!.practitionerName ?? 'Unknown',
+                patientName: patientName,
+                appointmentType: booking.appointmentType,
+                scheduledAt: scheduledAt,
+                durationMinutes: slot.slotDurationMinutes,
+                specialty: booking.selectedDoctor!.specialty,
+                notes: _reasonController.text.trim().isNotEmpty
+                    ? _reasonController.text.trim()
+                    : null,
+              );
+
+      if (!booked) {
+        final message = ref.read(appointmentProvider).errorMessage ??
+            'Could not book the appointment.';
+        if (mounted) {
+          setState(() {
+            _isSubmitting = false;
+            _error = message;
+          });
+        }
+        return;
       }
 
       // Set reason in flow state
@@ -296,7 +359,12 @@ class _BookingConfirmationScreenState
         context.go('/booking/success');
       }
     } catch (_) {
-      setState(() => _isSubmitting = false);
+      if (mounted) {
+        setState(() {
+          _isSubmitting = false;
+          _error = 'Something went wrong. Please try again.';
+        });
+      }
     }
   }
 

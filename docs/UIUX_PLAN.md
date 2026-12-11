@@ -11,6 +11,43 @@ Phases 1–5 not yet implemented.
 
 ---
 
+## 0. v3 addendum (2026-12-11) — Veyra design language + page-by-page mock loop
+
+The team adopted the **"Veyra Health | Clinical AI Dashboard"** language (Dribbble
+27833435, Kadir Mercan) as the new design bar, replacing the blue Phase-0 brand:
+off-white `#F6F7F6` canvas, near-black `#040B0C` ink, deep-pine `#0C3A31` primary
+(sidebar/buttons), sage `#C7CEB5` + bronze `#BC783D` accents, hairline `#DDE3E1`
+borders, pale status tints (no saturated blocks), timeline-scaled schedule,
+minimal shadows. Phase 0's M3 structure and bundled Plus Jakarta Sans stay; the
+token VALUES move (cheap by design — that is what tokens are for).
+
+**Workflow (user-mandated): mock-first, page-by-page approval loop.**
+1. Build a page UI-only with rich mock data (no endpoint wiring).
+2. Screenshot it (Playwright harness) and review with the team.
+3. An approved page becomes the TEMPLATE: its components/widgets are extracted
+   into `packages/core` kit widgets and reused by the next page.
+4. Only after a page's design is approved does it get wired to real data
+   (FEATURE_PLAN waves), one page at a time.
+5. After the template page is approved, remaining pages may be built in
+   PARALLEL by separate agents on disjoint file sets.
+
+**Page order (template first):**
+1. Clinician **Overview/home dashboard** (Veyra home screen) — template.
+2. Clinician **pre-visit brief / patient chart** (Veyra pre-visit screen:
+   conflict flags, source chips, Ask-AI panel).
+3. **SOAP review & sign** (Veyra review screen: evidence-linked lines, stepper).
+4. **Patient home** (bento → Veyra-calm variant) + booking/telemedicine patient
+   flows.
+5. **Admin console** (Veyra-calm tables + dark-pine sidebar variant).
+6. Schedule/slots polish (already partially fixed 2026-12-11) aligned to the
+   timeline language.
+
+**Veyra feature backlog** (from the reference; tracked in FEATURE_PLAN §3.5):
+AI-drafted SOAP with consent + evidence-linked sign-off, pre-visit brief with
+medication/allergy conflict flags, timeline-scaled schedule, "time saved"
+metrics, Ask-AI panel with source links, note templates, recording & consent
+screen.
+
 ## 1. Locked decisions (from the 2026-12-10 design discussion)
 
 | Decision | Choice | Consequence |

@@ -3,12 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 
 import 'package:cc_core/constants/app_spacing.dart';
-import 'package:cc_data/database/isar_service.dart';
-import 'package:cc_fhir_models/collections/schedule_slot_collection.dart';
 import '../../../domain/providers/auth_provider.dart';
+import '../../../domain/providers/schedule_provider.dart';
 import 'package:cc_core/widgets/sub_page_scaffold.dart';
 import 'package:cc_core/theme/clinical_colors.dart';
-import 'package:cc_data/providers/practitioner_data_provider.dart';
 
 class ScheduleEntryScreen extends ConsumerStatefulWidget {
   const ScheduleEntryScreen({super.key});
@@ -277,28 +275,43 @@ class _ScheduleEntryScreenState extends ConsumerState<ScheduleEntryScreen> {
                   final startStr = _formatTimeOfDay(_startTime!);
                   final endStr = _formatTimeOfDay(_endTime!);
 
-                  final slot = ScheduleSlotLocal()
-                    ..practitionerRef = fullPractRef
-                    ..date = _selectedDate!
-                    ..startTime = startStr
-                    ..endTime = endStr
-                    ..slotDurationMinutes = _durationMinutes[_selectedDurationIndex]
-                    ..maxPatients = _calculatedSlots
-                    ..bookedCount = 0
-                    ..facilityName = _selectedFacility
-                    ..isEmergencyOverride = _allowEmergencyOverride
-                    ..isTelehealth = _enableTelehealth
-                    ..status = 'available'
-                    ..createdAt = DateTime.now()
-                    ..syncStatus = 1;
-
-                  await DatabaseService.scheduleSlots.add(slot);
-
-                  // Bump the slot refresh provider so the timesheet re-reads from Hive
-                  ref.read(slotRefreshProvider.notifier).state++;
+                  // Server-first create: schedule.createSlot, mirrored into
+                  // the local scheduleSlots box (queued locally when the
+                  // server is unreachable).
+                  final saved = await ref
+                      .read(scheduleProvider.notifier)
+                      .createSlot(
+                        practitionerRef: fullPractRef,
+                        date: _selectedDate!,
+                        startTime: startStr,
+                        endTime: endStr,
+                        slotDurationMinutes: _durationMinutes[_selectedDurationIndex],
+                        maxPatients: _calculatedSlots,
+                        facilityName: _selectedFacility,
+                        isEmergencyOverride: _allowEmergencyOverride,
+                        isTelehealth: _enableTelehealth,
+                      );
 
                   if (!mounted) return;
+
+                  if (!saved) {
+                    final message = ref.read(scheduleProvider).errorMessage ??
+                        'Could not save the schedule entry.';
+                    showToast(
+                      // ignore: use_build_context_synchronously
+                      context: context,
+                      builder: (ctx, overlay) => SurfaceCard(
+                        child: Basic(
+                          leading: Icon(LucideIcons.triangleAlert, color: colors.warning),
+                          title: Text(message),
+                        ),
+                      ),
+                    );
+                    return;
+                  }
+
                   showToast(
+                    // ignore: use_build_context_synchronously
                     context: context,
                     builder: (ctx, overlay) => SurfaceCard(
                       child: Basic(
