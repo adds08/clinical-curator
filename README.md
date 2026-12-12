@@ -1,355 +1,312 @@
-# Clinical Curator
+# Clinical Curator — the one file
 
-A Flutter + Serverpod clinical health application prototype for Nepal's
-healthcare ecosystem, targeting FHIR R4 4.0.1.
+FHIR R4 (4.0.1) EMR + personal health record for Nepal. One Expo app (patient +
+practitioner, iOS/Android/web), an admin console, and a self-hosted **Medplum**
+FHIR server. **This file is the only plan, spec and instruction set.** If code and
+this file disagree, fix one of them in the same change.
 
-> **Status:** the app is UI-broad but not yet FHIR R4-compliant or safe for
-> production. There is no HTTP FHIR REST API, no server-side authorization or
-> tenancy, and most clinical writes still go to local Hive boxes. See
-> [docs/FEATURE_TRACKER.md](docs/FEATURE_TRACKER.md) and
-> [docs/FHIR_COMPATIBILITY.md](docs/FHIR_COMPATIBILITY.md) before relying on
-> any feature.
+> **Status (2026-12-13):** Phase 0 done (Expo app: login, shell, Patient Home on mock
+> FHIR data). Phase 1 (Medplum) not started. Serverpod server + Flutter admin are
+> legacy and will be deleted in Phase 5.
 
-## Design language
+---
 
-The UI is built on **shadcn_flutter** core components — `Card`, `Button`,
-`Badge`, `Avatar`, `Alert`, `TextField`, `NavigationBar`, `NavigationSidebar`,
-`Scaffold`, `Alert` and the shadcn `ThemeData`/`ColorScheme` — with a temporary
-bluish base palette (`#2563EB` primary, slate surfaces). Final colour/theming is
-deferred.
+## 1. Decisions (locked)
 
-`packages/core/lib/widgets/health_ui.dart` is a thin composition layer over
-those primitives: `HealthCard` wraps shadcn `Card`, headers use shadcn tokens,
-and the remaining custom pieces (hero, sparkline, icon badge) are
-composition-only. The clinician Patient Directory table uses `ultimate_grid`
-(`UltimateTable`) for sortable/filterable column headers, column menus and
-per-column filters. The tone is deliberately flat: no card shadows, no
-decorative blobs, small radii, thin borders. Plus Jakarta Sans is applied
-through shadcn typography; Lucide icons are used throughout. The same Flutter
-code drives mobile and web.
+| Topic | Decision | Why |
+|---|---|---|
+| Client | **Expo** (SDK 58, Expo Router, TypeScript) — one codebase for iOS, Android, web | One team, mobile + web |
+| Backend | **Medplum**, self-hosted (Docker: Medplum server + app, Postgres, Redis/Valkey) | Full FHIR R4 REST/search/history, OAuth2/SMART, AccessPolicy, Subscriptions, Bots — no hand-built FHIR server |
+| Custom logic | **Medplum Bots** (TypeScript, `vmcontext` runtime on self-host) | Payments, ambulance, notifications, AI calls, analytics without a second server |
+| Non-FHIR data | FHIR `Basic` / `DocumentReference` / `Binary` inside Medplum | Keeps a single datastore |
+| Video calls | External provider (LiveKit/Jitsi/Daily), later | Medplum is not a media server |
+| Runtime | **Everything in one Docker Compose project `clinical-curator`** (root `docker-compose.yml`): Postgres, Redis, Medplum server, Medplum admin app, one-shot `setup` job (project, users, AccessPolicies, Bots, seed data), and `web` (Expo web export served by Caddy). `docker compose up -d --build` = full working system | One command, reproducible |
+| Not chosen | Go custom server, Serverpod FHIR, HAPI FHIR | No mature Go FHIR server; Dart client only; Java + extra auth. HAPI + Keycloak is the fallback if Phase 1 fails |
+| Standard | FHIR **R4 4.0.1**, codes: LOINC, SNOMED CT, ICD-10, RxNorm, CVX | Interop |
+| Look | MediSense (orange accent, Outfit light type, radius-24 borderless cards, black active pills) | Reference shot |
+| Features | Veyra (day-at-a-glance, pre-visit brief, live encounter, review & sign) | Reference shot |
 
-## Run the demo
+## 2. Architecture
 
-Everything (Postgres, Redis, seeded server, clinical web UI) is defined in the
-root compose file:
+```
+ Expo app (patient + practitioner)      Admin console (Expo web, same kit)
+            │  @medplum/core + @medplum/expo-polyfills (OAuth2 / SMART)
+            └──────────────────────┬──────────────────────┘
+                     Medplum server  (FHIR R4 REST, /fhir/R4/…)
+          AccessPolicy · Subscriptions (WebSocket) · Bots · AuditEvent
+                  │                                   │
+             PostgreSQL                          Redis / Valkey
+ Bots call out to: Khalti/eSewa · Expo Push · AI provider · SMS
+```
+
+- One **Medplum Project per facility** = tenancy.
+- Roles via **AccessPolicy**: `patient` (own compartment), `practitioner`
+  (patients with active Consent or care-team membership), `nurse`, `facility-admin`,
+  `super-admin`.
+- **AuditEvent** is written by the server, never by clients.
+- Offline (mobile): cached reads + queued writes with `If-Match` (no last-write-wins).
+
+## 3. Repo layout (target)
+
+```
+docker-compose.yml        THE system: name: clinical-curator (all services below)
+.env.example              all settings/secrets (copy to .env; .env is git-ignored)
+apps/clinical_app/        Expo app (src/app = routes, src/ui = kit, src/theme = tokens,
+                          src/fhir = data access, src/auth = session)
+  Dockerfile              build stage: npx expo export -p web → Caddy serves dist/ (SPA fallback)
+  AGENTS.md               Expo agent rules (generated; keep)
+medplum/
+  medplum.config.json     server config (DB, Redis, base URLs, vmcontext bots)
+  setup/                  TS one-shot job (Dockerfile): wait for server → create Project,
+                          ClientApplication, users, AccessPolicies, deploy Bots, load seed.
+                          Idempotent (safe to re-run).
+  bots/                   one folder per Bot (TypeScript)
+  access-policies/        AccessPolicy JSON per role
+  seed/                   FHIR transaction Bundles (demo data)
+  profiles/               Nepal StructureDefinitions / ValueSets
+```
+Legacy, deleted in Phase 5: `clinical_curator_server/`, `clinical_curator_client/`,
+`apps/admin/` (Flutter), `packages/*` (Dart), `Makefile`, `melos.yaml`, `pubspec.*`,
+old `docker-compose.yaml`.
+
+## 4. Run it
 
 ```bash
-docker compose up -d --build
+cp .env.example .env            # first time only
+docker compose up -d --build    # whole system
+docker compose logs -f setup    # wait for "setup complete"
 ```
 
-Open **http://localhost:3000** (hard refresh once to clear an old cached
-bundle). The clinical app reaches the API through the same-origin `/api/`
-proxy, so there is no CORS setup.
+| Service (container) | URL | What |
+|---|---|---|
+| `web` | http://localhost:8080 | Clinical Curator app (patient, practitioner, admin) |
+| `medplum-server` | http://localhost:8103 | FHIR R4 API `/fhir/R4`, OAuth |
+| `medplum-app` | http://localhost:3000 | Medplum's built-in admin console |
+| `postgres` | localhost:5432 | database (volume `clinical-curator_pg`) |
+| `redis` | localhost:6379 | cache / job queue |
+| `setup` | — | one-shot provisioning, exits 0 |
 
-| Account | Email | Password |
-| --- | --- | --- |
-| Patient | `arjun@example.com` | `password123` |
-| Clinician | `arpan@example.com` | `password123` |
+Reset everything: `docker compose down -v && docker compose up -d --build`.
 
-Other URLs: API `http://localhost:8080`, Serverpod web `http://localhost:8082`,
-Postgres `localhost:8090`, Redis `localhost:8091`.
+Developing the app with hot reload (backend still in Docker):
+`cd apps/clinical_app && npm install && npx expo start` (w = web, QR = phone). Never set
+`CI=1` (disables reload); use `--clear` if the bundle looks stale.
 
-Rebuild only the UI after Flutter changes:
+Demo logins: `arjun@example.com` (patient), `arpan@example.com` (practitioner),
+`admin@example.com` (facility admin) — password `password123`. Medplum super-admin
+credentials come from `.env`.
 
-```bash
-docker compose up -d --build web
+## 5. Rules for anyone (human or AI) writing code
+
+1. **Read this file first.** Build **one full feature at a time**, finish and verify it, then
+   continue to the next without waiting. The goal is the complete system running via
+   `docker compose up -d --build`.
+2. **Expo APIs change every SDK** — check `~/.expo/agent-cli/docs` (`npx @expo/agent-cli docs:sync`)
+   or docs.expo.dev for SDK 58 before using an API. Install with `npx expo install`.
+3. **FHIR terms in the UI** (Appointment, Observation, MedicationRequest, `status` codes as
+   in R4). Never invent resource fields; use `fhir/r4` types (`@types/fhir`).
+4. **Every screen works at 390px and 1280px.** Use `useLayout()` (`compact` < 768px).
+5. **Tokens only** in features: `Tk`, `TkText`, kit components. No raw colours/sizes.
+   One `accent` card per screen; `dark` card only for AI.
+6. Screens ≤ ~300 lines; split into section components.
+7. Expo Router `asChild` slots reject style arrays — pass `StyleSheet.flatten(...)`.
+8. Clinical writes = FHIR resources via `medplum.createResource/updateResource`. No side tables.
+9. Done = `npx tsc --noEmit` + `npx expo lint` + `npx expo-doctor` clean,
+   `docker compose up -d --build` healthy, feature works in the `web` container at 390px and
+   1280px, this file's checklist ticked, committed.
+10. No secrets in the app. Gateway keys live in Bot secrets.
+
+## 6. Design system (src/theme, src/ui)
+
+| Token | Value |
+|---|---|
+| canvas / card / ink / ink2 / muted | `#F3F3F1` / `#FFFFFF` / `#111111` / `#6B6B6B` / `#A3A3A3` |
+| accent / accentTint / dark | `#E8603C` / `#FDEDE7` / `#161616` |
+| status (fg/tint) | success `#2E7D5B/#E8F4EE` · warning `#B7791F/#FDF3E1` · critical `#C2362B/#FCE9E7` · info `#3B6E91/#E8F0F6` |
+| radius | 10 · 16 · 24 · pill |
+| spacing | 4 · 8 · 12 · 16 · 24 · 32 · 48 |
+| type (Outfit) | display 44/32 · numberXl 56 light · numberL 40 light · title 20 · subtitle 16 · body 14 · meta 12 · label 11 |
+| breakpoints | compact < 768 · wide ≥ 1180 · max content 1360 |
+
+Kit (`src/ui/kit.tsx`): `Screen`, `Card(tone)`, `PillButton`, `StatusPill`, `ResourceTag`,
+`SectionHeader`, `IconCircle`, `Avatar`, `EmptyState`, `ResponsiveRow`. Shell
+(`src/ui/app-shell.tsx`): ≥768 logo · centred pill nav · actions; <768 top bar + bottom tabs.
+
+## 7. Data access pattern (pseudo code)
+
+```ts
+// src/fhir/client.ts — one client for the whole app
+import '@medplum/expo-polyfills';                       // polyfillMedplumWebAPIs({ location: false }) with Expo Router
+const medplum = new MedplumClient({ baseUrl: ENV.MEDPLUM_URL, storage: new ExpoClientStorage() });
+
+// sign in (PKCE / password grant per Phase 1 spike result)
+await medplum.signInWithRedirect() | medplum.startLogin({ email, password }) → processCode(code)
+const profile = medplum.getProfile();                   // Patient | Practitioner → role
+
+// read
+const appts = await medplum.searchResources('Appointment', {
+  patient: `Patient/${profile.id}`, date: `ge${today}`, _sort: 'date',
+});
+// write (optimistic concurrency)
+await medplum.updateResource({ ...appt, status: 'cancelled' });   // sends If-Match: W/"versionId"
+// live updates
+useSubscription('Appointment?patient=Patient/123', () => refetch());
+```
+Hooks per feature: `usePatientHome()`, `useAppointments(filter)`, … each returns
+`{ data, loading, error, refetch }`. Mock store (`src/fhir/mock-data.ts`) implements
+the same hook signatures until Phase 1 lands, then is deleted.
+
+## 8. Features (spec + pseudo code)
+
+Legend: ✅ done · 🟡 partial · ⬜ todo. Each row is one deliverable feature.
+
+### 8.1 Patient app
+
+| # | Feature | FHIR | Status |
+|---|---|---|---|
+| P0 | Sign in / sign out / session restore | Patient (profile) | ✅ mock |
+| P1 | Home: next Appointment, vitals, meds, allergies, quick actions | Appointment, Observation(vital-signs), MedicationRequest, AllergyIntolerance | ✅ mock |
+| P2 | Appointments: Upcoming / Past / Cancelled, detail, cancel, reschedule | Appointment, Slot | ⬜ |
+| P3 | Booking: search practitioner → pick Slot → confirm (type, reason) → success | PractitionerRole, Schedule, Slot, Appointment | ⬜ |
+| P4 | Records: Condition, Encounter, DiagnosticReport + lab Observations, Immunization, CarePlan; PDF export | as listed, DocumentReference | ⬜ |
+| P5 | Consent: grant/revoke practitioner access | Consent | ⬜ |
+| P6 | Health ID card + QR share | Patient.identifier | ⬜ |
+| P7 | Self-reported vitals | Observation (performer = Patient) | ⬜ |
+| P8 | Services: hospitals, pharmacy orders, lab booking, insurance, ambulance | Organization, HealthcareService, MedicationRequest, ServiceRequest, Coverage, Claim, Task | ⬜ |
+| P9 | Alerts & messages, refill request | Communication, CommunicationRequest | ⬜ |
+| P10 | Telemedicine: honest "not available" until video provider | Encounter(class=VR) | ⬜ |
+| P11 | Profile & settings (language, notifications) | Patient, user preferences | ⬜ |
+
+```ts
+// P2 cancel
+if (!['proposed','pending','booked'].includes(appt.status)) disable
+await medplum.updateResource({ ...appt, status: 'cancelled', cancelationReason: { text: reason } })
+// Bot 'on-appointment-cancelled' frees the Slot (Slot.status = 'free')
+
+// P3 book — atomic in a Bot to prevent double booking
+POST Bot book-slot { slotId, serviceType, appointmentType, comment }
+  bot: slot = read Slot; if slot.status !== 'free' → OperationOutcome 409
+       transaction Bundle [ update Slot(status=busy, If-Match), create Appointment(status=booked,
+         slot=[Slot/id], participant=[Patient, Practitioner], start/end from slot) ]
+// P5 consent
+create Consent { status:'active', scope: patient-privacy, patient, provision: { actor:[Practitioner], period } }
+revoke → status = 'inactive'   // AccessPolicy denies practitioner reads without active Consent
+// P7 self-vitals
+create Observation { status:'final', category: vital-signs, code: LOINC, subject: Patient, performer:[Patient], valueQuantity }
 ```
 
-Stop everything with `docker compose down` (add `-v` to wipe demo data).
+### 8.2 Practitioner app
 
-## Test Credentials
+| # | Feature | FHIR | Status |
+|---|---|---|---|
+| C1 | Overview: today's Appointments, notes awaiting signature (accent), time saved, encounters chart, AI daily summary (dark card) | Appointment, Encounter, Composition | ⬜ |
+| C2 | Patients list (search/filter) + add Patient | Patient | ⬜ |
+| C3 | Patient chart: Overview / Encounters / Vitals / Labs / Meds / Immunizations / Imaging | Observation, Encounter, MedicationRequest, Immunization, DiagnosticReport, ImagingStudy | ⬜ |
+| C4 | Pre-visit brief: reason, history, meds, allergies, **conflict flags**, Ask-AI (labelled) | AllergyIntolerance × MedicationRequest | ⬜ |
+| C5 | Live encounter: Ready → Recording → Review → Signed; consent marker; transcript | Encounter, Consent, Media | ⬜ |
+| C6 | Review & sign SOAP with evidence; sign creates Provenance | Composition, Provenance | ⬜ |
+| C7 | Orders: lab, prescription, dispense | ServiceRequest, MedicationRequest, MedicationDispense | ⬜ |
+| C8 | Schedule: availability → Slots, week view | Schedule, Slot | ⬜ |
+| C9 | NCD tracking | CarePlan, Goal, Observation | ⬜ |
+| C10 | Registration + NMC verification request | Practitioner, PractitionerRole, Task, DocumentReference | ⬜ |
 
-These accounts exist in the `ENV=mock` demo seed. `dev`/`staging`/`prod` only
-create the admin account locally (plus Hive reference data).
-
-| Email | Password | Role | Description |
-|-------|----------|------|-------------|
-| `arjun@example.com` | `password123` | Patient | Regular patient with vitals, lab reports, prescriptions, immunizations |
-| `sunita@example.com` | `password123` | Patient | Patient with critical vitals and penicillin allergy |
-| `arpan@example.com` | `password123` | Doctor (verified) | Can toggle between Doctor View and Patient View |
-| `elena@example.com` | `password123` | Doctor (verified) | Internal Medicine specialist |
-| `anjali@example.com` | `password123` | Nurse (verified) | ICU nurse, can toggle to practitioner view |
-| `bikesh@example.com` | `password123` | Doctor (pending) | Submitted for admin verification, NOT yet approved |
-| `admin@example.com` | `admin123` | Admin | Dedicated admin account for practitioner verification |
-
-## Configuration
-
-Runtime configuration precedence is:
-
-1. `--dart-define=KEY=value` (highest)
-2. optional `.env` loaded through `flutter_dotenv`
-3. development defaults
-
-`.env` is **not** a bundled Flutter asset, so a clean checkout without the
-gitignored file still builds. Use `--dart-define` for anything beyond local
-defaults:
-
-```bash
-flutter run -d chrome --dart-define=ENV=mock \
-  --dart-define=SERVERPOD_URL=http://localhost:8080/
+```ts
+// C4 conflict flags (client or Bot)
+for med of activeMedicationRequests
+  for allergy of activeAllergyIntolerances
+    if sameSubstance(med.medicationCodeableConcept, allergy.code)   // RxNorm ↔ SNOMED map
+      flag(critical, `${med} conflicts with allergy ${allergy}`)
+// C5 encounter lifecycle
+create Encounter { status:'in-progress', class: AMB, subject, participant:[Practitioner], period.start }
+require Consent(recording) before 'Recording'
+finish → Encounter.status = 'finished', period.end
+// C6 sign
+create Composition { status:'final', type: LOINC 11506-3 (progress note), subject, encounter,
+  section: [S, O, A, P] with entry refs to Observation/Condition/MedicationRequest }
+create Provenance { target:[Composition], agent:[Practitioner], recorded: now, signature }
+// C8 slots
+Schedule { actor:[Practitioner], planningHorizon } → Bot 'generate-slots' creates Slot rows (15/30 min)
 ```
 
-Keys consumed by the Flutter apps (via
-`package:cc_core/config/app_config.dart`):
+### 8.3 Admin console (Expo web, same kit)
 
-| Key | Default | Used by |
-| --- | ------- | ------- |
-| `ENV` | `dev` | Seed picker + debug banner (mock/dev/staging/prod) |
-| `SERVERPOD_URL` | `http://localhost:8080/` | Clinical + admin Serverpod `Client(...)` - must match |
-| `SERVERPOD_HOST` / `SERVERPOD_PORT` | `localhost` / `8080` | Reserved for tooling |
-| `GOOGLE_CLIENT_ID` | (empty) | Drive backup (feature disabled when blank) |
-| `KHALTI_PUBLIC_KEY`, `ESEWA_PUBLIC_KEY` | (empty) | Payment gateways |
+| # | Feature | FHIR / Medplum | Status |
+|---|---|---|---|
+| A1 | Practitioner verification queue → approve/reject | Task, PractitionerRole.active | ⬜ |
+| A2 | Facilities | Organization, Location, HealthcareService | ⬜ |
+| A3 | Users & roles | ProjectMembership + AccessPolicy | ⬜ |
+| A4 | Audit log (read-only) | AuditEvent | ⬜ |
+| A5 | Analytics | Bot aggregates → MeasureReport | ⬜ |
 
-Docker Compose reads `DB_PASSWORD`, `DB_TEST_PASSWORD`, `REDIS_PASSWORD`, and
-`REDIS_TEST_PASSWORD` from the environment or repo-root `.env`. There are no
-committed password fallbacks; copy `.env.example` to `.env` and set them before
-`docker compose up`.
+### 8.4 Bots (server-side TypeScript)
 
-The server reads `clinical_curator_server/config/passwords.yaml`, which is
-gitignored. The container entrypoint generates it from `DB_PASSWORD`,
-`REDIS_PASSWORD`, and `SERVICE_SECRET`. For local `dart bin/main.dart`, copy
-`clinical_curator_server/config/passwords.example.yaml` to
-`config/passwords.yaml` and fill it in.
+| Bot | Trigger | Does |
+|---|---|---|
+| `book-slot` | `$execute` from app | Atomic Slot → Appointment (P3) |
+| `on-appointment-change` | Subscription `Appointment` | Free/occupy Slot, notify (Communication + Expo push) |
+| `generate-slots` | Subscription `Schedule` | Create Slots from availability |
+| `payment-khalti` / `payment-esewa` | `$execute` + gateway webhook URL | Verify payment server-side → `PaymentNotice` |
+| `ambulance-dispatch` | Subscription `ServiceRequest?code=ambulance` | Create `Task`, update `Location` positions |
+| `notify` | Subscription `Communication` | Expo push / SMS |
+| `ai-brief` / `ai-transcribe` | `$execute` | Call AI provider; return draft — saved only after clinician confirms |
+| `analytics` | Cron | Write `MeasureReport` |
 
-Server image (build from the repo root because the server depends on the
-sibling client package):
+### 8.5 What happens to things we built that are not FHIR
 
-```bash
-docker build -f clinical_curator_server/Dockerfile -t clinical-curator-server .
-```
+| Old (Serverpod / Flutter) | New home |
+|---|---|
+| `auth`, `rbac` endpoints | Medplum login + AccessPolicy |
+| `fhirResource`, `fhirSync` | Gone — Medplum is the FHIR API |
+| `appointment`, `schedule`, `bookSlot` | FHIR + `book-slot` Bot |
+| `organization` | Organization / Location / HealthcareService |
+| `audit` | Medplum AuditEvent |
+| `admin` (verification, users, analytics) | Task + ProjectMembership + `analytics` Bot |
+| `notification` | Communication + `notify` Bot |
+| `pharmacy`, `lab_booking` | MedicationRequest/Dispense, ServiceRequest |
+| `insurance` | Coverage, Claim, ClaimResponse |
+| `ambulance` | ServiceRequest + Task + `ambulance-dispatch` Bot |
+| `health_tip` | DocumentReference (category = education) |
+| payments (Khalti/eSewa) | payment Bots |
+| `webrtc_signaling` | External video provider (later) |
+| user preferences, onboarding | App storage (`AsyncStorage`) + Patient/Practitioner extension if needed |
+| `mock_seed.dart` demo data | `medplum/seed/*.json` transaction Bundles |
 
-## Quick Start
+## 9. Phases (checklist)
 
-All day-to-day commands run through the top-level `Makefile`. Run `make help` for the full list.
+- **Phase 0 — Expo foundations** ✅ scaffold, tokens, kit, responsive shell, mock auth, Patient Home,
+  error boundary (SDK 58 `screenErrorBoundary`), `src/config.ts` (EXPO_PUBLIC_MEDPLUM_URL /
+  EXPO_PUBLIC_CLIENT_ID).
+- **Phase 1 — Platform in Docker**: root `docker-compose.yml` (project `clinical-curator`)
+  with postgres, redis, medplum-server, medplum-app (from Medplum's official full-stack
+  file; vmcontext Bots enabled — verify against current docs), `setup` job (Project,
+  ClientApplication, users, AccessPolicies, Bots, seed Bundles), `web` (Expo export +
+  Caddy). Expo sign-in through Medplum; Patient Home live. Native sign-in checked if a
+  device/emulator exists, otherwise listed as not verified. If Medplum cannot work at
+  all → switch to HAPI FHIR + Keycloak and update this file.
+- **Phase 2 — Patient app** P2 → P11 (each live on Medplum, mock store deleted after P2).
+- **Phase 3 — Practitioner app** C1 → C10.
+- **Phase 4 — Admin console** A1 → A5.
+- **Phase 5 — Cutover**: delete `clinical_curator_server/`, `clinical_curator_client/`,
+  `apps/admin/`, `packages/`, Dart tooling, old `docker-compose.yaml`, `Makefile` (replace
+  with a small Makefile wrapping `docker compose`); demo data lives only in `medplum/seed/`.
+- **Phase 6 — Conformance**: Nepal profiles (health ID, NMC licence), terminology bindings,
+  SMART app launch, `$export`, Inferno test run.
+- **Phase 7 — Production**: `docker-compose.prod.yml` override (TLS via Caddy, no exposed
+  DB ports, resource limits), `backup` service (scheduled pg_dump) + restore script,
+  health checks on every service, security review, EAS config for store builds, user
+  guides as a README section.
 
-### ENV values (`--dart-define=ENV=<value>`)
+## 10. Open questions
+1. Hosting: cloud region vs on-prem per facility (Nepal data residency).
+2. AI provider + data-processing terms (pre-visit brief, transcription).
+3. Video provider for telemedicine.
+4. Phone sign-in flow: OAuth redirect (PKCE) vs email/password grant — decide in Phase 1.
 
-| Value | Client seed | Server seed | Typical use |
-| ----- | ----------- | ----------- | ----------- |
-| `mock` | Full `MockSeed` — Arjun, Sunita, 60+ FHIR resources | `--mode mock` via `make seed-mock` | Demos / screenshots |
-| `dev` *(default)* | `ReferenceSeed` Hive data: admin + RBAC + 5 hospitals (server: admin only) | `--mode reference` via `make seed` (admin only) | Local dev |
-| `staging` | `ReferenceSeed` Hive data | `--mode reference` (admin only) | Pre-prod QA |
-| `prod` | `ReferenceSeed` Hive data | `--mode reference` (admin only) | Production |
-
-`dev`, `staging`, and `prod` never create phantom patients / practitioners / observations.
-
-```bash
-# First-time setup: install deps across the workspace
-make setup
-
-# Start PostgreSQL + Redis
-make db-up
-
-# Generate Serverpod + Hive adapters
-make codegen
-
-# Start the Serverpod backend (applies migrations)
-make server
-
-# Run the clinical app in Chrome (dev env)
-make app-web
-
-# Run on a connected device
-make app                # ENV=dev by default
-make app ENV=mock       # full demo data (Arjun, Sunita, fake FHIR)
-make app ENV=staging    # staging
-make app ENV=prod       # production
-make app DEVICE=chrome  # pick a device
-
-# Admin app
-make admin-web
-
-# Seed server reference data (admin only; client Hive seed adds RBAC/hospitals)
-make server-stop && make seed
-
-# Seed the full mock/demo dataset
-make server-stop && make seed-mock
-
-# One-shot: install, start DB, seed, start server
-make all
-```
-
-### Serverpod migrations
-
-When you change a protocol YAML, create a migration before restarting the server:
-
-```bash
-make server-migrate   # serverpod create-migration
-make server           # applies on startup
-make server-repair    # dev escape hatch — forces DB to match target
-```
-
-## Tech Stack
-
-| Layer | Technology |
-|-------|-----------|
-| UI Framework | Flutter + shadcn_flutter ^0.0.52 |
-| State Management | flutter_riverpod ^2.6.1 |
-| Local Database | Hive CE (unencrypted; typed boxes) |
-| Backend | Serverpod 3.4.5 (Dart ^3.9.0) |
-| Server Database | PostgreSQL 16 + Redis 6.2.6 |
-| FHIR models | fhir ^0.12.1 (discontinued; R4 target, L1 partial) |
-| Routing | go_router ^17.0.0 with role-based redirects |
-| Charts | fl_chart |
-| Maps | flutter_map + latlong2 |
-| Persistence | shared_preferences (role/theme) |
-
-## Architecture
-
-```
-lib/
-  main.dart                    -- App entry, Hive init, mock seed
-  app.dart                     -- ShadcnApp.router with theme
-
-  core/
-    constants/                 -- Colors, typography, spacing, radius, FHIR URIs
-    theme/                     -- Light/dark themes, surface hierarchy, glassmorphism
-    router/                    -- GoRouter with auth guard, role-based shells
-    database/                  -- Hive CE database service
-    utils/                     -- Responsive, FHIR helpers, validators, formatters
-
-  data/
-    collections/               -- Hive TypeAdapters (UserAccount, FhirResource)
-    mock/                      -- Mock seed data (7 users, 20+ FHIR resources)
-
-  domain/
-    models/                    -- UserRole, AppUser, RoleState
-    providers/                 -- Auth, role, theme, connectivity, FHIR data providers
-
-  features/
-    auth/                      -- Login, signup, practitioner registration
-    patient_home/              -- Patient dashboard with health summary
-    doctor_dashboard/          -- Doctor dashboard with stats, queue, tools
-    medical_records/           -- Records bento grid + cardiovascular detail
-    patient_detail/            -- Patient profile, vitals chart, labs, timeline
-    patient_management/        -- Patient directory + add patient form
-    doctor_schedule/           -- Timesheet + schedule entry
-    ambulance/                 -- Request form, confirmation, tracking
-    health_tips/               -- Article library with search
-    telemedicine/              -- Specialist search + video call shell
-    profile/                   -- Settings with role toggle + clinician settings
-    consent/                   -- FHIR Consent management + QR sharing
-    admin/                     -- Verification queue + detail review
-    shared/                    -- Scaffold, bottom nav, services hub
-```
-
-## Screens
-
-The app contains roughly two dozen screen files, but not all are reachable.
-See the porting tables in the feature tracker for which routes are live,
-which are orphaned, and which read/write canonical data.
-
-### Auth (3)
-- **Login** -- Email/password with HIPAA notice
-- **Signup** -- Patient account creation
-- **Practitioner Registration** -- License upload, specialization, admin review
-
-### Patient View (4 tabs: Home, Records, Services, Profile)
-- **Patient Home** -- Health summary (HR/BP from FHIR), profile completion, public health alerts, 8 medical services
-- **Medical Records** -- Bento grid with filter tabs (All/Prescriptions/Labs/Imaging/Immunizations), reads from FHIR providers
-- **Cardiovascular Detail** -- Glassmorphic bottom sheet with HRV/BPM metrics
-- **Services Hub** -- Grid of Ambulance, Telemedicine, Health Tips, Lab Booking, Pharmacy, Insurance
-
-### Doctor View (5 tabs: Dashboard, Patients, Schedule, Services, Profile)
-- **Doctor Dashboard** -- Stats, schedule timeline, patient queue, pending consults, quick tools
-- **Patient Management** -- Directory with search/filter, vitals snapshots, ward stats
-- **Add Patient** -- Registration form that creates FHIR Patient resource in Hive
-- **Patient Detail** -- Profile, allergy alerts, vitals trendline chart, labs, medications, visit timeline
-- **Schedule Timesheet** -- Date picker, hours summary, agenda blocks
-- **Schedule Entry** -- Availability form with slot duration, buffer time, live preview
-
-### Shared Services
-- **Ambulance Request Form** -- Pickup location, emergency type
-- **Ambulance Confirmation** -- ETA, driver details, instructions
-- **Ambulance Tracking** -- Map view with route, driver info
-- **Health Tips Library** -- Articles, alerts, newsletter signup
-- **Telemedicine Search** -- Specialist cards with booking
-- **Video Call** -- UI shell with controls
-
-### Profile & Settings
-- **Profile Settings** -- Role toggle (Doctor/Patient), theme, language, security, notifications, logout
-- **Clinician Settings** -- License management, facilities, notification toggles, audit log
-- **Consent Management** -- FHIR Consent list, grant/revoke access, QR sharing
-
-### Admin Panel
-- **Admin Dashboard** -- Stats, verification queue with Pending/Approved/Rejected tabs
-- **Verification Detail** -- License review, checklist, approve/reject/request info
-
-## Role System
-
-- **All doctors are users, but not all users are doctors**
-- Practitioner type field: `doctor` or `nurse` (expandable)
-- Role toggle only visible for verified practitioners
-- Toggle persists across app restarts (SharedPreferences)
-- Admin accounts are separate dedicated accounts
-
-## FHIR Resources Used
-
-| Resource | Usage |
-|----------|-------|
-| Patient | User health profiles |
-| Practitioner | Doctor/nurse credentials |
-| Observation | Vital signs (HR, BP, SpO2, temp) |
-| DiagnosticReport | Lab results (lipid panel) |
-| MedicationRequest | Prescriptions (Amoxicillin) |
-| Immunization | Vaccines (influenza) |
-| AllergyIntolerance | Drug allergies (penicillin) |
-| Consent | Record sharing permissions |
-
-## Design System
-
-- **Primary:** #004ac6 | **Secondary:** #545f73 | **Error:** #ba1a1a
-- **Font:** Plus Jakarta Sans
-- **"No-Line" Rule:** Tonal surface shifts instead of borders
-- **Radius:** 8-12px sharp geometry
-- **Glassmorphism** for floating/premium elements
-- **Dark mode** supported via theme toggle
-
-## Documentation
-
-- [Feature Tracker](docs/FEATURE_TRACKER.md) -- Verified status, work log, porting stages
-- [FHIR Compatibility](docs/FHIR_COMPATIBILITY.md) -- L0-L6 conformance matrix
-- [Implementation Overview](docs/plan/00-implementation-overview.md) -- Current architecture and gaps
-- [User Guide](docs/USER_GUIDE.md) -- Patient and doctor workflows
-- [Admin Guide](docs/ADMIN_GUIDE.md) -- Practitioner verification
-- [Architecture](docs/ARCHITECTURE.md) -- Technical deep dive
-
-## Offline Support
-
-All data is stored locally in Hive CE. The app works fully offline. FHIR resources are cached as JSON and can be downloaded for offline access.
-
-### Offline sync
-
-The clinical app ships a **FHIR `_since` sync service** (`apps/clinical/lib/domain/services/fhir_sync_service.dart`):
-- **Per-resource watermarks** — `lastSyncTimestamp_<ResourceType>` lives in `SharedPreferences`. On each tick the client pulls resources with `lastUpdated > since` from `FhirSyncEndpoint.since(...)` in 500-row batches (`hasMore`/`nextSince`) and pushes local rows with `syncStatus == 1` via `FhirSyncEndpoint.push(...)`. Rows with `syncStatus == 2` are deleted explicitly and are never pushed as upserts.
-- **Conflict resolution** — `meta.lastUpdated` wins. Server keeps the newer copy; if the local row is newer it is kept and a `dataConflict` AuditEvent is written.
-- **Triggers** — 5-minute timer, `AppLifecycleState.resumed`, online-transition via `connectivity_plus`. 30-second debounce prevents thrashing.
-- **Status UI** — shadcn `SyncChip` (AppBar pill) shows `Offline` / `Syncing…` / `Synced Xm ago`; tap → drawer with per-type counts and a "Sync now" button.
-- **Supported types** - `Patient`, `Practitioner`, `Observation`, `MedicationRequest`, `AllergyIntolerance`, `Immunization`, `Encounter`, `Condition`, `DiagnosticReport`, `Consent`, `Appointment`.
-- **Not synced** - the typed Hive boxes (appointment workflow rows, pharmacy orders, lab bookings, claims, notifications, schedule slots). These still stay local-only.
-- **Deletes** - the server hard-deletes; other clients only learn about a delete if they re-pull the missing row. Tombstones are still missing.
-
-### Backups
-
-Profile → **Backup & Restore** gives the patient four paths, all backed by `BackupService` (`apps/clinical/lib/domain/services/backup_service.dart`):
-
-| Path | Scope | Notes |
-| --- | --- | --- |
-| Export backup (local) | every Hive `FhirResource` | Writes `clinical_curator_backup_<ts>.json` to app-documents then triggers the system share sheet via `share_plus`. |
-| Import backup (local) | same | `file_picker` → shadcn confirm → upsert into Hive (last-write-wins on `lastUpdated`). |
-| Back up to Google Drive | same | Uploads the JSON to the Drive **app-data** folder (`drive.appdata` scope) via `google_sign_in` + `googleapis`. |
-| Restore from Google Drive | same | Lists timestamped backups and downloads + imports the chosen one. |
-
-Google Drive backup requires an OAuth Client ID at build time. If `GOOGLE_CLIENT_ID` is not defined, the Drive rows stay visible but disabled with a shadcn info toast.
-
-```
-flutter run -d macos \
-  --dart-define=ENV=mock \
-  --dart-define=GOOGLE_CLIENT_ID=123-abc.apps.googleusercontent.com
-```
-
-Every backup/restore writes an `AuditEvent` (`dataExported` / `dataImported`).
-
-## License
-
-Private project. All rights reserved.
+## 11. References
+- Medplum docs: https://www.medplum.com/docs — full stack in Docker:
+  https://www.medplum.com/docs/self-hosting/running-full-medplum-stack-in-docker —
+  VM context Bots: https://www.medplum.com/docs/bots/vm-context-bots
+- Expo + Medplum: https://www.npmjs.com/package/@medplum/expo-polyfills ,
+  https://github.com/medplum/medplum-react-native-example
+- FHIR R4: https://hl7.org/fhir/R4/
+- Expo SDK 58: https://docs.expo.dev/versions/v58.0.0/
