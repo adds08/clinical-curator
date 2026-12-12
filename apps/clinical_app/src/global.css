@@ -1,0 +1,12 @@
+html,
+body {
+  background: #f3f3f1;
+}
+
+/* Web safe-area spacing (SDK 58: CSS env() instead of safe-area-context). */
+.safe-area-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}

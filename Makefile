@@ -61,7 +61,7 @@ server-repair: ## Apply a repair migration (dev only — forces DB to match targ
 
 codegen: ## Serverpod generate + build_runner (clinical app)
 	cd clinical_curator_server && serverpod generate
-	cd apps/clinical && dart run build_runner build --delete-conflicting-outputs
+	cd apps/clinical_legacy && dart run build_runner build --delete-conflicting-outputs
 
 # ─── Clinical app (apps/clinical) ─────────────────────────────────────────────
 
@@ -174,3 +174,8 @@ all: setup db-up ## Full setup: install deps, start DB, seed, start server
 	@echo "────────────────────────────────────────────"
 	@echo "   Run 'make app-web' to start the Flutter app"
 	@echo "   Run 'make status' to check services"
+
+# ─── Clinical app v2 guardrails ───────────────────────────────────────────────
+
+check-imports: ## Fail if apps/clinical imports shadcn or cc_core UI/theme
+	@! grep -rnE "shadcn_flutter|cc_core/(widgets|theme)/|cc_core/constants/app_(colors|radius|spacing)" apps/clinical/lib && echo "check-imports: OK"
