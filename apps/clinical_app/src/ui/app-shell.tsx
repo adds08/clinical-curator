@@ -4,10 +4,12 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAuth } from '@/auth/auth-context';
+import { useNotifications } from '@/fhir/alerts';
 import { shadow, Tk, TkText } from '@/theme/tokens';
 import { useLayout } from '@/theme/use-layout';
 
 import { Avatar, IconCircle, type IconName } from './kit';
+import { go } from './nav';
 
 type NavItem = { name: string; href: string; label: string; icon: IconName };
 
@@ -105,20 +107,21 @@ function Logo() {
 }
 
 function Actions({ compact }: { compact?: boolean }) {
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
+  const { unread } = useNotifications();
   const name = user?.displayName ?? 'Guest';
   return (
     <View style={styles.actions}>
-      <IconCircle icon="notifications-outline" label="Alerts" badge />
+      <IconCircle icon="notifications-outline" label="Alerts" badge={unread > 0} onPress={() => go('/alerts')} />
       <Pressable
-        accessibilityLabel="Sign out"
-        onPress={signOut}
+        accessibilityLabel="Profile"
+        onPress={() => go('/profile')}
         style={({ pressed }) => [styles.avatarChip, pressed && { opacity: 0.7 }]}>
         <Avatar name={name} size={32} />
         {!compact && (
           <View>
             <Text style={TkText.bodyMedium}>{name}</Text>
-            <Text style={TkText.meta}>Patient · Sign out</Text>
+            <Text style={TkText.meta}>Patient · Profile</Text>
           </View>
         )}
       </Pressable>

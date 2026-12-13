@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { Appointment, Observation, Practitioner, PractitionerRole } from '@medplum/fhirtypes';
 import { router } from 'expo-router';
+import { go } from '@/ui/nav';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -192,7 +193,7 @@ function Shortcuts() {
   return (
     <Card style={{ gap: Tk.s12, flex: 1 }}>
       <Text style={TkText.subtitle}>Quick actions</Text>
-      <PillButton label="Book an Appointment" icon="add" onPress={() => router.push('/appointments')} block />
+      <PillButton label="Book an Appointment" icon="add" onPress={() => go('/book')} block />
       <PillButton label="View Records" tone="light" icon="folder-open-outline" onPress={() => router.push('/records')} block />
     </Card>
   );

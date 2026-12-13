@@ -7,6 +7,7 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { useMedplum } from '@medplum/react-hooks';
 import { appointmentTone, formatDate, formatName, formatTime } from '@/fhir/format';
 import { Tk, TkText } from '@/theme/tokens';
+import { go } from '@/ui/nav';
 import { useLayout } from '@/theme/use-layout';
 import { Card, ErrorState, LoadingState, PillButton, ResourceTag, Screen, SectionHeader, StatusPill } from '@/ui/kit';
 
@@ -167,7 +168,7 @@ function DetailBody({ appointment }: { appointment: Appointment }) {
           label="Reschedule"
           icon="refresh"
           block
-          onPress={() => router.push(`/book?reschedule=${appointment.id}`)}
+          onPress={() => go(`/book?reschedule=${appointment.id}`)}
         />
       )}
     </>

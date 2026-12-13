@@ -202,15 +202,15 @@ Legend: ✅ done · 🟡 partial · ⬜ todo. Each row is one deliverable featur
 | P0 | Sign in / sign out / session restore | Patient (profile) | ✅ Medplum embedded login (PKCE), session restore via ExpoClientStorage |
 | P1 | Home: next Appointment, vitals, meds, allergies, quick actions | Appointment, Observation(vital-signs), MedicationRequest, AllergyIntolerance | ✅ live (compartment-scoped searches, loading/error/empty states) |
 | P2 | Appointments: Upcoming / Past / Cancelled, detail, cancel, reschedule | Appointment, Slot | ✅ live lists (paged), detail, cancel with reason; reschedule entry opens P3 (not built yet) |
-| P3 | Booking: search practitioner → pick Slot → confirm (type, reason) → success | PractitionerRole, Schedule, Slot, Appointment | ⬜ |
-| P4 | Records: Condition, Encounter, DiagnosticReport + lab Observations, Immunization, CarePlan; PDF export | as listed, DocumentReference | ⬜ |
-| P5 | Consent: grant/revoke practitioner access | Consent | ⬜ |
-| P6 | Health ID card + QR share | Patient.identifier | ⬜ |
-| P7 | Self-reported vitals | Observation (performer = Patient) | ⬜ |
-| P8 | Services: hospitals, pharmacy orders, lab booking, insurance, ambulance | Organization, HealthcareService, MedicationRequest, ServiceRequest, Coverage, Claim, Task | ⬜ |
-| P9 | Alerts & messages, refill request | Communication, CommunicationRequest | ⬜ |
-| P10 | Telemedicine: honest "not available" until video provider | Encounter(class=VR) | ⬜ |
-| P11 | Profile & settings (language, notifications) | Patient, user preferences | ⬜ |
+| P3 | Booking: search practitioner → pick Slot → confirm (type, reason) → success | PractitionerRole, Schedule, Slot, Appointment | ✅ practitioner search → day/Slot → confirm (type, reason) → success via `book-slot` Bot; reschedule = book new then cancel old |
+| P4 | Records: Condition, Encounter, DiagnosticReport + lab Observations, Immunization, CarePlan; PDF export | as listed, DocumentReference | ✅ 5 record lists + detail (DiagnosticReport shows its Observations), PDF via system print dialog (`expo-print`) |
+| P5 | Consent: grant/revoke practitioner access | Consent | ✅ grant/revoke Consent (active ↔ inactive). **Not enforced yet**: the practitioner AccessPolicy does not check Consent (Medplum policies cannot query Consent); needs a follow-up design |
+| P6 | Health ID card + QR share | Patient.identifier | ✅ Health ID card + QR (payload: health ID + Patient reference only) |
+| P7 | Self-reported vitals | Observation (performer = Patient) | ✅ 6 vitals (LOINC/UCUM), range-checked, performer = Patient |
+| P8 | Services: hospitals, pharmacy orders, lab booking, insurance, ambulance | Organization, HealthcareService, MedicationRequest, ServiceRequest, Coverage, Claim, Task | ✅ hub, hospitals, pharmacy (refill = CommunicationRequest), lab booking (ServiceRequest, intent proposal), insurance (Coverage/Claim + submit), ambulance (ServiceRequest → `ambulance-dispatch` Task, live) |
+| P9 | Alerts & messages, refill request | Communication, CommunicationRequest | ✅ alerts list, mark read (`received`), unread badge in shell; refill lives in Pharmacy; `notify` Bot (push only if the Patient has an Expo token — token registration in the app is **not built**) |
+| P10 | Telemedicine: honest "not available" until video provider | Encounter(class=VR) | ✅ honest "not available yet" + virtual Encounters (class VR) |
+| P11 | Profile & settings (language, notifications) | Patient, user preferences | ✅ edit phone/address/language on Patient; notification preferences stored on device; sign out |
 
 ```ts
 // P2 cancel
@@ -320,7 +320,8 @@ Schedule { actor:[Practitioner], planningHorizon } → Bot 'generate-slots' crea
   (arjun reading Patient/sunita → denied). Native sign-in **not verified** (no
   device/emulator in this environment) — web verified in headless Edge.
   Deviations found along the way are recorded in §10.
-- **Phase 2 — Patient app** P2 → P11 (each live on Medplum, mock store deleted after P2).
+- **Phase 2 — Patient app** ✅ P2 → P11 built on live Medplum data (typecheck + lint clean).
+  **Nothing in Phase 2 has been run against the stack** — see §10a items 17–21 for what is unverified.
 - **Phase 3 — Practitioner app** C1 → C10.
 - **Phase 4 — Admin console** A1 → A5.
 - **Phase 5 — Cutover**: delete `clinical_curator_server/`, `clinical_curator_client/`,
@@ -408,6 +409,21 @@ Schedule { actor:[Practitioner], planningHorizon } → Bot 'generate-slots' crea
     Subscriptions Appointment → `on-appointment-change`, Schedule → `generate-slots` and runs
     `generate-slots` once per Schedule (14 days). Patient AccessPolicy no longer allows
     creating/deleting Appointments (booking goes through the bot).
+
+17. **Typed routes**: new routes are navigated with `go()` (`src/ui/nav.ts`) because Expo
+    Router's generated route types only update when the dev server/export runs.
+18. **Bot calls from the patient app** look the Bot up by name (patient policy: `Bot` read-only
+    with code fields hidden), then `$execute`. Unverified: that Medplum lets a Patient execute
+    a Bot under that policy, and that `event.requester` is the Patient (book-slot depends on it).
+19. **Subscriptions** added: ServiceRequest (ambulance code) → `ambulance-dispatch`; Communication
+    (create only, via the `subscription-supported-interaction` extension) → `notify`.
+    Unverified against the server.
+20. **Seed 04-services.json**: Coverage, two Claims, Insurance Organization and two
+    Communications for arjun. Claim/Coverage shapes are unvalidated until setup runs.
+21. **Local code system** `urn:clinical-curator:service|ambulance` marks ambulance
+    ServiceRequests (no standard code was used for this).
+22. Profile edits do not refresh the cached session profile (the client's refresh is private);
+    other screens see the new values after the next sign-in.
 
 ## 11. References
 - Medplum docs: https://www.medplum.com/docs — full stack in Docker:

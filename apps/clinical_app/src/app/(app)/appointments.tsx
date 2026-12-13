@@ -7,7 +7,8 @@ import { useAppointments } from '@/fhir/appointments';
 import { appointmentTone, formatDate, formatName, formatTime, refId, specialtyOf } from '@/fhir/format';
 import { Tk, TkText } from '@/theme/tokens';
 import { useLayout } from '@/theme/use-layout';
-import { Card, EmptyState, ErrorState, LoadingState, ResourceTag, Screen, StatusPill } from '@/ui/kit';
+import { Card, EmptyState, ErrorState, LoadingState, PillButton, ResourceTag, Screen, StatusPill } from '@/ui/kit';
+import { go } from '@/ui/nav';
 import { Tabs } from '@/ui/tabs';
 
 /** P2 Appointments: Upcoming / Past / Cancelled lists over live FHIR Appointments. */
@@ -39,6 +40,7 @@ export default function AppointmentsScreen() {
         <Text style={compact ? TkText.displayCompact : TkText.display}>Appointments</Text>
         <ResourceTag name="Appointment" />
       </View>
+      <PillButton label="Book an Appointment" icon="add" tone="accent" onPress={() => go('/book')} />
       <Tabs
         tabs={[
           { key: 'upcoming', label: 'Upcoming', count: buckets.upcoming.length },
@@ -52,7 +54,7 @@ export default function AppointmentsScreen() {
         <EmptyState
           icon="calendar-outline"
           title={tab === 'upcoming' ? 'No upcoming Appointments' : `No ${tab} Appointments`}
-          body={tab === 'upcoming' ? 'Book one from the Services hub.' : undefined}
+          body={tab === 'upcoming' ? 'Use “Book an Appointment” above.' : undefined}
         />
       ) : (
         <View style={styles.list}>
