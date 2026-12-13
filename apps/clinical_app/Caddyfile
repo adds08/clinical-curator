@@ -1,0 +1,20 @@
+# Clinical Curator web — Caddy serves the Expo web export with SPA fallback.
+# /config.json is the runtime config written by the setup job (shared volume,
+# read-only); it lets the bundle pick up the ClientApplication id without a
+# rebuild when EXPO_PUBLIC_CLIENT_ID was empty at build time.
+
+:80 {
+	encode gzip
+
+	handle /config.json {
+		root * /runtime
+		file_server
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+		header /assets/* Cache-Control "public, max-age=31536000, immutable"
+	}
+}

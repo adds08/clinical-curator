@@ -7,13 +7,18 @@ import {
   Outfit_600SemiBold,
   useFonts,
 } from '@expo-google-fonts/outfit';
+import type { MedplumClient } from '@medplum/core';
+import { MedplumProvider } from '@medplum/react-hooks';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 import { AuthProvider, useAuth } from '@/auth/auth-context';
+import { resolveClientId } from '@/config';
+import { createMedplumClient } from '@/fhir/client';
 import { Tk } from '@/theme/tokens';
+import { ConfigError } from '@/ui/config-error';
 import { AppErrorBoundary } from '@/ui/error-boundary';
 
 SplashScreen.preventAutoHideAsync();
@@ -23,6 +28,9 @@ export const unstable_settings = {
   screenErrorBoundary: AppErrorBoundary,
 };
 
+const CONFIG_ERROR =
+  'No ClientApplication id was found. Start the stack with docker compose, then either set EXPO_PUBLIC_CLIENT_ID in apps/clinical_app/.env (printed by the setup job) or open the app through the docker web container.';
+
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
     Outfit_300Light,
@@ -30,18 +38,44 @@ export default function RootLayout() {
     Outfit_500Medium,
     Outfit_600SemiBold,
   });
+  const [medplum, setMedplum] = useState<MedplumClient | null>(null);
+  const [configError, setConfigError] = useState<string | null>(null);
 
   useEffect(() => {
     if (fontError) console.warn('[fonts] Outfit failed to load', fontError);
   }, [fontError]);
 
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const clientId = await resolveClientId();
+      if (cancelled) return;
+      if (!clientId) {
+        setConfigError(CONFIG_ERROR);
+        return;
+      }
+      setMedplum(createMedplumClient(clientId));
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (configError) SplashScreen.hideAsync();
+  }, [configError]);
+
   if (!fontsLoaded && !fontError) return null;
+  if (configError) return <ConfigError message={configError} />;
+  if (!medplum) return null;
 
   return (
-    <AuthProvider>
-      <StatusBar style="dark" />
-      <RootStack />
-    </AuthProvider>
+    <MedplumProvider medplum={medplum}>
+      <AuthProvider>
+        <StatusBar style="dark" />
+        <RootStack />
+      </AuthProvider>
+    </MedplumProvider>
   );
 }
 

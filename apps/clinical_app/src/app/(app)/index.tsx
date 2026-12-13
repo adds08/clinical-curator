@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import type { Appointment, Observation } from 'fhir/r4';
+import type { Appointment, Observation, Practitioner, PractitionerRole } from '@medplum/fhirtypes';
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { useAuth } from '@/auth/auth-context';
@@ -18,6 +19,8 @@ import { useLayout } from '@/theme/use-layout';
 import {
   Card,
   EmptyState,
+  ErrorState,
+  LoadingState,
   PillButton,
   ResourceTag,
   ResponsiveRow,
@@ -29,10 +32,31 @@ import {
 
 /** Patient home: next Appointment, vital-sign Observations, MedicationRequests, AllergyIntolerances. */
 export default function PatientHome() {
+  // Remounting the body refetches everything (retry after an error).
+  const [reloadKey, setReloadKey] = useState(0);
+  return <PatientHomeBody key={reloadKey} onRetry={() => setReloadKey((k) => k + 1)} />;
+}
+
+function PatientHomeBody({ onRetry }: { onRetry: () => void }) {
   const { user } = useAuth();
   const data = usePatientData();
   const { compact } = useLayout();
   const first = user?.displayName.split(' ')[0] ?? '';
+
+  if (data.loading) {
+    return (
+      <Screen>
+        <LoadingState label="Loading your record…" />
+      </Screen>
+    );
+  }
+  if (data.error) {
+    return (
+      <Screen>
+        <ErrorState message={data.error} onRetry={onRetry} />
+      </Screen>
+    );
+  }
 
   return (
     <Screen>
@@ -43,7 +67,11 @@ export default function PatientHome() {
 
       <ResponsiveRow>
         <View style={compact ? undefined : styles.main}>
-          <NextAppointment appointment={data.nextAppointment} />
+          <NextAppointment
+            appointment={data.nextAppointment}
+            practitioners={data.practitioners}
+            roles={data.practitionerRoles}
+          />
         </View>
         <View style={[styles.side, compact && styles.sideCompact]}>
           <Shortcuts />
@@ -91,11 +119,19 @@ export default function PatientHome() {
   );
 }
 
-function NextAppointment({ appointment }: { appointment?: Appointment }) {
+function NextAppointment({
+  appointment,
+  practitioners,
+  roles,
+}: {
+  appointment?: Appointment;
+  practitioners: Record<string, Practitioner>;
+  roles: PractitionerRole[];
+}) {
   if (!appointment) {
     return <EmptyState icon="calendar-outline" title="No upcoming Appointment" body="Book one with a Practitioner." />;
   }
-  const doc = practitionerOf(appointment);
+  const doc = practitionerOf(appointment, practitioners);
   return (
     <Card tone="accent" style={styles.hero} onPress={() => router.push('/appointments')}>
       <View style={styles.heroTop}>
@@ -109,7 +145,7 @@ function NextAppointment({ appointment }: { appointment?: Appointment }) {
       <View style={{ gap: 2 }}>
         <Text style={[TkText.bodyMedium, { color: Tk.onAccent }]}>{formatName(doc?.name)}</Text>
         <Text style={[TkText.meta, { color: Tk.onAccent, opacity: 0.85 }]}>
-          {[specialtyOf(doc?.id), appointment.serviceType?.[0]?.text, `${appointment.minutesDuration} min`]
+          {[specialtyOf(doc?.id, roles), appointment.serviceType?.[0]?.text, `${appointment.minutesDuration} min`]
             .filter(Boolean)
             .join(' · ')}
         </Text>

@@ -1,8 +1,13 @@
-import type { Appointment, HumanName, Observation, Practitioner, Reference } from 'fhir/r4';
+import type {
+  Appointment,
+  HumanName,
+  Observation,
+  Practitioner,
+  PractitionerRole,
+  Reference,
+} from '@medplum/fhirtypes';
 
 import type { StatusTone } from '@/ui/kit';
-
-import { practitionerRoles, practitioners } from './mock-data';
 
 export function formatName(name?: HumanName[]): string {
   const n = name?.find((x) => x.use === 'official') ?? name?.[0];
@@ -15,13 +20,24 @@ export function refId(ref?: Reference): string | undefined {
   return ref?.reference?.split('/')[1];
 }
 
-export function practitionerOf(appt: Appointment): Practitioner | undefined {
+/** Practitioner behind an appointment participant, from the fetched map. */
+export function practitionerOf(
+  appt: Appointment,
+  practitioners: Record<string, Practitioner>,
+): Practitioner | undefined {
   const ref = appt.participant.find((p) => p.actor?.reference?.startsWith('Practitioner/'))?.actor;
-  return practitioners.find((p) => p.id === refId(ref));
+  const id = refId(ref);
+  return id ? practitioners[id] : undefined;
 }
 
-export function specialtyOf(practitionerId?: string): string | undefined {
-  return practitionerRoles.find((r) => refId(r.practitioner) === practitionerId)?.specialty?.[0]?.text;
+/** Practitioner's specialty display text (coding display or plain text). */
+export function specialtyOf(
+  practitionerId: string | undefined,
+  roles: PractitionerRole[],
+): string | undefined {
+  const role = roles.find((r) => refId(r.practitioner) === practitionerId);
+  const specialty = role?.specialty?.[0];
+  return specialty?.coding?.[0]?.display ?? specialty?.text;
 }
 
 /** Appointment.status (FHIR R4 value set) → pill tone. */

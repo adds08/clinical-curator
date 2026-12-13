@@ -5,9 +5,14 @@ practitioner, iOS/Android/web), an admin console, and a self-hosted **Medplum**
 FHIR server. **This file is the only plan, spec and instruction set.** If code and
 this file disagree, fix one of them in the same change.
 
-> **Status (2026-12-13):** Phase 0 done (Expo app: login, shell, Patient Home on mock
-> FHIR data). Phase 1 (Medplum) not started. Serverpod server + Flutter admin are
-> legacy and will be deleted in Phase 5.
+> **Status (2026-12-13):** Phase 0 + Phase 1 done. The whole system runs from
+> `docker compose up -d --build`: Medplum 5.2.19 (server + admin app), Postgres 16,
+> Valkey, an idempotent `setup` job (project, users, AccessPolicies, seed, bots) and the
+> Expo web app on Caddy. Sign in at http://localhost:8080 as `arjun@example.com`
+> (patient), `arpan@example.com` (practitioner) or `admin@example.com` (admin),
+> password `password123`. Patient Home is live on Medplum; the patient AccessPolicy is
+> verified (cross-patient reads denied). Phase 2 (patient features) is next.
+> Serverpod server + Flutter admin are legacy and will be deleted in Phase 5.
 
 ---
 
@@ -56,14 +61,17 @@ apps/clinical_app/        Expo app (src/app = routes, src/ui = kit, src/theme = 
   Dockerfile              build stage: npx expo export -p web → Caddy serves dist/ (SPA fallback)
   AGENTS.md               Expo agent rules (generated; keep)
 medplum/
-  medplum.config.json     server config (DB, Redis, base URLs, vmcontext bots)
+  medplum.config.json     bot mapping (id → source/dist) consumed by the setup job.
+                          Server settings are MEDPLUM_* env vars in docker-compose.yml
+                          (the image runs `command: ['env']`, per Medplum's official
+                          full-stack file — it does not read a config file).
   setup/                  TS one-shot job (Dockerfile): wait for server → create Project,
                           ClientApplication, users, AccessPolicies, deploy Bots, load seed.
                           Idempotent (safe to re-run).
-  bots/                   one folder per Bot (TypeScript)
+  bots/                   one folder per Bot (TypeScript, compiled to CJS for vmcontext)
   access-policies/        AccessPolicy JSON per role
-  seed/                   FHIR transaction Bundles (demo data)
-  profiles/               Nepal StructureDefinitions / ValueSets
+  seed/                   FHIR transaction Bundles (demo data; {{ID:…}}/__REL:… tokens)
+  profiles/               Nepal StructureDefinitions / ValueSets (Phase 6)
 ```
 Legacy, deleted in Phase 5: `clinical_curator_server/`, `clinical_curator_client/`,
 `apps/admin/` (Flutter), `packages/*` (Dart), `Makefile`, `melos.yaml`, `pubspec.*`,
@@ -82,15 +90,24 @@ docker compose logs -f setup    # wait for "setup complete"
 | `web` | http://localhost:8080 | Clinical Curator app (patient, practitioner, admin) |
 | `medplum-server` | http://localhost:8103 | FHIR R4 API `/fhir/R4`, OAuth |
 | `medplum-app` | http://localhost:3000 | Medplum's built-in admin console |
-| `postgres` | localhost:5432 | database (volume `clinical-curator_pg`) |
-| `redis` | localhost:6379 | cache / job queue |
+| `postgres` | localhost:5432 | database (volume `cc_postgres_data`) |
+| `redis` | localhost:6379 | Valkey — cache / job queue (volume-less, like Medplum's file) |
+| `binary-init` | — | one-shot: fixes uid 1000 ownership of the binary-storage volume |
 | `setup` | — | one-shot provisioning, exits 0 |
+
+The `web` container also serves `/config.json` (from volume `cc_web_config`, written by
+`setup`): `{ medplumUrl, clientId }`. The app prefers the build-time
+`EXPO_PUBLIC_CLIENT_ID` and falls back to this at runtime, so a fresh
+`docker compose up -d --build` works without a second build step.
 
 Reset everything: `docker compose down -v && docker compose up -d --build`.
 
 Developing the app with hot reload (backend still in Docker):
 `cd apps/clinical_app && npm install && npx expo start` (w = web, QR = phone). Never set
-`CI=1` (disables reload); use `--clear` if the bundle looks stale.
+`CI=1` (disables reload); use `--clear` if the bundle looks stale. Dev mode needs
+`EXPO_PUBLIC_CLIENT_ID` in `apps/clinical_app/.env` (printed by `docker compose logs setup`,
+or the Medplum app under ClientApplications) because `/config.json` is not served by the
+dev server.
 
 Demo logins: `arjun@example.com` (patient), `arpan@example.com` (practitioner),
 `admin@example.com` (facility admin) — password `password123`. Medplum super-admin
@@ -104,7 +121,9 @@ credentials come from `.env`.
 2. **Expo APIs change every SDK** — check `~/.expo/agent-cli/docs` (`npx @expo/agent-cli docs:sync`)
    or docs.expo.dev for SDK 58 before using an API. Install with `npx expo install`.
 3. **FHIR terms in the UI** (Appointment, Observation, MedicationRequest, `status` codes as
-   in R4). Never invent resource fields; use `fhir/r4` types (`@types/fhir`).
+    in R4). Never invent resource fields; use the R4 types from `@medplum/fhirtypes`
+    (same R4 model as `fhir/r4`, but structurally compatible with what the Medplum SDK
+    returns — see §10).
 4. **Every screen works at 390px and 1280px.** Use `useLayout()` (`compact` < 768px).
 5. **Tokens only** in features: `Tk`, `TkText`, kit components. No raw colours/sizes.
    One `accent` card per screen; `dark` card only for AI.
@@ -129,32 +148,48 @@ credentials come from `.env`.
 | breakpoints | compact < 768 · wide ≥ 1180 · max content 1360 |
 
 Kit (`src/ui/kit.tsx`): `Screen`, `Card(tone)`, `PillButton`, `StatusPill`, `ResourceTag`,
-`SectionHeader`, `IconCircle`, `Avatar`, `EmptyState`, `ResponsiveRow`. Shell
-(`src/ui/app-shell.tsx`): ≥768 logo · centred pill nav · actions; <768 top bar + bottom tabs.
+`SectionHeader`, `IconCircle`, `Avatar`, `EmptyState`, `LoadingState`, `ErrorState`,
+`ResponsiveRow`. Shell (`src/ui/app-shell.tsx`): ≥768 logo · centred pill nav · actions;
+<768 top bar + bottom tabs.
 
-## 7. Data access pattern (pseudo code)
+## 7. Data access pattern (as built)
 
 ```ts
-// src/fhir/client.ts — one client for the whole app
-import '@medplum/expo-polyfills';                       // polyfillMedplumWebAPIs({ location: false }) with Expo Router
-const medplum = new MedplumClient({ baseUrl: ENV.MEDPLUM_URL, storage: new ExpoClientStorage() });
+// src/fhir/client.ts — one client for the whole app (created in _layout.tsx once
+// resolveClientId() found the ClientApplication id: build-time env, else /config.json)
+polyfillMedplumWebAPIs({ location: false });            // Expo Router needs the real location
+const medplum = new MedplumClient({ baseUrl, clientId, storage: new ExpoClientStorage() });
+initWebSocketManager(medplum);                          // FHIR subscriptions
+<MedplumProvider medplum={medplum}>                     // @medplum/react-hooks
 
-// sign in (PKCE / password grant per Phase 1 spike result)
-await medplum.signInWithRedirect() | medplum.startLogin({ email, password }) → processCode(code)
-const profile = medplum.getProfile();                   // Patient | Practitioner → role
+// sign in — embedded login (PKCE authorization_code) via the web ClientApplication
+const resp = await medplum.startLogin({ email, password, clientId });
+if (resp.code) await medplum.processCode(resp.code, { clientId });
+// role: profile.resourceType (Patient → patient, Practitioner → practitioner);
+// admin = own ProjectMembership.admin readable (only admins can read memberships;
+// Forbidden simply means "not admin"). Session user = { email, displayName, role, fhirRef, profile }.
 
-// read
-const appts = await medplum.searchResources('Appointment', {
-  patient: `Patient/${profile.id}`, date: `ge${today}`, _sort: 'date',
-});
-// write (optimistic concurrency)
-await medplum.updateResource({ ...appt, status: 'cancelled' });   // sends If-Match: W/"versionId"
+// read — hooks from @medplum/react-hooks
+const [appts, loading, outcome] = useSearchResources('Appointment', {});
+// No explicit subject filter: each role's AccessPolicy scopes searches
+// (patient policy: own compartment; practitioner: all clinical data).
+
+// write (optimistic concurrency — updateResource sends If-Match: W/"versionId")
+await medplum.updateResource({ ...appt, status: 'cancelled' });
+
 // live updates
 useSubscription('Appointment?patient=Patient/123', () => refetch());
+
+// bots (server-side): POST Bot/<id>/$execute with the JSON input as the body.
+// NOTE (Medplum 5.2.19): use medplum.post(url, body) — the 3rd argument is a
+// content-type string, not a headers object (the docs' headers example is stale).
 ```
-Hooks per feature: `usePatientHome()`, `useAppointments(filter)`, … each returns
-`{ data, loading, error, refetch }`. Mock store (`src/fhir/mock-data.ts`) implements
-the same hook signatures until Phase 1 lands, then is deleted.
+
+Feature hooks live in `src/fhir/` (e.g. `usePatientData()` returns
+`{ appointments, nextAppointment, observations, medicationRequests, allergyIntolerances,
+practitioners, practitionerRoles, loading, error }`). Every screen renders
+`LoadingState` / `ErrorState` (with retry via remount) / `EmptyState`. The old mock
+store (`src/fhir/mock-data.ts`) is deleted.
 
 ## 8. Features (spec + pseudo code)
 
@@ -164,8 +199,8 @@ Legend: ✅ done · 🟡 partial · ⬜ todo. Each row is one deliverable featur
 
 | # | Feature | FHIR | Status |
 |---|---|---|---|
-| P0 | Sign in / sign out / session restore | Patient (profile) | ✅ mock |
-| P1 | Home: next Appointment, vitals, meds, allergies, quick actions | Appointment, Observation(vital-signs), MedicationRequest, AllergyIntolerance | ✅ mock |
+| P0 | Sign in / sign out / session restore | Patient (profile) | ✅ Medplum embedded login (PKCE), session restore via ExpoClientStorage |
+| P1 | Home: next Appointment, vitals, meds, allergies, quick actions | Appointment, Observation(vital-signs), MedicationRequest, AllergyIntolerance | ✅ live (compartment-scoped searches, loading/error/empty states) |
 | P2 | Appointments: Upcoming / Past / Cancelled, detail, cancel, reschedule | Appointment, Slot | ⬜ |
 | P3 | Booking: search practitioner → pick Slot → confirm (type, reason) → success | PractitionerRole, Schedule, Slot, Appointment | ⬜ |
 | P4 | Records: Condition, Encounter, DiagnosticReport + lab Observations, Immunization, CarePlan; PDF export | as listed, DocumentReference | ⬜ |
@@ -276,13 +311,15 @@ Schedule { actor:[Practitioner], planningHorizon } → Bot 'generate-slots' crea
 - **Phase 0 — Expo foundations** ✅ scaffold, tokens, kit, responsive shell, mock auth, Patient Home,
   error boundary (SDK 58 `screenErrorBoundary`), `src/config.ts` (EXPO_PUBLIC_MEDPLUM_URL /
   EXPO_PUBLIC_CLIENT_ID).
-- **Phase 1 — Platform in Docker**: root `docker-compose.yml` (project `clinical-curator`)
-  with postgres, redis, medplum-server, medplum-app (from Medplum's official full-stack
-  file; vmcontext Bots enabled — verify against current docs), `setup` job (Project,
-  ClientApplication, users, AccessPolicies, Bots, seed Bundles), `web` (Expo export +
-  Caddy). Expo sign-in through Medplum; Patient Home live. Native sign-in checked if a
-  device/emulator exists, otherwise listed as not verified. If Medplum cannot work at
-  all → switch to HAPI FHIR + Keycloak and update this file.
+- **Phase 1 — Platform in Docker** ✅ root `docker-compose.yml` (project `clinical-curator`)
+  with postgres 16.16, Valkey 8.1.11, medplum-server/app 5.2.19 (Medplum's official
+  full-stack file; `command: ['env']`, vmcontext bots enabled), `setup` job (Project,
+  ClientApplication, users, AccessPolicies, Bots, seed Bundles — idempotent, exits 0),
+  `web` (Expo export + Caddy, SPA fallback, runtime `/config.json`). Expo sign-in via
+  Medplum embedded login (PKCE); Patient Home live; patient AccessPolicy verified
+  (arjun reading Patient/sunita → denied). Native sign-in **not verified** (no
+  device/emulator in this environment) — web verified in headless Edge.
+  Deviations found along the way are recorded in §10.
 - **Phase 2 — Patient app** P2 → P11 (each live on Medplum, mock store deleted after P2).
 - **Phase 3 — Practitioner app** C1 → C10.
 - **Phase 4 — Admin console** A1 → A5.
@@ -297,10 +334,65 @@ Schedule { actor:[Practitioner], planningHorizon } → Bot 'generate-slots' crea
   guides as a README section.
 
 ## 10. Open questions
+
 1. Hosting: cloud region vs on-prem per facility (Nepal data residency).
 2. AI provider + data-processing terms (pre-visit brief, transcription).
 3. Video provider for telemedicine.
-4. Phone sign-in flow: OAuth redirect (PKCE) vs email/password grant — decide in Phase 1.
+
+## 10a. Phase 1 decisions & deviations (verified against Medplum 5.2.19 / Expo SDK 58)
+
+1. **Sign-in flow**: embedded login — `startLogin({email, password, clientId})` +
+   `processCode(code)` (OAuth2 authorization_code + PKCE through the web
+   ClientApplication). The plain password grant does not exist; `/auth/login` without a
+   `clientId` cannot resolve project-scoped users.
+2. **Resource ids are UUIDs**: Medplum's `id` columns are Postgres `uuid`. Semantic ids
+   like `Patient/patient-arjun` are impossible, so seed resources carry a deterministic
+   UUIDv5 derived from their name (`{{ID:name}}` tokens, expanded by setup) and a
+   `urn:clinical-curator:seed|<name>` identifier used for idempotent `ifNoneExist`
+   conditional creates and lookups.
+3. **Seed idempotency**: all seed entries load as ONE transaction bundle with
+   `ifNoneExist` searches — re-runs resolve to existing resources ("All OK") instead of
+   duplicating; cross-file references resolve through `urn:uuid:` placeholders. Booked
+   appointments whose day has passed get their dates rolled forward by setup so the demo
+   always has upcoming appointments (user changes are never overwritten).
+4. **Goal.target.dueDate rejects full timestamps** (Medplum `due[x]` choice validation
+   bug: `2027-03-12T00:00:00Z` → "Invalid date format"; `2027-03-12` works). Seeds use
+   the `__RELD:<days>` date-only token for due dates. Goal also has no `goalDetail` in
+   Medplum's profile — targets use `measure` + `detailString`.
+5. **`@medplum/expo-polyfills@4.3.6`** (latest) declares a peer dep on
+   `@medplum/core@4.3.6`, but the app runs core 5.2.19 to match the server. Its use of
+   core (`ClientStorage`, `OperationOutcomeError`, types) is backward-compatible, so
+   `apps/clinical_app/.npmrc` sets `legacy-peer-deps=true`.
+6. **Types**: app code uses `@medplum/fhirtypes` (R4) instead of `fhir/r4`
+   (`@types/fhir`) — the two packages are structurally incompatible at the leaves
+   (e.g. `Extension.valueDataRequirement.type`), and the Medplum SDK returns
+   fhirtypes. Rule §5.3 updated accordingly.
+7. **`medplum.post(url, body, contentType?, options?)`** in core 5.2.19 — the 3rd arg is
+   a content-type string. The docs' `post(url, body, { headers: … })` example sets a
+   broken Content-Type and the server then sees an empty body (bots receive `input: {}`).
+   Always use the 2-arg form.
+8. **Bot deployment**: `Bot $init` (project admin) creates the Bot **and** its
+   ProjectMembership (bots cannot execute without one) and deploys `executableCode`
+   (`valueAttachment` with base64 CJS). vmcontext executes CommonJS with `require`
+   available, so bots are compiled to CJS at image build time and listed in
+   `medplum/medplum.config.json`.
+9. **Server configuration is env-based** (`command: ['env']` + `MEDPLUM_*`, per the
+   official full-stack file); array-valued settings (e.g. `MEDPLUM_DEFAULT_PROJECT_FEATURES`)
+   must be JSON. `medplum.config.json` is the bot mapping for the setup job, not server
+   config.
+10. **`binary-init` service**: the medplum-server image runs as uid 1000 but Docker
+    creates named-volume mount points as root; a one-shot chown keeps Binary storage
+    (bot code, uploads) writable and persistent.
+11. **Super-admin headless auth**: the server creates the super-admin user **and** a
+    ClientApplication from `MEDPLUM_DEFAULT_SUPER_ADMIN_CLIENT_ID/SECRET`; the setup job
+    uses OAuth2 client credentials with that pair. `GET/POST /admin/projects/:id` and
+    `/secrets` operate on the *token's* project (they ignore `:id`); only
+    `/client`, `/bot`, `/invite` honour the path id.
+12. **Windows dev note**: `npx expo install` fails on this machine (an extension-less
+    `npm` shim earlier on PATH breaks cross-spawn). Packages were installed with
+    `npm.cmd` at exact versions (core/fhirtypes/react-hooks 5.2.19, expo-polyfills
+    4.3.6, expo-crypto 58.0.9, expo-standard-web-crypto 58.0.7) and verified with
+    `npx expo install --check` ("Dependencies are up to date").
 
 ## 11. References
 - Medplum docs: https://www.medplum.com/docs — full stack in Docker:

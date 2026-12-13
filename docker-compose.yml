@@ -213,7 +213,9 @@ services:
     ports:
       - '${WEB_PORT:-8080}:80'
     volumes:
-      - cc_web_config:/config:ro
+      # Read-only runtime config from `setup` (served as /config.json by Caddy).
+      # Mounted at /runtime because the caddy image uses /config for itself.
+      - cc_web_config:/runtime:ro
     healthcheck:
       test: ['CMD-SHELL', 'wget -qO- http://localhost/ > /dev/null || exit 1']
       interval: 15s

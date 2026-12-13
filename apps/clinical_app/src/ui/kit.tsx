@@ -193,6 +193,27 @@ export function EmptyState({ icon, title, body }: { icon: IconName; title: strin
   );
 }
 
+/** Loading state for data-driven screens. */
+export function LoadingState({ label = 'Loading…' }: { label?: string }) {
+  return (
+    <View style={styles.loading}>
+      <ActivityIndicator color={Tk.accent} />
+      <Text style={TkText.meta}>{label}</Text>
+    </View>
+  );
+}
+
+/** Error state with an optional retry. */
+export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  return (
+    <Card style={styles.empty}>
+      <Ionicons name="alert-circle-outline" size={28} color={Tk.critical} />
+      <Text style={[TkText.subtitle, styles.center]}>{message}</Text>
+      {onRetry && <PillButton label="Try again" tone="light" onPress={onRetry} />}
+    </Card>
+  );
+}
+
 /** Wraps children in a row on wide screens, a column on phones. */
 export function ResponsiveRow({ children, gap = Tk.s16 }: { children: ReactNode; gap?: number }) {
   const { compact } = useLayout();
@@ -246,4 +267,5 @@ const styles = StyleSheet.create({
   },
   avatar: { backgroundColor: Tk.chip, alignItems: 'center', justifyContent: 'center' },
   empty: { alignItems: 'center', gap: Tk.s8, paddingVertical: Tk.s48 },
+  loading: { alignItems: 'center', gap: Tk.s8, paddingVertical: Tk.s48 },
 });
