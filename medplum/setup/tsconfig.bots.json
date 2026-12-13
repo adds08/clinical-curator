@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "dist/bots",
+    "rootDir": "../bots",
+    "paths": {
+      "@medplum/core": ["./node_modules/@medplum/core"],
+      "@medplum/fhirtypes": ["./node_modules/@medplum/fhirtypes"]
+    }
+  },
+  "include": ["../bots/**/*.ts"]
+}

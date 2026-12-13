@@ -1,0 +1,227 @@
+# Clinical Curator — the whole system in one project.
+#
+#   cp .env.example .env
+#   docker compose up -d --build
+#
+#   web            http://localhost:8080   Clinical Curator app (patient/practitioner/admin)
+#   medplum-server http://localhost:8103   FHIR R4 API + OAuth
+#   medplum-app    http://localhost:3000   Medplum admin console
+#   setup          one-shot: project, users, AccessPolicies, bots, seed. Exits 0.
+#
+# Based on Medplum's official full-stack compose file (pinned to 5.2.19),
+# plus the setup job and the Expo web export. The legacy Serverpod stack
+# lives in docker-compose.legacy.yaml (deleted in Phase 5).
+
+name: clinical-curator
+
+services:
+  postgres:
+    image: postgres:16.16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-medplum}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (see .env.example)}
+      POSTGRES_DB: ${POSTGRES_DB:-medplum}
+    # Same tuning Medplum's official full-stack file uses.
+    command:
+      - postgres
+      - -c
+      - listen_addresses=*
+      - -c
+      - statement_timeout=60000
+      - -c
+      - default_transaction_isolation=REPEATABLE READ
+      - -c
+      - shared_preload_libraries=pg_stat_statements,auto_explain
+    ports:
+      - '${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - cc_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-medplum}']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    # Valkey is the Redis-compatible datastore Medplum recommends for self-hosting.
+    image: valkey/valkey:8.1.11
+    restart: unless-stopped
+    command: valkey-server --requirepass ${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env (see .env.example)}
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    ports:
+      - '${REDIS_PORT:-6379}:6379'
+    healthcheck:
+      test: ['CMD-SHELL', 'valkey-cli -a "$$REDIS_PASSWORD" ping | grep -q PONG']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  medplum-server:
+    image: medplum/medplum-server:5.2.19
+    restart: unless-stopped
+    # "env" = load all settings from MEDPLUM_* environment variables (Medplum's
+    # official full-stack compose does the same; without it the server looks for
+    # medplum.config.json in its workdir).
+    command: ['env']
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - '${MEDPLUM_SERVER_PORT:-8103}:8103'
+    environment:
+      MEDPLUM_PORT: 8103
+      MEDPLUM_BASE_URL: ${MEDPLUM_BASE_URL:-http://localhost:8103/}
+      MEDPLUM_APP_BASE_URL: ${MEDPLUM_APP_BASE_URL:-http://localhost:3000/}
+      MEDPLUM_STORAGE_BASE_URL: ${MEDPLUM_BASE_URL:-http://localhost:8103/}storage/
+
+      MEDPLUM_DATABASE_HOST: postgres
+      MEDPLUM_DATABASE_PORT: 5432
+      MEDPLUM_DATABASE_DBNAME: ${POSTGRES_DB:-medplum}
+      MEDPLUM_DATABASE_USERNAME: ${POSTGRES_USER:-medplum}
+      MEDPLUM_DATABASE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+
+      MEDPLUM_REDIS_HOST: redis
+      MEDPLUM_REDIS_PORT: 6379
+      MEDPLUM_REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}
+
+      MEDPLUM_BINARY_STORAGE: file:./binary/
+      MEDPLUM_SUPPORT_EMAIL: '"Clinical Curator" <support@clinicalcurator.local>'
+      MEDPLUM_MAX_JSON_SIZE: 1mb
+      MEDPLUM_MAX_BATCH_SIZE: 50mb
+      MEDPLUM_SHUTDOWN_TIMEOUT_MILLISECONDS: 30000
+
+      # VM context bots (self-hosted): run bot code inside the server process.
+      MEDPLUM_VM_CONTEXT_BOTS_ENABLED: 'true'
+      MEDPLUM_DEFAULT_BOT_RUNTIME_VERSION: vmcontext
+      # New projects get these features by default (setup also patches them in).
+      # Array-valued MEDPLUM_* settings are parsed as JSON.
+      MEDPLUM_DEFAULT_PROJECT_FEATURES: '["bots","cron"]'
+
+      MEDPLUM_ALLOWED_ORIGINS: '*'
+      MEDPLUM_INTROSPECTION_ENABLED: 'true'
+
+      # Super admin created on first start; the client pair is how `setup` logs in.
+      MEDPLUM_DEFAULT_SUPER_ADMIN_EMAIL: ${MEDPLUM_SUPER_ADMIN_EMAIL:?Set MEDPLUM_SUPER_ADMIN_EMAIL in .env}
+      MEDPLUM_DEFAULT_SUPER_ADMIN_PASSWORD: ${MEDPLUM_SUPER_ADMIN_PASSWORD:?Set MEDPLUM_SUPER_ADMIN_PASSWORD in .env}
+      MEDPLUM_DEFAULT_SUPER_ADMIN_CLIENT_ID: ${MEDPLUM_SUPER_ADMIN_CLIENT_ID:?Set MEDPLUM_SUPER_ADMIN_CLIENT_ID in .env}
+      MEDPLUM_DEFAULT_SUPER_ADMIN_CLIENT_SECRET: ${MEDPLUM_SUPER_ADMIN_CLIENT_SECRET:?Set MEDPLUM_SUPER_ADMIN_CLIENT_SECRET in .env}
+    volumes:
+      # MEDPLUM_BINARY_STORAGE is file:./binary/ relative to the image WORKDIR /usr/src/medplum.
+      - cc_medplum_binary:/usr/src/medplum/binary
+    healthcheck:
+      # The image has no curl/wget; use Node's fetch (same as Medplum's official file).
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          'fetch("http://localhost:8103/healthcheck").then(r => r.json()).then(d => { if (!d.ok) process.exit(1); }).catch(() => { process.exit(1); })',
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 60s
+
+  medplum-app:
+    image: medplum/medplum-app:5.2.19
+    restart: unless-stopped
+    depends_on:
+      medplum-server:
+        condition: service_healthy
+    ports:
+      - '${MEDPLUM_APP_PORT:-3000}:3000'
+    healthcheck:
+      test: ['CMD', 'curl', '-sf', 'http://localhost:3000']
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # One-shot: the medplum-server runs as uid 1000 but Docker creates named
+  # volume mount points as root; Binary storage (bot code, uploads) needs it
+  # writable. Idempotent; exits 0.
+  binary-init:
+    image: node:22.24.0-alpine
+    restart: 'no'
+    command:
+      - node
+      - -e
+      - >-
+        require('fs').mkdirSync('/binary', { recursive: true });
+        require('child_process').execSync('chown -R 1000:1000 /binary');
+    volumes:
+      - cc_medplum_binary:/binary
+    healthcheck:
+      test: ['CMD-SHELL', 'test -w /binary || exit 1']
+      interval: 5s
+      timeout: 3s
+      retries: 1
+
+  # One-shot provisioning: Project, ClientApplications, AccessPolicies, users,
+  # seed data, bots. Idempotent — safe to re-run; exits 0 when done.
+  setup:
+    build:
+      context: ./medplum
+      dockerfile: setup/Dockerfile
+    image: clinical-curator-setup:local
+    restart: 'no'
+    depends_on:
+      medplum-server:
+        condition: service_healthy
+      binary-init:
+        condition: service_completed_successfully
+    environment:
+      # Docker-internal URL for the API; the app-facing URL goes in the web config.
+      MEDPLUM_BASE_URL: http://medplum-server:8103/
+      APP_MEDPLUM_URL: ${MEDPLUM_BASE_URL:-http://localhost:8103/}
+      APP_WEB_URL: http://localhost:${WEB_PORT:-8080}/
+      APP_DEV_WEB_URL: http://localhost:8081/
+      MEDPLUM_SUPER_ADMIN_CLIENT_ID: ${MEDPLUM_SUPER_ADMIN_CLIENT_ID:?Set MEDPLUM_SUPER_ADMIN_CLIENT_ID in .env}
+      MEDPLUM_SUPER_ADMIN_CLIENT_SECRET: ${MEDPLUM_SUPER_ADMIN_CLIENT_SECRET:?Set MEDPLUM_SUPER_ADMIN_CLIENT_SECRET in .env}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-password123}
+      AI_API_KEY: ${AI_API_KEY:-}
+      KHALTI_SECRET_KEY: ${KHALTI_SECRET_KEY:-}
+      ESEWA_SECRET_KEY: ${ESEWA_SECRET_KEY:-}
+    volumes:
+      # Shared with `web`: setup writes web-config/config.json (runtime clientId).
+      - cc_web_config:/config
+    healthcheck:
+      # One-shot job: the check passes while it runs and the container then exits 0.
+      test: ['CMD-SHELL', 'test -f /tmp/setup-status || exit 1']
+      interval: 5s
+      timeout: 3s
+      retries: 1
+
+  web:
+    build:
+      context: ./apps/clinical_app
+      dockerfile: Dockerfile
+      args:
+        EXPO_PUBLIC_MEDPLUM_URL: ${MEDPLUM_BASE_URL:-http://localhost:8103/}
+        EXPO_PUBLIC_CLIENT_ID: ${EXPO_PUBLIC_CLIENT_ID:-}
+    image: clinical-curator-web:local
+    restart: unless-stopped
+    depends_on:
+      medplum-server:
+        condition: service_healthy
+      setup:
+        condition: service_completed_successfully
+    ports:
+      - '${WEB_PORT:-8080}:80'
+    volumes:
+      - cc_web_config:/config:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://localhost/ > /dev/null || exit 1']
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  cc_postgres_data:
+  cc_medplum_binary:
+  cc_web_config:

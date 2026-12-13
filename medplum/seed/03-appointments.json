@@ -1,0 +1,665 @@
+{
+  "resourceType": "Bundle",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:{{ID:appt-arjun-cardio-past}}",
+      "resource": {
+        "resourceType": "Appointment",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "appt-arjun-cardio-past"
+          }
+        ],
+        "status": "completed",
+        "serviceType": [
+          {
+            "text": "Cardiology"
+          }
+        ],
+        "appointmentType": {
+          "text": "OPD"
+        },
+        "start": "__REL:-14:9:0",
+        "end": "__REL:-14:9:30",
+        "minutesDuration": 30,
+        "comment": "Routine cardiology checkup, lipid panel review",
+        "participant": [
+          {
+            "actor": {
+              "reference": "urn:uuid:{{ID:patient-arjun}}"
+            },
+            "status": "accepted"
+          },
+          {
+            "actor": {
+              "reference": "urn:uuid:{{ID:practitioner-arpan}}"
+            },
+            "status": "accepted"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Appointment",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|appt-arjun-cardio-past"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:appt-sunita-htn-past}}",
+      "resource": {
+        "resourceType": "Appointment",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "appt-sunita-htn-past"
+          }
+        ],
+        "status": "completed",
+        "serviceType": [
+          {
+            "text": "Internal Medicine"
+          }
+        ],
+        "appointmentType": {
+          "text": "OPD"
+        },
+        "start": "__REL:-10:10:0",
+        "end": "__REL:-10:10:30",
+        "minutesDuration": 30,
+        "comment": "Hypertension follow-up, medication adjustment",
+        "participant": [
+          {
+            "actor": {
+              "reference": "urn:uuid:{{ID:patient-sunita}}"
+            },
+            "status": "accepted"
+          },
+          {
+            "actor": {
+              "reference": "urn:uuid:{{ID:practitioner-elena}}"
+            },
+            "status": "accepted"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Appointment",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|appt-sunita-htn-past"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:appt-krishna-diab-past}}",
+      "resource": {
+        "resourceType": "Appointment",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "appt-krishna-diab-past"
+          }
+        ],
+        "status": "completed",
+        "serviceType": [
+          {
+            "text": "Internal Medicine"
+          }
+        ],
+        "appointmentType": {
+          "text": "OPD"
+        },
+        "start": "__REL:-4:9:0",
+        "end": "__REL:-4:9:30",
+        "minutesDuration": 30,
+        "comment": "Diabetes management review, HbA1c follow-up",
+        "participant": [
+          {
+            "actor": {
+              "reference": "urn:uuid:{{ID:patient-krishna}}"
+            },
+            "status": "accepted"
+          },
+          {
+            "actor": {
+              "reference": "urn:uuid:{{ID:practitioner-elena}}"
+            },
+            "status": "accepted"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Appointment",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|appt-krishna-diab-past"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:appt-maya-copd-emer}}",
+      "resource": {
+        "resourceType": "Appointment",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "appt-maya-copd-emer"
+          }
+        ],
+        "status": "completed",
+        "serviceType": [
+          {
+            "text": "Pulmonology"
+          }
+        ],
+        "appointmentType": {
+          "text": "Emergency"
+        },
+        "start": "__REL:-2:8:0",
+        "end": "__REL:-2:9:0",
+        "minutesDuration": 60,
+        "comment": "COPD exacerbation emergency visit",
+        "participant": [
+          {
+            "actor": {
+              "reference": "urn:uuid:{{ID:patient-maya}}"
+            },
+            "status": "accepted"
+          },
+          {
+            "actor": {
+              "reference": "urn:uuid:{{ID:practitioner-arpan}}"
+            },
+            "status": "accepted"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Appointment",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|appt-maya-copd-emer"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:appt-sita-physical-past}}",
+      "resource": {
+        "resourceType": "Appointment",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "appt-sita-physical-past"
+          }
+        ],
+        "status": "completed",
+        "serviceType": [
+          {
+            "text": "Internal Medicine"
+          }
+        ],
+        "appointmentType": {
+          "text": "OPD"
+        },
+        "start": "__REL:-6:11:0",
+        "end": "__REL:-6:11:45",
+        "minutesDuration": 45,
+        "comment": "Annual physical examination",
+        "participant": [
+          {
+            "actor": {
+              "reference": "urn:uuid:{{ID:patient-sita}}"
+            },
+            "status": "accepted"
+          },
+          {
+            "actor": {
+              "reference": "urn:uuid:{{ID:practitioner-elena}}"
+            },
+            "status": "accepted"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Appointment",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|appt-sita-physical-past"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:appt-deepak-noshow}}",
+      "resource": {
+        "resourceType": "Appointment",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "appt-deepak-noshow"
+          }
+        ],
+        "status": "noshow",
+        "serviceType": [
+          {
+            "text": "Psychiatry"
+          }
+        ],
+        "appointmentType": {
+          "text": "OPD"
+        },
+        "start": "__REL:-7:14:0",
+        "end": "__REL:-7:14:50",
+        "minutesDuration": 50,
+        "comment": "Initial psychiatric evaluation - patient did not attend",
+        "participant": [
+          {
+            "actor": {
+              "reference": "urn:uuid:{{ID:patient-deepak}}"
+            },
+            "status": "accepted"
+          },
+          {
+            "actor": {
+              "reference": "urn:uuid:{{ID:practitioner-rajesh}}"
+            },
+            "status": "accepted"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Appointment",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|appt-deepak-noshow"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:appt-ram-cancelled}}",
+      "resource": {
+        "resourceType": "Appointment",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "appt-ram-cancelled"
+          }
+        ],
+        "status": "cancelled",
+        "serviceType": [
+          {
+            "text": "Orthopedics"
+          }
+        ],
+        "appointmentType": {
+          "text": "OPD"
+        },
+        "start": "__REL:-1:10:0",
+        "end": "__REL:-1:10:30",
+        "minutesDuration": 30,
+        "comment": "Knee pain consultation - cancelled by patient",
+        "participant": [
+          {
+            "actor": {
+              "reference": "urn:uuid:{{ID:patient-ram}}"
+            },
+            "status": "accepted"
+          },
+          {
+            "actor": {
+              "reference": "urn:uuid:{{ID:practitioner-bikesh}}"
+            },
+            "status": "accepted"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Appointment",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|appt-ram-cancelled"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:appt-arjun-cardio-upcoming}}",
+      "resource": {
+        "resourceType": "Appointment",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "appt-arjun-cardio-upcoming"
+          }
+        ],
+        "status": "booked",
+        "serviceType": [
+          {
+            "text": "Cardiology"
+          }
+        ],
+        "appointmentType": {
+          "text": "OPD"
+        },
+        "start": "__REL:1:9:0",
+        "end": "__REL:1:9:30",
+        "minutesDuration": 30,
+        "comment": "Follow-up: medication review and ECG",
+        "participant": [
+          {
+            "actor": {
+              "reference": "urn:uuid:{{ID:patient-arjun}}"
+            },
+            "status": "accepted"
+          },
+          {
+            "actor": {
+              "reference": "urn:uuid:{{ID:practitioner-arpan}}"
+            },
+            "status": "accepted"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Appointment",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|appt-arjun-cardio-upcoming"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:appt-sunita-bp-upcoming}}",
+      "resource": {
+        "resourceType": "Appointment",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "appt-sunita-bp-upcoming"
+          }
+        ],
+        "status": "booked",
+        "serviceType": [
+          {
+            "text": "Internal Medicine"
+          }
+        ],
+        "appointmentType": {
+          "text": "OPD"
+        },
+        "start": "__REL:2:10:0",
+        "end": "__REL:2:10:30",
+        "minutesDuration": 30,
+        "comment": "Blood pressure monitoring follow-up",
+        "participant": [
+          {
+            "actor": {
+              "reference": "urn:uuid:{{ID:patient-sunita}}"
+            },
+            "status": "accepted"
+          },
+          {
+            "actor": {
+              "reference": "urn:uuid:{{ID:practitioner-elena}}"
+            },
+            "status": "accepted"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Appointment",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|appt-sunita-bp-upcoming"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:appt-priya-prenatal-upcoming}}",
+      "resource": {
+        "resourceType": "Appointment",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "appt-priya-prenatal-upcoming"
+          }
+        ],
+        "status": "booked",
+        "serviceType": [
+          {
+            "text": "OB/GYN"
+          }
+        ],
+        "appointmentType": {
+          "text": "OPD"
+        },
+        "start": "__REL:3:11:0",
+        "end": "__REL:3:11:40",
+        "minutesDuration": 40,
+        "comment": "32-week prenatal checkup",
+        "participant": [
+          {
+            "actor": {
+              "reference": "urn:uuid:{{ID:patient-priya}}"
+            },
+            "status": "accepted"
+          },
+          {
+            "actor": {
+              "reference": "urn:uuid:{{ID:practitioner-nisha}}"
+            },
+            "status": "accepted"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Appointment",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|appt-priya-prenatal-upcoming"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:appt-krishna-tele-upcoming}}",
+      "resource": {
+        "resourceType": "Appointment",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "appt-krishna-tele-upcoming"
+          }
+        ],
+        "status": "booked",
+        "serviceType": [
+          {
+            "text": "Internal Medicine"
+          }
+        ],
+        "appointmentType": {
+          "text": "Telemedicine"
+        },
+        "start": "__REL:5:14:0",
+        "end": "__REL:5:14:20",
+        "minutesDuration": 20,
+        "comment": "Virtual diabetes follow-up",
+        "participant": [
+          {
+            "actor": {
+              "reference": "urn:uuid:{{ID:patient-krishna}}"
+            },
+            "status": "accepted"
+          },
+          {
+            "actor": {
+              "reference": "urn:uuid:{{ID:practitioner-elena}}"
+            },
+            "status": "accepted"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Appointment",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|appt-krishna-tele-upcoming"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:appt-ram-knee-upcoming}}",
+      "resource": {
+        "resourceType": "Appointment",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "appt-ram-knee-upcoming"
+          }
+        ],
+        "status": "booked",
+        "serviceType": [
+          {
+            "text": "Orthopedics"
+          }
+        ],
+        "appointmentType": {
+          "text": "OPD"
+        },
+        "start": "__REL:4:10:0",
+        "end": "__REL:4:10:30",
+        "minutesDuration": 30,
+        "comment": "Knee pain evaluation and X-ray review",
+        "participant": [
+          {
+            "actor": {
+              "reference": "urn:uuid:{{ID:patient-ram}}"
+            },
+            "status": "accepted"
+          },
+          {
+            "actor": {
+              "reference": "urn:uuid:{{ID:practitioner-bikesh}}"
+            },
+            "status": "accepted"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Appointment",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|appt-ram-knee-upcoming"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:appt-deepak-psych-upcoming}}",
+      "resource": {
+        "resourceType": "Appointment",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "appt-deepak-psych-upcoming"
+          }
+        ],
+        "status": "booked",
+        "serviceType": [
+          {
+            "text": "Psychiatry"
+          }
+        ],
+        "appointmentType": {
+          "text": "OPD"
+        },
+        "start": "__REL:7:14:0",
+        "end": "__REL:7:14:50",
+        "minutesDuration": 50,
+        "comment": "Rescheduled initial psychiatric evaluation",
+        "participant": [
+          {
+            "actor": {
+              "reference": "urn:uuid:{{ID:patient-deepak}}"
+            },
+            "status": "accepted"
+          },
+          {
+            "actor": {
+              "reference": "urn:uuid:{{ID:practitioner-rajesh}}"
+            },
+            "status": "accepted"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Appointment",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|appt-deepak-psych-upcoming"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:appt-sita-vaccine-upcoming}}",
+      "resource": {
+        "resourceType": "Appointment",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "appt-sita-vaccine-upcoming"
+          }
+        ],
+        "status": "booked",
+        "serviceType": [
+          {
+            "text": "Pediatrics"
+          }
+        ],
+        "appointmentType": {
+          "text": "OPD"
+        },
+        "start": "__REL:8:10:0",
+        "end": "__REL:8:10:30",
+        "minutesDuration": 30,
+        "comment": "Child vaccination consultation",
+        "participant": [
+          {
+            "actor": {
+              "reference": "urn:uuid:{{ID:patient-sita}}"
+            },
+            "status": "accepted"
+          },
+          {
+            "actor": {
+              "reference": "urn:uuid:{{ID:practitioner-suman}}"
+            },
+            "status": "accepted"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Appointment",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|appt-sita-vaccine-upcoming"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:appt-maya-copd-upcoming}}",
+      "resource": {
+        "resourceType": "Appointment",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "appt-maya-copd-upcoming"
+          }
+        ],
+        "status": "booked",
+        "serviceType": [
+          {
+            "text": "Pulmonology"
+          }
+        ],
+        "appointmentType": {
+          "text": "OPD"
+        },
+        "start": "__REL:10:9:0",
+        "end": "__REL:10:9:30",
+        "minutesDuration": 30,
+        "comment": "COPD post-exacerbation follow-up",
+        "participant": [
+          {
+            "actor": {
+              "reference": "urn:uuid:{{ID:patient-maya}}"
+            },
+            "status": "accepted"
+          },
+          {
+            "actor": {
+              "reference": "urn:uuid:{{ID:practitioner-arpan}}"
+            },
+            "status": "accepted"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Appointment",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|appt-maya-copd-upcoming"
+      }
+    }
+  ]
+}

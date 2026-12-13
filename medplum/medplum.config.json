@@ -1,0 +1,11 @@
+{
+  "name": "clinical-curator",
+  "description": "Clinical Curator Medplum bots. Deployed by the one-shot setup job onto the vmcontext runtime (MEDPLUM_VM_CONTEXT_BOTS_ENABLED). source = TypeScript source in this repo, dist = compiled CommonJS output (bots run as CJS inside the server's VM context).",
+  "bots": [
+    {
+      "id": "book-slot",
+      "source": "bots/book-slot/index.ts",
+      "dist": "dist/bots/book-slot/index.js"
+    }
+  ]
+}

@@ -1,0 +1,2025 @@
+{
+  "resourceType": "Bundle",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:{{ID:org-bir-hospital}}",
+      "resource": {
+        "resourceType": "Organization",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "org-bir-hospital"
+          }
+        ],
+        "active": true,
+        "name": "Bir Hospital",
+        "type": [
+          {
+            "text": "Hospital"
+          }
+        ],
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "+977-1-4221119"
+          }
+        ],
+        "address": [
+          {
+            "line": [
+              "Mahaboudha"
+            ],
+            "city": "Kathmandu",
+            "country": "NP"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Organization",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|org-bir-hospital"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:org-tuth}}",
+      "resource": {
+        "resourceType": "Organization",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "org-tuth"
+          }
+        ],
+        "active": true,
+        "name": "Tribhuvan University Teaching Hospital",
+        "type": [
+          {
+            "text": "Hospital"
+          }
+        ],
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "+977-1-4412303"
+          }
+        ],
+        "address": [
+          {
+            "line": [
+              "Maharajgunj"
+            ],
+            "city": "Kathmandu",
+            "country": "NP"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Organization",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|org-tuth"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:org-patan-hospital}}",
+      "resource": {
+        "resourceType": "Organization",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "org-patan-hospital"
+          }
+        ],
+        "active": true,
+        "name": "Patan Hospital",
+        "type": [
+          {
+            "text": "Hospital"
+          }
+        ],
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "+977-1-5522266"
+          }
+        ],
+        "address": [
+          {
+            "line": [
+              "Lagankhel"
+            ],
+            "city": "Lalitpur",
+            "country": "NP"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Organization",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|org-patan-hospital"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:org-grande-hospital}}",
+      "resource": {
+        "resourceType": "Organization",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "org-grande-hospital"
+          }
+        ],
+        "active": true,
+        "name": "Grande International Hospital",
+        "type": [
+          {
+            "text": "Hospital"
+          }
+        ],
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "+977-1-5159266"
+          }
+        ],
+        "address": [
+          {
+            "line": [
+              "Dhapasi"
+            ],
+            "city": "Kathmandu",
+            "country": "NP"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Organization",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|org-grande-hospital"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:org-norvic}}",
+      "resource": {
+        "resourceType": "Organization",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "org-norvic"
+          }
+        ],
+        "active": true,
+        "name": "Norvic International Hospital",
+        "type": [
+          {
+            "text": "Hospital"
+          }
+        ],
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "+977-1-4258554"
+          }
+        ],
+        "address": [
+          {
+            "line": [
+              "Thapathali"
+            ],
+            "city": "Kathmandu",
+            "country": "NP"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Organization",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|org-norvic"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:org-nepal-mediciti}}",
+      "resource": {
+        "resourceType": "Organization",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "org-nepal-mediciti"
+          }
+        ],
+        "active": true,
+        "name": "Nepal Mediciti",
+        "type": [
+          {
+            "text": "Hospital"
+          }
+        ],
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "+977-1-4217766"
+          }
+        ],
+        "address": [
+          {
+            "line": [
+              "Bhaisepati"
+            ],
+            "city": "Lalitpur",
+            "country": "NP"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Organization",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|org-nepal-mediciti"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:org-om-pharmacy}}",
+      "resource": {
+        "resourceType": "Organization",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "org-om-pharmacy"
+          }
+        ],
+        "active": true,
+        "name": "Om Pharmacy",
+        "type": [
+          {
+            "text": "Pharmacy"
+          }
+        ],
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "+977-1-4222456"
+          }
+        ],
+        "address": [
+          {
+            "line": [
+              "New Road"
+            ],
+            "city": "Kathmandu",
+            "country": "NP"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Organization",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|org-om-pharmacy"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:org-kathmandu-pharmacy}}",
+      "resource": {
+        "resourceType": "Organization",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "org-kathmandu-pharmacy"
+          }
+        ],
+        "active": true,
+        "name": "Kathmandu Pharmacy",
+        "type": [
+          {
+            "text": "Pharmacy"
+          }
+        ],
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "+977-1-4411234"
+          }
+        ],
+        "address": [
+          {
+            "line": [
+              "Putalisadak"
+            ],
+            "city": "Kathmandu",
+            "country": "NP"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Organization",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|org-kathmandu-pharmacy"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:org-life-care-pharmacy}}",
+      "resource": {
+        "resourceType": "Organization",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "org-life-care-pharmacy"
+          }
+        ],
+        "active": true,
+        "name": "Life Care Pharmacy",
+        "type": [
+          {
+            "text": "Pharmacy"
+          }
+        ],
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "+977-1-4415678"
+          }
+        ],
+        "address": [
+          {
+            "line": [
+              "Baluwatar"
+            ],
+            "city": "Kathmandu",
+            "country": "NP"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Organization",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|org-life-care-pharmacy"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:org-nepal-medicos}}",
+      "resource": {
+        "resourceType": "Organization",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "org-nepal-medicos"
+          }
+        ],
+        "active": true,
+        "name": "Nepal Medicos",
+        "type": [
+          {
+            "text": "Pharmacy"
+          }
+        ],
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "+977-1-4225566"
+          }
+        ],
+        "address": [
+          {
+            "line": [
+              "Jamal"
+            ],
+            "city": "Kathmandu",
+            "country": "NP"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Organization",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|org-nepal-medicos"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:org-city-pharmacy}}",
+      "resource": {
+        "resourceType": "Organization",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "org-city-pharmacy"
+          }
+        ],
+        "active": true,
+        "name": "City Pharmacy",
+        "type": [
+          {
+            "text": "Pharmacy"
+          }
+        ],
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "+977-1-4412900"
+          }
+        ],
+        "address": [
+          {
+            "line": [
+              "Maharajgunj"
+            ],
+            "city": "Kathmandu",
+            "country": "NP"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Organization",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|org-city-pharmacy"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:loc-bir-er}}",
+      "resource": {
+        "resourceType": "Location",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "loc-bir-er"
+          }
+        ],
+        "status": "active",
+        "name": "Emergency Room",
+        "description": "Bir Hospital Emergency Department",
+        "physicalType": {
+          "text": "Wing"
+        },
+        "managingOrganization": {
+          "reference": "urn:uuid:{{ID:org-bir-hospital}}"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Location",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|loc-bir-er"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:loc-bir-icu}}",
+      "resource": {
+        "resourceType": "Location",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "loc-bir-icu"
+          }
+        ],
+        "status": "active",
+        "name": "Intensive Care Unit",
+        "description": "Bir Hospital ICU — 12 beds",
+        "physicalType": {
+          "text": "Wing"
+        },
+        "managingOrganization": {
+          "reference": "urn:uuid:{{ID:org-bir-hospital}}"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Location",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|loc-bir-icu"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:loc-bir-opd}}",
+      "resource": {
+        "resourceType": "Location",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "loc-bir-opd"
+          }
+        ],
+        "status": "active",
+        "name": "Outpatient Department",
+        "description": "Bir Hospital OPD — Ground Floor",
+        "physicalType": {
+          "text": "Wing"
+        },
+        "managingOrganization": {
+          "reference": "urn:uuid:{{ID:org-bir-hospital}}"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Location",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|loc-bir-opd"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:loc-patan-er}}",
+      "resource": {
+        "resourceType": "Location",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "loc-patan-er"
+          }
+        ],
+        "status": "active",
+        "name": "Emergency Room",
+        "description": "Patan Hospital Emergency Department",
+        "physicalType": {
+          "text": "Wing"
+        },
+        "managingOrganization": {
+          "reference": "urn:uuid:{{ID:org-patan-hospital}}"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Location",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|loc-patan-er"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:loc-patan-lab}}",
+      "resource": {
+        "resourceType": "Location",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "loc-patan-lab"
+          }
+        ],
+        "status": "active",
+        "name": "Pathology Laboratory",
+        "description": "Patan Hospital Laboratory — 2nd Floor",
+        "physicalType": {
+          "text": "Area"
+        },
+        "managingOrganization": {
+          "reference": "urn:uuid:{{ID:org-patan-hospital}}"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Location",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|loc-patan-lab"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:loc-grande-radiology}}",
+      "resource": {
+        "resourceType": "Location",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "loc-grande-radiology"
+          }
+        ],
+        "status": "active",
+        "name": "Radiology Department",
+        "description": "Grande International Hospital — CT, MRI, X-Ray",
+        "physicalType": {
+          "text": "Area"
+        },
+        "managingOrganization": {
+          "reference": "urn:uuid:{{ID:org-grande-hospital}}"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Location",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|loc-grande-radiology"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:hs-bir-emergency}}",
+      "resource": {
+        "resourceType": "HealthcareService",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "hs-bir-emergency"
+          }
+        ],
+        "active": true,
+        "providedBy": {
+          "reference": "urn:uuid:{{ID:org-bir-hospital}}"
+        },
+        "name": "Emergency Services",
+        "specialty": [
+          {
+            "text": "Emergency Medicine"
+          }
+        ],
+        "location": [
+          {
+            "reference": "urn:uuid:{{ID:loc-bir-er}}"
+          }
+        ],
+        "comment": "24/7 emergency care"
+      },
+      "request": {
+        "method": "POST",
+        "url": "HealthcareService",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|hs-bir-emergency"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:hs-bir-cardiology}}",
+      "resource": {
+        "resourceType": "HealthcareService",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "hs-bir-cardiology"
+          }
+        ],
+        "active": true,
+        "providedBy": {
+          "reference": "urn:uuid:{{ID:org-bir-hospital}}"
+        },
+        "name": "Cardiology OPD",
+        "specialty": [
+          {
+            "text": "Cardiology"
+          }
+        ],
+        "location": [
+          {
+            "reference": "urn:uuid:{{ID:loc-bir-opd}}"
+          }
+        ],
+        "comment": "Sun-Fri 09:00-16:00"
+      },
+      "request": {
+        "method": "POST",
+        "url": "HealthcareService",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|hs-bir-cardiology"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:hs-patan-lab}}",
+      "resource": {
+        "resourceType": "HealthcareService",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "hs-patan-lab"
+          }
+        ],
+        "active": true,
+        "providedBy": {
+          "reference": "urn:uuid:{{ID:org-patan-hospital}}"
+        },
+        "name": "Pathology & Lab Services",
+        "specialty": [
+          {
+            "text": "Pathology"
+          }
+        ],
+        "location": [
+          {
+            "reference": "urn:uuid:{{ID:loc-patan-lab}}"
+          }
+        ],
+        "comment": "Sun-Fri 07:00-18:00, Sat 07:00-12:00"
+      },
+      "request": {
+        "method": "POST",
+        "url": "HealthcareService",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|hs-patan-lab"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:hs-grande-radiology}}",
+      "resource": {
+        "resourceType": "HealthcareService",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "hs-grande-radiology"
+          }
+        ],
+        "active": true,
+        "providedBy": {
+          "reference": "urn:uuid:{{ID:org-grande-hospital}}"
+        },
+        "name": "Radiology & Imaging",
+        "specialty": [
+          {
+            "text": "Radiology"
+          }
+        ],
+        "location": [
+          {
+            "reference": "urn:uuid:{{ID:loc-grande-radiology}}"
+          }
+        ],
+        "comment": "CT, MRI, X-Ray, Ultrasound — 24/7"
+      },
+      "request": {
+        "method": "POST",
+        "url": "HealthcareService",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|hs-grande-radiology"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:practitioner-arpan}}",
+      "resource": {
+        "resourceType": "Practitioner",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "practitioner-arpan"
+          },
+          {
+            "system": "urn:clinical-curator:nmc",
+            "value": "NMC-12345"
+          }
+        ],
+        "active": true,
+        "name": [
+          {
+            "prefix": [
+              "Dr."
+            ],
+            "given": [
+              "Arpan",
+              "K."
+            ],
+            "family": "Sharma"
+          }
+        ],
+        "qualification": [
+          {
+            "identifier": [
+              {
+                "system": "urn:clinical-curator:nmc",
+                "value": "NMC-12345"
+              }
+            ],
+            "code": {
+              "text": "Cardiology"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Practitioner",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|practitioner-arpan"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:practitioner-elena}}",
+      "resource": {
+        "resourceType": "Practitioner",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "practitioner-elena"
+          },
+          {
+            "system": "urn:clinical-curator:nmc",
+            "value": "NMC-67890"
+          }
+        ],
+        "active": true,
+        "name": [
+          {
+            "prefix": [
+              "Dr."
+            ],
+            "given": [
+              "Elena"
+            ],
+            "family": "Vance"
+          }
+        ],
+        "qualification": [
+          {
+            "identifier": [
+              {
+                "system": "urn:clinical-curator:nmc",
+                "value": "NMC-67890"
+              }
+            ],
+            "code": {
+              "text": "Internal Medicine"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Practitioner",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|practitioner-elena"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:practitioner-anjali}}",
+      "resource": {
+        "resourceType": "Practitioner",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "practitioner-anjali"
+          },
+          {
+            "system": "urn:clinical-curator:nmc",
+            "value": "NNC-44321"
+          }
+        ],
+        "active": true,
+        "name": [
+          {
+            "given": [
+              "Anjali"
+            ],
+            "family": "Sharma"
+          }
+        ],
+        "qualification": [
+          {
+            "identifier": [
+              {
+                "system": "urn:clinical-curator:nmc",
+                "value": "NNC-44321"
+              }
+            ],
+            "code": {
+              "text": "ICU Nursing"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Practitioner",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|practitioner-anjali"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:practitioner-bikesh}}",
+      "resource": {
+        "resourceType": "Practitioner",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "practitioner-bikesh"
+          },
+          {
+            "system": "urn:clinical-curator:nmc",
+            "value": "NMC-99887"
+          }
+        ],
+        "active": true,
+        "name": [
+          {
+            "prefix": [
+              "Dr."
+            ],
+            "given": [
+              "Bikesh"
+            ],
+            "family": "Shrestha"
+          }
+        ],
+        "qualification": [
+          {
+            "identifier": [
+              {
+                "system": "urn:clinical-curator:nmc",
+                "value": "NMC-99887"
+              }
+            ],
+            "code": {
+              "text": "Orthopedics"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Practitioner",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|practitioner-bikesh"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:practitioner-suman}}",
+      "resource": {
+        "resourceType": "Practitioner",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "practitioner-suman"
+          },
+          {
+            "system": "urn:clinical-curator:nmc",
+            "value": "NMC-55431"
+          }
+        ],
+        "active": true,
+        "name": [
+          {
+            "prefix": [
+              "Dr."
+            ],
+            "given": [
+              "Suman"
+            ],
+            "family": "Karki"
+          }
+        ],
+        "qualification": [
+          {
+            "identifier": [
+              {
+                "system": "urn:clinical-curator:nmc",
+                "value": "NMC-55431"
+              }
+            ],
+            "code": {
+              "text": "Pediatrics"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Practitioner",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|practitioner-suman"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:practitioner-nisha}}",
+      "resource": {
+        "resourceType": "Practitioner",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "practitioner-nisha"
+          },
+          {
+            "system": "urn:clinical-curator:nmc",
+            "value": "NMC-66789"
+          }
+        ],
+        "active": true,
+        "name": [
+          {
+            "prefix": [
+              "Dr."
+            ],
+            "given": [
+              "Nisha"
+            ],
+            "family": "Poudel"
+          }
+        ],
+        "qualification": [
+          {
+            "identifier": [
+              {
+                "system": "urn:clinical-curator:nmc",
+                "value": "NMC-66789"
+              }
+            ],
+            "code": {
+              "text": "OB/GYN"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Practitioner",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|practitioner-nisha"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:practitioner-rajesh}}",
+      "resource": {
+        "resourceType": "Practitioner",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "practitioner-rajesh"
+          },
+          {
+            "system": "urn:clinical-curator:nmc",
+            "value": "NMC-77234"
+          }
+        ],
+        "active": true,
+        "name": [
+          {
+            "prefix": [
+              "Dr."
+            ],
+            "given": [
+              "Rajesh"
+            ],
+            "family": "Manandhar"
+          }
+        ],
+        "qualification": [
+          {
+            "identifier": [
+              {
+                "system": "urn:clinical-curator:nmc",
+                "value": "NMC-77234"
+              }
+            ],
+            "code": {
+              "text": "Psychiatry"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Practitioner",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|practitioner-rajesh"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:pr-role-arpan-mediciti}}",
+      "resource": {
+        "resourceType": "PractitionerRole",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "pr-role-arpan-mediciti"
+          }
+        ],
+        "active": true,
+        "practitioner": {
+          "reference": "urn:uuid:{{ID:practitioner-arpan}}"
+        },
+        "organization": {
+          "reference": "urn:uuid:{{ID:org-nepal-mediciti}}"
+        },
+        "specialty": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "394579002",
+                "display": "Cardiology"
+              }
+            ]
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "PractitionerRole",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|pr-role-arpan-mediciti"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:pr-role-arpan-bir}}",
+      "resource": {
+        "resourceType": "PractitionerRole",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "pr-role-arpan-bir"
+          }
+        ],
+        "active": true,
+        "practitioner": {
+          "reference": "urn:uuid:{{ID:practitioner-arpan}}"
+        },
+        "organization": {
+          "reference": "urn:uuid:{{ID:org-bir-hospital}}"
+        },
+        "specialty": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "394579002",
+                "display": "Cardiology"
+              }
+            ]
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "PractitionerRole",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|pr-role-arpan-bir"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:pr-role-elena-grande}}",
+      "resource": {
+        "resourceType": "PractitionerRole",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "pr-role-elena-grande"
+          }
+        ],
+        "active": true,
+        "practitioner": {
+          "reference": "urn:uuid:{{ID:practitioner-elena}}"
+        },
+        "organization": {
+          "reference": "urn:uuid:{{ID:org-grande-hospital}}"
+        },
+        "specialty": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "394802001",
+                "display": "Internal Medicine"
+              }
+            ]
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "PractitionerRole",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|pr-role-elena-grande"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:pr-role-elena-patan}}",
+      "resource": {
+        "resourceType": "PractitionerRole",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "pr-role-elena-patan"
+          }
+        ],
+        "active": true,
+        "practitioner": {
+          "reference": "urn:uuid:{{ID:practitioner-elena}}"
+        },
+        "organization": {
+          "reference": "urn:uuid:{{ID:org-patan-hospital}}"
+        },
+        "specialty": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "394802001",
+                "display": "Internal Medicine"
+              }
+            ]
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "PractitionerRole",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|pr-role-elena-patan"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:pr-role-anjali-bir}}",
+      "resource": {
+        "resourceType": "PractitionerRole",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "pr-role-anjali-bir"
+          }
+        ],
+        "active": true,
+        "practitioner": {
+          "reference": "urn:uuid:{{ID:practitioner-anjali}}"
+        },
+        "organization": {
+          "reference": "urn:uuid:{{ID:org-bir-hospital}}"
+        },
+        "specialty": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "394618009",
+                "display": "ICU Nursing"
+              }
+            ]
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "PractitionerRole",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|pr-role-anjali-bir"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:pr-role-bikesh-patan}}",
+      "resource": {
+        "resourceType": "PractitionerRole",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "pr-role-bikesh-patan"
+          }
+        ],
+        "active": true,
+        "practitioner": {
+          "reference": "urn:uuid:{{ID:practitioner-bikesh}}"
+        },
+        "organization": {
+          "reference": "urn:uuid:{{ID:org-patan-hospital}}"
+        },
+        "specialty": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "394801008",
+                "display": "Orthopedics"
+              }
+            ]
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "PractitionerRole",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|pr-role-bikesh-patan"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:pr-role-suman-norvic}}",
+      "resource": {
+        "resourceType": "PractitionerRole",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "pr-role-suman-norvic"
+          }
+        ],
+        "active": true,
+        "practitioner": {
+          "reference": "urn:uuid:{{ID:practitioner-suman}}"
+        },
+        "organization": {
+          "reference": "urn:uuid:{{ID:org-norvic}}"
+        },
+        "specialty": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "394537008",
+                "display": "Pediatrics"
+              }
+            ]
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "PractitionerRole",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|pr-role-suman-norvic"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:pr-role-nisha-mediciti}}",
+      "resource": {
+        "resourceType": "PractitionerRole",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "pr-role-nisha-mediciti"
+          }
+        ],
+        "active": true,
+        "practitioner": {
+          "reference": "urn:uuid:{{ID:practitioner-nisha}}"
+        },
+        "organization": {
+          "reference": "urn:uuid:{{ID:org-nepal-mediciti}}"
+        },
+        "specialty": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "394586005",
+                "display": "OB/GYN"
+              }
+            ]
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "PractitionerRole",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|pr-role-nisha-mediciti"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:pr-role-rajesh-grande}}",
+      "resource": {
+        "resourceType": "PractitionerRole",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "pr-role-rajesh-grande"
+          }
+        ],
+        "active": true,
+        "practitioner": {
+          "reference": "urn:uuid:{{ID:practitioner-rajesh}}"
+        },
+        "organization": {
+          "reference": "urn:uuid:{{ID:org-grande-hospital}}"
+        },
+        "specialty": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "394587001",
+                "display": "Psychiatry"
+              }
+            ]
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "PractitionerRole",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|pr-role-rajesh-grande"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:patient-arjun}}",
+      "resource": {
+        "resourceType": "Patient",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "patient-arjun"
+          },
+          {
+            "system": "urn:clinical-curator:health-id",
+            "value": "NEP-2024-8842-19"
+          }
+        ],
+        "active": true,
+        "name": [
+          {
+            "given": [
+              "Arjun"
+            ],
+            "family": "Maharjan"
+          }
+        ],
+        "gender": "male",
+        "birthDate": "1990-05-15",
+        "address": [
+          {
+            "city": "Kathmandu",
+            "country": "NP"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Patient",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|patient-arjun"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:patient-sunita}}",
+      "resource": {
+        "resourceType": "Patient",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "patient-sunita"
+          },
+          {
+            "system": "urn:clinical-curator:health-id",
+            "value": "NEP-2024-7731-05"
+          }
+        ],
+        "active": true,
+        "name": [
+          {
+            "given": [
+              "Sunita"
+            ],
+            "family": "Rajbhandari"
+          }
+        ],
+        "gender": "female",
+        "birthDate": "1985-11-22",
+        "address": [
+          {
+            "city": "Kathmandu",
+            "country": "NP"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Patient",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|patient-sunita"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:patient-arpan}}",
+      "resource": {
+        "resourceType": "Patient",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "patient-arpan"
+          }
+        ],
+        "active": true,
+        "name": [
+          {
+            "given": [
+              "Arpan",
+              "K."
+            ],
+            "family": "Sharma"
+          }
+        ],
+        "gender": "male",
+        "birthDate": "1978-03-10",
+        "address": [
+          {
+            "city": "Kathmandu",
+            "country": "NP"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Patient",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|patient-arpan"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:patient-elena}}",
+      "resource": {
+        "resourceType": "Patient",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "patient-elena"
+          }
+        ],
+        "active": true,
+        "name": [
+          {
+            "given": [
+              "Elena"
+            ],
+            "family": "Vance"
+          }
+        ],
+        "gender": "female",
+        "birthDate": "1982-07-04",
+        "address": [
+          {
+            "city": "Kathmandu",
+            "country": "NP"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Patient",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|patient-elena"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:patient-anjali}}",
+      "resource": {
+        "resourceType": "Patient",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "patient-anjali"
+          }
+        ],
+        "active": true,
+        "name": [
+          {
+            "given": [
+              "Anjali"
+            ],
+            "family": "Sharma"
+          }
+        ],
+        "gender": "female",
+        "birthDate": "1993-01-28",
+        "address": [
+          {
+            "city": "Kathmandu",
+            "country": "NP"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Patient",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|patient-anjali"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:patient-bikesh}}",
+      "resource": {
+        "resourceType": "Patient",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "patient-bikesh"
+          }
+        ],
+        "active": true,
+        "name": [
+          {
+            "given": [
+              "Bikesh"
+            ],
+            "family": "Shrestha"
+          }
+        ],
+        "gender": "male",
+        "birthDate": "1988-09-14",
+        "address": [
+          {
+            "city": "Kathmandu",
+            "country": "NP"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Patient",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|patient-bikesh"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:patient-ram}}",
+      "resource": {
+        "resourceType": "Patient",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "patient-ram"
+          },
+          {
+            "system": "urn:clinical-curator:health-id",
+            "value": "NEP-2024-3341-07"
+          }
+        ],
+        "active": true,
+        "name": [
+          {
+            "given": [
+              "Ram",
+              "Bahadur"
+            ],
+            "family": "Thapa"
+          }
+        ],
+        "gender": "male",
+        "birthDate": "1961-03-20",
+        "address": [
+          {
+            "city": "Pokhara",
+            "country": "NP"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Patient",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|patient-ram"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:patient-sita}}",
+      "resource": {
+        "resourceType": "Patient",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "patient-sita"
+          },
+          {
+            "system": "urn:clinical-curator:health-id",
+            "value": "NEP-2024-4452-11"
+          }
+        ],
+        "active": true,
+        "name": [
+          {
+            "given": [
+              "Sita",
+              "Devi"
+            ],
+            "family": "Gurung"
+          }
+        ],
+        "gender": "female",
+        "birthDate": "1981-08-12",
+        "address": [
+          {
+            "city": "Bhaktapur",
+            "country": "NP"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Patient",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|patient-sita"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:patient-deepak}}",
+      "resource": {
+        "resourceType": "Patient",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "patient-deepak"
+          },
+          {
+            "system": "urn:clinical-curator:health-id",
+            "value": "NEP-2024-5563-23"
+          }
+        ],
+        "active": true,
+        "name": [
+          {
+            "given": [
+              "Deepak"
+            ],
+            "family": "Adhikari"
+          }
+        ],
+        "gender": "male",
+        "birthDate": "1994-01-05",
+        "address": [
+          {
+            "city": "Kathmandu",
+            "country": "NP"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Patient",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|patient-deepak"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:patient-priya}}",
+      "resource": {
+        "resourceType": "Patient",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "patient-priya"
+          },
+          {
+            "system": "urn:clinical-curator:health-id",
+            "value": "NEP-2024-6674-35"
+          }
+        ],
+        "active": true,
+        "name": [
+          {
+            "given": [
+              "Priya"
+            ],
+            "family": "Tamang"
+          }
+        ],
+        "gender": "female",
+        "birthDate": "1998-06-18",
+        "address": [
+          {
+            "city": "Lalitpur",
+            "country": "NP"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Patient",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|patient-priya"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:patient-krishna}}",
+      "resource": {
+        "resourceType": "Patient",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "patient-krishna"
+          },
+          {
+            "system": "urn:clinical-curator:health-id",
+            "value": "NEP-2024-7785-47"
+          }
+        ],
+        "active": true,
+        "name": [
+          {
+            "given": [
+              "Krishna",
+              "Prasad"
+            ],
+            "family": "Koirala"
+          }
+        ],
+        "gender": "male",
+        "birthDate": "1971-11-30",
+        "address": [
+          {
+            "city": "Chitwan",
+            "country": "NP"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Patient",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|patient-krishna"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:patient-maya}}",
+      "resource": {
+        "resourceType": "Patient",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "patient-maya"
+          },
+          {
+            "system": "urn:clinical-curator:health-id",
+            "value": "NEP-2024-8896-59"
+          }
+        ],
+        "active": true,
+        "name": [
+          {
+            "given": [
+              "Maya"
+            ],
+            "family": "Rai"
+          }
+        ],
+        "gender": "female",
+        "birthDate": "1954-04-08",
+        "address": [
+          {
+            "city": "Dharan",
+            "country": "NP"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Patient",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|patient-maya"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:schedule-arpan}}",
+      "resource": {
+        "resourceType": "Schedule",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "schedule-arpan"
+          }
+        ],
+        "active": true,
+        "actor": [
+          {
+            "reference": "urn:uuid:{{ID:practitioner-arpan}}"
+          }
+        ],
+        "serviceType": [
+          {
+            "text": "Cardiology"
+          }
+        ],
+        "planningHorizon": {
+          "start": "__REL:-30:0:0",
+          "end": "__REL:60:0:0"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Schedule",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|schedule-arpan"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:schedule-elena}}",
+      "resource": {
+        "resourceType": "Schedule",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "schedule-elena"
+          }
+        ],
+        "active": true,
+        "actor": [
+          {
+            "reference": "urn:uuid:{{ID:practitioner-elena}}"
+          }
+        ],
+        "serviceType": [
+          {
+            "text": "Internal Medicine"
+          }
+        ],
+        "planningHorizon": {
+          "start": "__REL:-30:0:0",
+          "end": "__REL:60:0:0"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Schedule",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|schedule-elena"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:schedule-bikesh}}",
+      "resource": {
+        "resourceType": "Schedule",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "schedule-bikesh"
+          }
+        ],
+        "active": true,
+        "actor": [
+          {
+            "reference": "urn:uuid:{{ID:practitioner-bikesh}}"
+          }
+        ],
+        "serviceType": [
+          {
+            "text": "Orthopedics"
+          }
+        ],
+        "planningHorizon": {
+          "start": "__REL:-30:0:0",
+          "end": "__REL:60:0:0"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Schedule",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|schedule-bikesh"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:schedule-suman}}",
+      "resource": {
+        "resourceType": "Schedule",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "schedule-suman"
+          }
+        ],
+        "active": true,
+        "actor": [
+          {
+            "reference": "urn:uuid:{{ID:practitioner-suman}}"
+          }
+        ],
+        "serviceType": [
+          {
+            "text": "Pediatrics"
+          }
+        ],
+        "planningHorizon": {
+          "start": "__REL:-30:0:0",
+          "end": "__REL:60:0:0"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Schedule",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|schedule-suman"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:schedule-nisha}}",
+      "resource": {
+        "resourceType": "Schedule",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "schedule-nisha"
+          }
+        ],
+        "active": true,
+        "actor": [
+          {
+            "reference": "urn:uuid:{{ID:practitioner-nisha}}"
+          }
+        ],
+        "serviceType": [
+          {
+            "text": "OB/GYN"
+          }
+        ],
+        "planningHorizon": {
+          "start": "__REL:-30:0:0",
+          "end": "__REL:60:0:0"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Schedule",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|schedule-nisha"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:schedule-rajesh}}",
+      "resource": {
+        "resourceType": "Schedule",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "schedule-rajesh"
+          }
+        ],
+        "active": true,
+        "actor": [
+          {
+            "reference": "urn:uuid:{{ID:practitioner-rajesh}}"
+          }
+        ],
+        "serviceType": [
+          {
+            "text": "Psychiatry"
+          }
+        ],
+        "planningHorizon": {
+          "start": "__REL:-30:0:0",
+          "end": "__REL:60:0:0"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Schedule",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|schedule-rajesh"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:schedule-anjali}}",
+      "resource": {
+        "resourceType": "Schedule",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "schedule-anjali"
+          }
+        ],
+        "active": true,
+        "actor": [
+          {
+            "reference": "urn:uuid:{{ID:practitioner-anjali}}"
+          }
+        ],
+        "serviceType": [
+          {
+            "text": "General Nursing"
+          }
+        ],
+        "planningHorizon": {
+          "start": "__REL:-30:0:0",
+          "end": "__REL:60:0:0"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Schedule",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|schedule-anjali"
+      }
+    }
+  ]
+}

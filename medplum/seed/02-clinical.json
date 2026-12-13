@@ -1,0 +1,3375 @@
+{
+  "resourceType": "Bundle",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:{{ID:cond-krishna-diabetes}}",
+      "resource": {
+        "resourceType": "Condition",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "cond-krishna-diabetes"
+          }
+        ],
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-verification",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/icd-10",
+              "code": "E11.9",
+              "display": "Type 2 diabetes mellitus without complications"
+            }
+          ],
+          "text": "Type 2 diabetes mellitus without complications"
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-krishna}}"
+        },
+        "onsetDateTime": "__REL:-1825:0:0"
+      },
+      "request": {
+        "method": "POST",
+        "url": "Condition",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|cond-krishna-diabetes"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:cond-sunita-htn}}",
+      "resource": {
+        "resourceType": "Condition",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "cond-sunita-htn"
+          }
+        ],
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-verification",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/icd-10",
+              "code": "I10",
+              "display": "Essential (primary) hypertension"
+            }
+          ],
+          "text": "Essential (primary) hypertension"
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-sunita}}"
+        },
+        "onsetDateTime": "__REL:-730:0:0"
+      },
+      "request": {
+        "method": "POST",
+        "url": "Condition",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|cond-sunita-htn"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:cond-maya-copd}}",
+      "resource": {
+        "resourceType": "Condition",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "cond-maya-copd"
+          }
+        ],
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-verification",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/icd-10",
+              "code": "J44.1",
+              "display": "Chronic obstructive pulmonary disease with acute exacerbation"
+            }
+          ],
+          "text": "Chronic obstructive pulmonary disease with acute exacerbation"
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-maya}}"
+        },
+        "onsetDateTime": "__REL:-3650:0:0"
+      },
+      "request": {
+        "method": "POST",
+        "url": "Condition",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|cond-maya-copd"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:cond-priya-delivery}}",
+      "resource": {
+        "resourceType": "Condition",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "cond-priya-delivery"
+          }
+        ],
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "resolved"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-verification",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/icd-10",
+              "code": "O80",
+              "display": "Encounter for full-term uncomplicated delivery"
+            }
+          ],
+          "text": "Encounter for full-term uncomplicated delivery"
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-priya}}"
+        },
+        "onsetDateTime": "__REL:-60:0:0"
+      },
+      "request": {
+        "method": "POST",
+        "url": "Condition",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|cond-priya-delivery"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:cond-deepak-depression}}",
+      "resource": {
+        "resourceType": "Condition",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "cond-deepak-depression"
+          }
+        ],
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-verification",
+              "code": "provisional"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/icd-10",
+              "code": "F32.1",
+              "display": "Major depressive disorder, single episode, moderate"
+            }
+          ],
+          "text": "Major depressive disorder, single episode, moderate"
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-deepak}}"
+        },
+        "onsetDateTime": "__REL:-90:0:0"
+      },
+      "request": {
+        "method": "POST",
+        "url": "Condition",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|cond-deepak-depression"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:cond-ram-backpain}}",
+      "resource": {
+        "resourceType": "Condition",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "cond-ram-backpain"
+          }
+        ],
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-verification",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/icd-10",
+              "code": "M54.5",
+              "display": "Low back pain"
+            }
+          ],
+          "text": "Low back pain"
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-ram}}"
+        },
+        "onsetDateTime": "__REL:-180:0:0"
+      },
+      "request": {
+        "method": "POST",
+        "url": "Condition",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|cond-ram-backpain"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:cond-arjun-uri}}",
+      "resource": {
+        "resourceType": "Condition",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "cond-arjun-uri"
+          }
+        ],
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "resolved"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-verification",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/icd-10",
+              "code": "J06.9",
+              "display": "Acute upper respiratory infection, unspecified"
+            }
+          ],
+          "text": "Acute upper respiratory infection, unspecified"
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-arjun}}"
+        },
+        "onsetDateTime": "__REL:-30:0:0"
+      },
+      "request": {
+        "method": "POST",
+        "url": "Condition",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|cond-arjun-uri"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:cond-arjun-lipid}}",
+      "resource": {
+        "resourceType": "Condition",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "cond-arjun-lipid"
+          }
+        ],
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-verification",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/icd-10",
+              "code": "E78.5",
+              "display": "Hyperlipidemia, unspecified"
+            }
+          ],
+          "text": "Hyperlipidemia, unspecified"
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-arjun}}"
+        },
+        "onsetDateTime": "__REL:-365:0:0"
+      },
+      "request": {
+        "method": "POST",
+        "url": "Condition",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|cond-arjun-lipid"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:allergy-sunita-pen}}",
+      "resource": {
+        "resourceType": "AllergyIntolerance",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "allergy-sunita-pen"
+          }
+        ],
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "type": "allergy",
+        "category": [
+          "medication"
+        ],
+        "criticality": "high",
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "764146007",
+              "display": "Penicillin"
+            }
+          ],
+          "text": "Penicillin"
+        },
+        "patient": {
+          "reference": "urn:uuid:{{ID:patient-sunita}}"
+        },
+        "recorder": {
+          "reference": "urn:uuid:{{ID:practitioner-elena}}"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "AllergyIntolerance",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|allergy-sunita-pen"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:allergy-ram-sulfa}}",
+      "resource": {
+        "resourceType": "AllergyIntolerance",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "allergy-ram-sulfa"
+          }
+        ],
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "type": "allergy",
+        "category": [
+          "medication"
+        ],
+        "criticality": "high",
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "91936005",
+              "display": "Sulfa drugs"
+            }
+          ],
+          "text": "Sulfa drugs"
+        },
+        "patient": {
+          "reference": "urn:uuid:{{ID:patient-ram}}"
+        },
+        "recorder": {
+          "reference": "urn:uuid:{{ID:practitioner-bikesh}}"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "AllergyIntolerance",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|allergy-ram-sulfa"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:allergy-priya-latex}}",
+      "resource": {
+        "resourceType": "AllergyIntolerance",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "allergy-priya-latex"
+          }
+        ],
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "type": "allergy",
+        "category": [
+          "environment"
+        ],
+        "criticality": "low",
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "111088007",
+              "display": "Latex"
+            }
+          ],
+          "text": "Latex"
+        },
+        "patient": {
+          "reference": "urn:uuid:{{ID:patient-priya}}"
+        },
+        "recorder": {
+          "reference": "urn:uuid:{{ID:practitioner-nisha}}"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "AllergyIntolerance",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|allergy-priya-latex"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:allergy-deepak-dust}}",
+      "resource": {
+        "resourceType": "AllergyIntolerance",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "allergy-deepak-dust"
+          }
+        ],
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "type": "allergy",
+        "category": [
+          "environment"
+        ],
+        "criticality": "low",
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "260147004",
+              "display": "Dust mites"
+            }
+          ],
+          "text": "Dust mites"
+        },
+        "patient": {
+          "reference": "urn:uuid:{{ID:patient-deepak}}"
+        },
+        "recorder": {
+          "reference": "urn:uuid:{{ID:practitioner-rajesh}}"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "AllergyIntolerance",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|allergy-deepak-dust"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:allergy-krishna-aspirin}}",
+      "resource": {
+        "resourceType": "AllergyIntolerance",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "allergy-krishna-aspirin"
+          }
+        ],
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "type": "allergy",
+        "category": [
+          "medication"
+        ],
+        "criticality": "high",
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "387458008",
+              "display": "Aspirin"
+            }
+          ],
+          "text": "Aspirin"
+        },
+        "patient": {
+          "reference": "urn:uuid:{{ID:patient-krishna}}"
+        },
+        "recorder": {
+          "reference": "urn:uuid:{{ID:practitioner-elena}}"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "AllergyIntolerance",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|allergy-krishna-aspirin"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:imm-arjun-flu}}",
+      "resource": {
+        "resourceType": "Immunization",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "imm-arjun-flu"
+          }
+        ],
+        "status": "completed",
+        "vaccineCode": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/cvx",
+              "code": "140",
+              "display": "Influenza Vaccine (Quadrivalent)"
+            }
+          ],
+          "text": "Influenza Vaccine (Quadrivalent)"
+        },
+        "patient": {
+          "reference": "urn:uuid:{{ID:patient-arjun}}"
+        },
+        "occurrenceDateTime": "__REL:-30:0:0",
+        "lotNumber": "FL2025-KTM-001"
+      },
+      "request": {
+        "method": "POST",
+        "url": "Immunization",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|imm-arjun-flu"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:imm-arjun-covid}}",
+      "resource": {
+        "resourceType": "Immunization",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "imm-arjun-covid"
+          }
+        ],
+        "status": "completed",
+        "vaccineCode": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/cvx",
+              "code": "208",
+              "display": "COVID-19 Vaccine (Pfizer-BioNTech)"
+            }
+          ],
+          "text": "COVID-19 Vaccine (Pfizer-BioNTech)"
+        },
+        "patient": {
+          "reference": "urn:uuid:{{ID:patient-arjun}}"
+        },
+        "occurrenceDateTime": "__REL:-180:0:0",
+        "lotNumber": "CV2024-KTM-4521"
+      },
+      "request": {
+        "method": "POST",
+        "url": "Immunization",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|imm-arjun-covid"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:imm-priya-bcg}}",
+      "resource": {
+        "resourceType": "Immunization",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "imm-priya-bcg"
+          }
+        ],
+        "status": "completed",
+        "vaccineCode": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/cvx",
+              "code": "19",
+              "display": "BCG Vaccine"
+            }
+          ],
+          "text": "BCG Vaccine"
+        },
+        "patient": {
+          "reference": "urn:uuid:{{ID:patient-priya}}"
+        },
+        "occurrenceDateTime": "__REL:-9125:0:0",
+        "lotNumber": "BCG1998-NPL-001"
+      },
+      "request": {
+        "method": "POST",
+        "url": "Immunization",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|imm-priya-bcg"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:imm-ram-dpt}}",
+      "resource": {
+        "resourceType": "Immunization",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "imm-ram-dpt"
+          }
+        ],
+        "status": "completed",
+        "vaccineCode": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/cvx",
+              "code": "20",
+              "display": "DPT Vaccine"
+            }
+          ],
+          "text": "DPT Vaccine"
+        },
+        "patient": {
+          "reference": "urn:uuid:{{ID:patient-ram}}"
+        },
+        "occurrenceDateTime": "__REL:-21900:0:0",
+        "lotNumber": "DPT1965-NPL-012"
+      },
+      "request": {
+        "method": "POST",
+        "url": "Immunization",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|imm-ram-dpt"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:imm-deepak-hepb}}",
+      "resource": {
+        "resourceType": "Immunization",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "imm-deepak-hepb"
+          }
+        ],
+        "status": "completed",
+        "vaccineCode": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/cvx",
+              "code": "08",
+              "display": "Hepatitis B Vaccine"
+            }
+          ],
+          "text": "Hepatitis B Vaccine"
+        },
+        "patient": {
+          "reference": "urn:uuid:{{ID:patient-deepak}}"
+        },
+        "occurrenceDateTime": "__REL:-365:0:0",
+        "lotNumber": "HB2025-KTM-789"
+      },
+      "request": {
+        "method": "POST",
+        "url": "Immunization",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|imm-deepak-hepb"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:obs-arjun-hr}}",
+      "resource": {
+        "resourceType": "Observation",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "obs-arjun-hr"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "8867-4",
+              "display": "Heart rate"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-arjun}}"
+        },
+        "effectiveDateTime": "__REL:0:8:0",
+        "valueQuantity": {
+          "value": 95,
+          "unit": "/min",
+          "system": "http://unitsofmeasure.org",
+          "code": "/min"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Observation",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|obs-arjun-hr"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:obs-arjun-bp}}",
+      "resource": {
+        "resourceType": "Observation",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "obs-arjun-bp"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "8535-0",
+              "display": "Blood pressure systolic and diastolic"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-arjun}}"
+        },
+        "effectiveDateTime": "__REL:0:8:0",
+        "component": [
+          {
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "8480-6",
+                  "display": "Systolic blood pressure"
+                }
+              ]
+            },
+            "valueQuantity": {
+              "value": 120,
+              "unit": "mm[Hg]",
+              "system": "http://unitsofmeasure.org",
+              "code": "mm[Hg]"
+            }
+          },
+          {
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "8462-4",
+                  "display": "Diastolic blood pressure"
+                }
+              ]
+            },
+            "valueQuantity": {
+              "value": 80,
+              "unit": "mm[Hg]",
+              "system": "http://unitsofmeasure.org",
+              "code": "mm[Hg]"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Observation",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|obs-arjun-bp"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:obs-arjun-temp}}",
+      "resource": {
+        "resourceType": "Observation",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "obs-arjun-temp"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "8310-5",
+              "display": "Body temperature"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-arjun}}"
+        },
+        "effectiveDateTime": "__REL:0:8:0",
+        "valueQuantity": {
+          "value": 98.6,
+          "unit": "[degF]",
+          "system": "http://unitsofmeasure.org",
+          "code": "[degF]"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Observation",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|obs-arjun-temp"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:obs-arjun-spo2}}",
+      "resource": {
+        "resourceType": "Observation",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "obs-arjun-spo2"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "2708-6",
+              "display": "Oxygen saturation in Arterial blood"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-arjun}}"
+        },
+        "effectiveDateTime": "__REL:0:8:0",
+        "valueQuantity": {
+          "value": 98,
+          "unit": "%",
+          "system": "http://unitsofmeasure.org",
+          "code": "%"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Observation",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|obs-arjun-spo2"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:obs-sunita-hr}}",
+      "resource": {
+        "resourceType": "Observation",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "obs-sunita-hr"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "8867-4",
+              "display": "Heart rate"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-sunita}}"
+        },
+        "effectiveDateTime": "__REL:0:8:0",
+        "valueQuantity": {
+          "value": 112,
+          "unit": "/min",
+          "system": "http://unitsofmeasure.org",
+          "code": "/min"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Observation",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|obs-sunita-hr"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:obs-sunita-bp}}",
+      "resource": {
+        "resourceType": "Observation",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "obs-sunita-bp"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "8535-0",
+              "display": "Blood pressure systolic and diastolic"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-sunita}}"
+        },
+        "effectiveDateTime": "__REL:0:8:0",
+        "component": [
+          {
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "8480-6",
+                  "display": "Systolic blood pressure"
+                }
+              ]
+            },
+            "valueQuantity": {
+              "value": 142,
+              "unit": "mm[Hg]",
+              "system": "http://unitsofmeasure.org",
+              "code": "mm[Hg]"
+            }
+          },
+          {
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "8462-4",
+                  "display": "Diastolic blood pressure"
+                }
+              ]
+            },
+            "valueQuantity": {
+              "value": 95,
+              "unit": "mm[Hg]",
+              "system": "http://unitsofmeasure.org",
+              "code": "mm[Hg]"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Observation",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|obs-sunita-bp"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:obs-sunita-spo2}}",
+      "resource": {
+        "resourceType": "Observation",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "obs-sunita-spo2"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "2708-6",
+              "display": "Oxygen saturation in Arterial blood"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-sunita}}"
+        },
+        "effectiveDateTime": "__REL:0:8:0",
+        "valueQuantity": {
+          "value": 91,
+          "unit": "%",
+          "system": "http://unitsofmeasure.org",
+          "code": "%"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Observation",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|obs-sunita-spo2"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:obs-ram-hr}}",
+      "resource": {
+        "resourceType": "Observation",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "obs-ram-hr"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "8867-4",
+              "display": "Heart rate"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-ram}}"
+        },
+        "effectiveDateTime": "__REL:0:8:0",
+        "valueQuantity": {
+          "value": 78,
+          "unit": "/min",
+          "system": "http://unitsofmeasure.org",
+          "code": "/min"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Observation",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|obs-ram-hr"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:obs-krishna-temp}}",
+      "resource": {
+        "resourceType": "Observation",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "obs-krishna-temp"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "8310-5",
+              "display": "Body temperature"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-krishna}}"
+        },
+        "effectiveDateTime": "__REL:0:8:0",
+        "valueQuantity": {
+          "value": 99.1,
+          "unit": "[degF]",
+          "system": "http://unitsofmeasure.org",
+          "code": "[degF]"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Observation",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|obs-krishna-temp"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:obs-krishna-bp}}",
+      "resource": {
+        "resourceType": "Observation",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "obs-krishna-bp"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "8535-0",
+              "display": "Blood pressure systolic and diastolic"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-krishna}}"
+        },
+        "effectiveDateTime": "__REL:0:8:0",
+        "component": [
+          {
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "8480-6",
+                  "display": "Systolic blood pressure"
+                }
+              ]
+            },
+            "valueQuantity": {
+              "value": 138,
+              "unit": "mm[Hg]",
+              "system": "http://unitsofmeasure.org",
+              "code": "mm[Hg]"
+            }
+          },
+          {
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "8462-4",
+                  "display": "Diastolic blood pressure"
+                }
+              ]
+            },
+            "valueQuantity": {
+              "value": 88,
+              "unit": "mm[Hg]",
+              "system": "http://unitsofmeasure.org",
+              "code": "mm[Hg]"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Observation",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|obs-krishna-bp"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:obs-maya-spo2}}",
+      "resource": {
+        "resourceType": "Observation",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "obs-maya-spo2"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "2708-6",
+              "display": "Oxygen saturation in Arterial blood"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-maya}}"
+        },
+        "effectiveDateTime": "__REL:0:8:0",
+        "valueQuantity": {
+          "value": 88,
+          "unit": "%",
+          "system": "http://unitsofmeasure.org",
+          "code": "%"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Observation",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|obs-maya-spo2"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:obs-maya-bp}}",
+      "resource": {
+        "resourceType": "Observation",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "obs-maya-bp"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "8535-0",
+              "display": "Blood pressure systolic and diastolic"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-maya}}"
+        },
+        "effectiveDateTime": "__REL:0:8:0",
+        "component": [
+          {
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "8480-6",
+                  "display": "Systolic blood pressure"
+                }
+              ]
+            },
+            "valueQuantity": {
+              "value": 128,
+              "unit": "mm[Hg]",
+              "system": "http://unitsofmeasure.org",
+              "code": "mm[Hg]"
+            }
+          },
+          {
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "8462-4",
+                  "display": "Diastolic blood pressure"
+                }
+              ]
+            },
+            "valueQuantity": {
+              "value": 82,
+              "unit": "mm[Hg]",
+              "system": "http://unitsofmeasure.org",
+              "code": "mm[Hg]"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Observation",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|obs-maya-bp"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:obs-priya-hr}}",
+      "resource": {
+        "resourceType": "Observation",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "obs-priya-hr"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "8867-4",
+              "display": "Heart rate"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-priya}}"
+        },
+        "effectiveDateTime": "__REL:0:8:0",
+        "valueQuantity": {
+          "value": 82,
+          "unit": "/min",
+          "system": "http://unitsofmeasure.org",
+          "code": "/min"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Observation",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|obs-priya-hr"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:obs-krishna-hba1c}}",
+      "resource": {
+        "resourceType": "Observation",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "obs-krishna-hba1c"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "4548-4",
+              "display": "Hemoglobin A1c/Hemoglobin.total in Blood"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-krishna}}"
+        },
+        "effectiveDateTime": "__REL:-4:9:0",
+        "valueQuantity": {
+          "value": 7.2,
+          "unit": "%",
+          "system": "http://unitsofmeasure.org",
+          "code": "%"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Observation",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|obs-krishna-hba1c"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:obs-arjun-chol}}",
+      "resource": {
+        "resourceType": "Observation",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "obs-arjun-chol"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "2093-3",
+              "display": "Total Cholesterol [Mass/volume] in Serum or Plasma"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-arjun}}"
+        },
+        "effectiveDateTime": "__REL:-14:9:0",
+        "valueQuantity": {
+          "value": 245,
+          "unit": "mg/dL",
+          "system": "http://unitsofmeasure.org",
+          "code": "mg/dL"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Observation",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|obs-arjun-chol"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:obs-sita-tsh}}",
+      "resource": {
+        "resourceType": "Observation",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "obs-sita-tsh"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "3016-3",
+              "display": "Thyrotropin [Units/volume] in Serum or Plasma"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-sita}}"
+        },
+        "effectiveDateTime": "__REL:-6:10:0",
+        "valueQuantity": {
+          "value": 4.5,
+          "unit": "m[IU]/L",
+          "system": "http://unitsofmeasure.org",
+          "code": "m[IU]/L"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Observation",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|obs-sita-tsh"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:obs-sunita-alt}}",
+      "resource": {
+        "resourceType": "Observation",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "obs-sunita-alt"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "1742-6",
+              "display": "Alanine aminotransferase [Enzymatic activity/volume] in Serum or Plasma"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-sunita}}"
+        },
+        "effectiveDateTime": "__REL:-10:10:0",
+        "valueQuantity": {
+          "value": 28,
+          "unit": "U/L",
+          "system": "http://unitsofmeasure.org",
+          "code": "U/L"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Observation",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|obs-sunita-alt"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:obs-maya-creat}}",
+      "resource": {
+        "resourceType": "Observation",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "obs-maya-creat"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "2160-0",
+              "display": "Creatinine [Mass/volume] in Serum or Plasma"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-maya}}"
+        },
+        "effectiveDateTime": "__REL:-2:8:0",
+        "valueQuantity": {
+          "value": 1.1,
+          "unit": "mg/dL",
+          "system": "http://unitsofmeasure.org",
+          "code": "mg/dL"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Observation",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|obs-maya-creat"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:obs-priya-hgb}}",
+      "resource": {
+        "resourceType": "Observation",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "obs-priya-hgb"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "718-7",
+              "display": "Hemoglobin [Mass/volume] in Blood"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-priya}}"
+        },
+        "effectiveDateTime": "__REL:-5:11:0",
+        "valueQuantity": {
+          "value": 11.2,
+          "unit": "g/dL",
+          "system": "http://unitsofmeasure.org",
+          "code": "g/dL"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Observation",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|obs-priya-hgb"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:diag-arjun-lipid}}",
+      "resource": {
+        "resourceType": "DiagnosticReport",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "diag-arjun-lipid"
+          }
+        ],
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "57698-3",
+              "display": "Lipid panel with direct LDL"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-arjun}}"
+        },
+        "effectiveDateTime": "__REL:-14:9:0",
+        "conclusion": "LDL Cholesterol elevated at 142 mg/dL.",
+        "result": [
+          {
+            "reference": "urn:uuid:{{ID:obs-arjun-chol}}"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "DiagnosticReport",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|diag-arjun-lipid"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:diag-maya-cxr}}",
+      "resource": {
+        "resourceType": "DiagnosticReport",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "diag-maya-cxr"
+          }
+        ],
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "36643-5",
+              "display": "Radiology of Chest"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-maya}}"
+        },
+        "effectiveDateTime": "__REL:-2:8:0",
+        "conclusion": "Hyperinflated lungs consistent with COPD. No acute infiltrates."
+      },
+      "request": {
+        "method": "POST",
+        "url": "DiagnosticReport",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|diag-maya-cxr"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:diag-sunita-ecg}}",
+      "resource": {
+        "resourceType": "DiagnosticReport",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "diag-sunita-ecg"
+          }
+        ],
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "11524-6",
+              "display": "Electrocardiographic (ECG) study"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-sunita}}"
+        },
+        "effectiveDateTime": "__REL:-10:10:0",
+        "conclusion": "Normal sinus rhythm, left ventricular hypertrophy."
+      },
+      "request": {
+        "method": "POST",
+        "url": "DiagnosticReport",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|diag-sunita-ecg"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:diag-priya-us}}",
+      "resource": {
+        "resourceType": "DiagnosticReport",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "diag-priya-us"
+          }
+        ],
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "11525-3",
+              "display": "Ultrasound of Pregnancy"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-priya}}"
+        },
+        "effectiveDateTime": "__REL:-5:11:0",
+        "conclusion": "Single viable intrauterine pregnancy at 28 weeks. Normal fetal biometry."
+      },
+      "request": {
+        "method": "POST",
+        "url": "DiagnosticReport",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|diag-priya-us"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:enc-arjun-cardio-01}}",
+      "resource": {
+        "resourceType": "Encounter",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "enc-arjun-cardio-01"
+          }
+        ],
+        "status": "finished",
+        "class": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+          "code": "AMB"
+        },
+        "classHistory": [
+          {
+            "class": {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+              "code": "AMB"
+            },
+            "period": {
+              "start": "__REL:-14:9:0",
+              "end": "__REL:-14:10:0"
+            }
+          }
+        ],
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "185349003",
+                "display": "Encounter for check up"
+              }
+            ]
+          }
+        ],
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-arjun}}"
+        },
+        "participant": [
+          {
+            "individual": {
+              "reference": "urn:uuid:{{ID:practitioner-arpan}}"
+            }
+          }
+        ],
+        "serviceProvider": {
+          "reference": "urn:uuid:{{ID:org-nepal-mediciti}}"
+        },
+        "period": {
+          "start": "__REL:-14:9:0",
+          "end": "__REL:-14:10:0"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Encounter",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|enc-arjun-cardio-01"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:enc-sunita-htn-01}}",
+      "resource": {
+        "resourceType": "Encounter",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "enc-sunita-htn-01"
+          }
+        ],
+        "status": "finished",
+        "class": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+          "code": "AMB"
+        },
+        "classHistory": [
+          {
+            "class": {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+              "code": "AMB"
+            },
+            "period": {
+              "start": "__REL:-10:10:0",
+              "end": "__REL:-10:10:45"
+            }
+          }
+        ],
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "390906007",
+                "display": "Follow-up encounter"
+              }
+            ]
+          }
+        ],
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-sunita}}"
+        },
+        "participant": [
+          {
+            "individual": {
+              "reference": "urn:uuid:{{ID:practitioner-elena}}"
+            }
+          }
+        ],
+        "serviceProvider": {
+          "reference": "urn:uuid:{{ID:org-patan-hospital}}"
+        },
+        "period": {
+          "start": "__REL:-10:10:0",
+          "end": "__REL:-10:10:45"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Encounter",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|enc-sunita-htn-01"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:enc-ram-knee-01}}",
+      "resource": {
+        "resourceType": "Encounter",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "enc-ram-knee-01"
+          }
+        ],
+        "status": "finished",
+        "class": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+          "code": "AMB"
+        },
+        "classHistory": [
+          {
+            "class": {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+              "code": "AMB"
+            },
+            "period": {
+              "start": "__REL:-7:10:0",
+              "end": "__REL:-7:10:30"
+            }
+          }
+        ],
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "30989003",
+                "display": "Knee pain"
+              }
+            ]
+          }
+        ],
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-ram}}"
+        },
+        "participant": [
+          {
+            "individual": {
+              "reference": "urn:uuid:{{ID:practitioner-bikesh}}"
+            }
+          }
+        ],
+        "serviceProvider": {
+          "reference": "urn:uuid:{{ID:org-bir-hospital}}"
+        },
+        "period": {
+          "start": "__REL:-7:10:0",
+          "end": "__REL:-7:10:30"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Encounter",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|enc-ram-knee-01"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:enc-priya-prenatal-01}}",
+      "resource": {
+        "resourceType": "Encounter",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "enc-priya-prenatal-01"
+          }
+        ],
+        "status": "finished",
+        "class": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+          "code": "AMB"
+        },
+        "classHistory": [
+          {
+            "class": {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+              "code": "AMB"
+            },
+            "period": {
+              "start": "__REL:-5:11:0",
+              "end": "__REL:-5:11:40"
+            }
+          }
+        ],
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "424441002",
+                "display": "Prenatal visit"
+              }
+            ]
+          }
+        ],
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-priya}}"
+        },
+        "participant": [
+          {
+            "individual": {
+              "reference": "urn:uuid:{{ID:practitioner-nisha}}"
+            }
+          }
+        ],
+        "serviceProvider": {
+          "reference": "urn:uuid:{{ID:org-grande-hospital}}"
+        },
+        "period": {
+          "start": "__REL:-5:11:0",
+          "end": "__REL:-5:11:40"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Encounter",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|enc-priya-prenatal-01"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:enc-krishna-diabetes-01}}",
+      "resource": {
+        "resourceType": "Encounter",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "enc-krishna-diabetes-01"
+          }
+        ],
+        "status": "finished",
+        "class": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+          "code": "AMB"
+        },
+        "classHistory": [
+          {
+            "class": {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+              "code": "AMB"
+            },
+            "period": {
+              "start": "__REL:-4:9:0",
+              "end": "__REL:-4:9:30"
+            }
+          }
+        ],
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "46635009",
+                "display": "Diabetes mellitus type 2"
+              }
+            ]
+          }
+        ],
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-krishna}}"
+        },
+        "participant": [
+          {
+            "individual": {
+              "reference": "urn:uuid:{{ID:practitioner-elena}}"
+            }
+          }
+        ],
+        "serviceProvider": {
+          "reference": "urn:uuid:{{ID:org-nepal-mediciti}}"
+        },
+        "period": {
+          "start": "__REL:-4:9:0",
+          "end": "__REL:-4:9:30"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Encounter",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|enc-krishna-diabetes-01"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:enc-maya-copd-01}}",
+      "resource": {
+        "resourceType": "Encounter",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "enc-maya-copd-01"
+          }
+        ],
+        "status": "finished",
+        "class": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+          "code": "EMER"
+        },
+        "classHistory": [
+          {
+            "class": {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+              "code": "EMER"
+            },
+            "period": {
+              "start": "__REL:-2:8:0",
+              "end": "__REL:-2:11:0"
+            }
+          }
+        ],
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "195951007",
+                "display": "Acute exacerbation of COPD"
+              }
+            ]
+          }
+        ],
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-maya}}"
+        },
+        "participant": [
+          {
+            "individual": {
+              "reference": "urn:uuid:{{ID:practitioner-arpan}}"
+            }
+          }
+        ],
+        "serviceProvider": {
+          "reference": "urn:uuid:{{ID:org-bir-hospital}}"
+        },
+        "period": {
+          "start": "__REL:-2:8:0",
+          "end": "__REL:-2:11:0"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Encounter",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|enc-maya-copd-01"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:enc-deepak-anxiety-01}}",
+      "resource": {
+        "resourceType": "Encounter",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "enc-deepak-anxiety-01"
+          }
+        ],
+        "status": "finished",
+        "class": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+          "code": "AMB"
+        },
+        "classHistory": [
+          {
+            "class": {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+              "code": "AMB"
+            },
+            "period": {
+              "start": "__REL:-3:14:0",
+              "end": "__REL:-3:14:50"
+            }
+          }
+        ],
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "197480006",
+                "display": "Anxiety disorder"
+              }
+            ]
+          }
+        ],
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-deepak}}"
+        },
+        "participant": [
+          {
+            "individual": {
+              "reference": "urn:uuid:{{ID:practitioner-rajesh}}"
+            }
+          }
+        ],
+        "serviceProvider": {
+          "reference": "urn:uuid:{{ID:org-patan-hospital}}"
+        },
+        "period": {
+          "start": "__REL:-3:14:0",
+          "end": "__REL:-3:14:50"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Encounter",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|enc-deepak-anxiety-01"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:enc-sita-physical-01}}",
+      "resource": {
+        "resourceType": "Encounter",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "enc-sita-physical-01"
+          }
+        ],
+        "status": "finished",
+        "class": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+          "code": "AMB"
+        },
+        "classHistory": [
+          {
+            "class": {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+              "code": "AMB"
+            },
+            "period": {
+              "start": "__REL:-6:11:0",
+              "end": "__REL:-6:12:0"
+            }
+          }
+        ],
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "185349003",
+                "display": "Encounter for check up"
+              }
+            ]
+          }
+        ],
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-sita}}"
+        },
+        "participant": [
+          {
+            "individual": {
+              "reference": "urn:uuid:{{ID:practitioner-elena}}"
+            }
+          }
+        ],
+        "serviceProvider": {
+          "reference": "urn:uuid:{{ID:org-grande-hospital}}"
+        },
+        "period": {
+          "start": "__REL:-6:11:0",
+          "end": "__REL:-6:12:0"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Encounter",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|enc-sita-physical-01"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:goal-krishna-hba1c}}",
+      "resource": {
+        "resourceType": "Goal",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "goal-krishna-hba1c"
+          }
+        ],
+        "lifecycleStatus": "active",
+        "description": {
+          "text": "HbA1c below 7%"
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-krishna}}"
+        },
+        "target": [
+          {
+            "measure": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "4548-4",
+                  "display": "Hemoglobin A1c/Hemoglobin.total in Blood"
+                }
+              ],
+              "text": "HbA1c"
+            },
+            "detailString": "< 7%",
+            "dueDate": "__RELD:90"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Goal",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|goal-krishna-hba1c"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:goal-krishna-glucose}}",
+      "resource": {
+        "resourceType": "Goal",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "goal-krishna-glucose"
+          }
+        ],
+        "lifecycleStatus": "active",
+        "description": {
+          "text": "Fasting glucose 80-130 mg/dL"
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-krishna}}"
+        },
+        "target": [
+          {
+            "measure": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "1558-6",
+                  "display": "Fasting glucose [Mass/volume] in Blood"
+                }
+              ],
+              "text": "Fasting glucose"
+            },
+            "detailString": "80-130 mg/dL"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Goal",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|goal-krishna-glucose"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:goal-maya-spo2}}",
+      "resource": {
+        "resourceType": "Goal",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "goal-maya-spo2"
+          }
+        ],
+        "lifecycleStatus": "active",
+        "description": {
+          "text": "SpO2 above 92%"
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-maya}}"
+        },
+        "target": [
+          {
+            "measure": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "2708-6",
+                  "display": "Oxygen saturation in Arterial blood"
+                }
+              ],
+              "text": "SpO2"
+            },
+            "detailString": "> 92%"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Goal",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|goal-maya-spo2"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:goal-maya-exacerbations}}",
+      "resource": {
+        "resourceType": "Goal",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "goal-maya-exacerbations"
+          }
+        ],
+        "lifecycleStatus": "active",
+        "description": {
+          "text": "Reduce exacerbations to fewer than 2 per year"
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-maya}}"
+        },
+        "target": [
+          {
+            "measure": {
+              "text": "COPD exacerbation frequency"
+            },
+            "detailString": "< 2 per year"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Goal",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|goal-maya-exacerbations"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:cp-krishna-diabetes}}",
+      "resource": {
+        "resourceType": "CarePlan",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "cp-krishna-diabetes"
+          }
+        ],
+        "status": "active",
+        "intent": "plan",
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-krishna}}"
+        },
+        "period": {
+          "start": "__REL:-90:0:0",
+          "end": "__REL:275:0:0"
+        },
+        "author": {
+          "reference": "urn:uuid:{{ID:practitioner-elena}}"
+        },
+        "note": [
+          {
+            "text": "Diabetes Management Plan. Patient has been compliant with medication. Needs dietary improvement."
+          },
+          {
+            "text": "Activity: Daily blood glucose monitoring (in-progress)"
+          },
+          {
+            "text": "Activity: HbA1c test every 3 months (scheduled)"
+          },
+          {
+            "text": "Activity: Dietary consultation monthly (in-progress)"
+          }
+        ],
+        "goal": [
+          {
+            "reference": "urn:uuid:{{ID:goal-krishna-hba1c}}"
+          },
+          {
+            "reference": "urn:uuid:{{ID:goal-krishna-glucose}}"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "CarePlan",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|cp-krishna-diabetes"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:cp-maya-copd}}",
+      "resource": {
+        "resourceType": "CarePlan",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "cp-maya-copd"
+          }
+        ],
+        "status": "active",
+        "intent": "plan",
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-maya}}"
+        },
+        "period": {
+          "start": "__REL:-2:0:0",
+          "end": "__REL:180:0:0"
+        },
+        "author": {
+          "reference": "urn:uuid:{{ID:practitioner-arpan}}"
+        },
+        "note": [
+          {
+            "text": "COPD Management Plan. Post-exacerbation plan. Patient to avoid cold and polluted environments."
+          },
+          {
+            "text": "Activity: Daily inhaler use (Salbutamol) (in-progress)"
+          },
+          {
+            "text": "Activity: Pulmonary rehab exercises (scheduled)"
+          },
+          {
+            "text": "Activity: Follow-up in 2 weeks (scheduled)"
+          }
+        ],
+        "goal": [
+          {
+            "reference": "urn:uuid:{{ID:goal-maya-spo2}}"
+          },
+          {
+            "reference": "urn:uuid:{{ID:goal-maya-exacerbations}}"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "CarePlan",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|cp-maya-copd"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:consent-arjun-arpan}}",
+      "resource": {
+        "resourceType": "Consent",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "consent-arjun-arpan"
+          }
+        ],
+        "status": "active",
+        "scope": {
+          "text": "Treatment"
+        },
+        "patient": {
+          "reference": "urn:uuid:{{ID:patient-arjun}}"
+        },
+        "dateTime": "__REL:-30:8:0",
+        "performer": [
+          {
+            "reference": "urn:uuid:{{ID:practitioner-arpan}}"
+          }
+        ],
+        "category": [
+          {
+            "text": "Authorization to treat"
+          }
+        ],
+        "policyRule": {
+          "text": "Patient grants the named practitioner access to their health record for treatment."
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Consent",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|consent-arjun-arpan"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:consent-arjun-elena}}",
+      "resource": {
+        "resourceType": "Consent",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "consent-arjun-elena"
+          }
+        ],
+        "status": "active",
+        "scope": {
+          "text": "Treatment"
+        },
+        "patient": {
+          "reference": "urn:uuid:{{ID:patient-arjun}}"
+        },
+        "dateTime": "__REL:-30:8:0",
+        "performer": [
+          {
+            "reference": "urn:uuid:{{ID:practitioner-elena}}"
+          }
+        ],
+        "category": [
+          {
+            "text": "Authorization to treat"
+          }
+        ],
+        "policyRule": {
+          "text": "Patient grants the named practitioner access to their health record for treatment."
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Consent",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|consent-arjun-elena"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:consent-sunita-elena}}",
+      "resource": {
+        "resourceType": "Consent",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "consent-sunita-elena"
+          }
+        ],
+        "status": "active",
+        "scope": {
+          "text": "Treatment"
+        },
+        "patient": {
+          "reference": "urn:uuid:{{ID:patient-sunita}}"
+        },
+        "dateTime": "__REL:-60:8:0",
+        "performer": [
+          {
+            "reference": "urn:uuid:{{ID:practitioner-elena}}"
+          }
+        ],
+        "category": [
+          {
+            "text": "Authorization to treat"
+          }
+        ],
+        "policyRule": {
+          "text": "Patient grants the named practitioner access to their health record for treatment."
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Consent",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|consent-sunita-elena"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:consent-krishna-elena}}",
+      "resource": {
+        "resourceType": "Consent",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "consent-krishna-elena"
+          }
+        ],
+        "status": "active",
+        "scope": {
+          "text": "Treatment"
+        },
+        "patient": {
+          "reference": "urn:uuid:{{ID:patient-krishna}}"
+        },
+        "dateTime": "__REL:-60:8:0",
+        "performer": [
+          {
+            "reference": "urn:uuid:{{ID:practitioner-elena}}"
+          }
+        ],
+        "category": [
+          {
+            "text": "Authorization to treat"
+          }
+        ],
+        "policyRule": {
+          "text": "Patient grants the named practitioner access to their health record for treatment."
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Consent",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|consent-krishna-elena"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:consent-priya-nisha}}",
+      "resource": {
+        "resourceType": "Consent",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "consent-priya-nisha"
+          }
+        ],
+        "status": "active",
+        "scope": {
+          "text": "Treatment"
+        },
+        "patient": {
+          "reference": "urn:uuid:{{ID:patient-priya}}"
+        },
+        "dateTime": "__REL:-45:8:0",
+        "performer": [
+          {
+            "reference": "urn:uuid:{{ID:practitioner-nisha}}"
+          }
+        ],
+        "category": [
+          {
+            "text": "Authorization to treat"
+          }
+        ],
+        "policyRule": {
+          "text": "Patient grants the named practitioner access to their health record for treatment."
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Consent",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|consent-priya-nisha"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:consent-deepak-rajesh}}",
+      "resource": {
+        "resourceType": "Consent",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "consent-deepak-rajesh"
+          }
+        ],
+        "status": "active",
+        "scope": {
+          "text": "Treatment"
+        },
+        "patient": {
+          "reference": "urn:uuid:{{ID:patient-deepak}}"
+        },
+        "dateTime": "__REL:-14:8:0",
+        "performer": [
+          {
+            "reference": "urn:uuid:{{ID:practitioner-rajesh}}"
+          }
+        ],
+        "category": [
+          {
+            "text": "Authorization to treat"
+          }
+        ],
+        "policyRule": {
+          "text": "Patient grants the named practitioner access to their health record for treatment."
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Consent",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|consent-deepak-rajesh"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:sr-krishna-hba1c}}",
+      "resource": {
+        "resourceType": "ServiceRequest",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "sr-krishna-hba1c"
+          }
+        ],
+        "status": "active",
+        "intent": "order",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/service-category",
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "priority": "routine",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "4548-4",
+              "display": "Hemoglobin A1c/Hemoglobin.total in Blood"
+            }
+          ],
+          "text": "Hemoglobin A1c (HbA1c)"
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-krishna}}"
+        },
+        "requester": {
+          "reference": "urn:uuid:{{ID:practitioner-elena}}"
+        },
+        "encounter": {
+          "reference": "urn:uuid:{{ID:enc-krishna-diabetes-01}}"
+        },
+        "occurrenceDateTime": "__REL:3:9:0"
+      },
+      "request": {
+        "method": "POST",
+        "url": "ServiceRequest",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|sr-krishna-hba1c"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:sr-maya-xray}}",
+      "resource": {
+        "resourceType": "ServiceRequest",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "sr-maya-xray"
+          }
+        ],
+        "status": "completed",
+        "intent": "order",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/service-category",
+                "code": "imaging"
+              }
+            ]
+          }
+        ],
+        "priority": "urgent",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "36643-5",
+              "display": "Radiology of Chest"
+            }
+          ],
+          "text": "Chest X-Ray PA and Lateral"
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-maya}}"
+        },
+        "requester": {
+          "reference": "urn:uuid:{{ID:practitioner-arpan}}"
+        },
+        "encounter": {
+          "reference": "urn:uuid:{{ID:enc-maya-copd-01}}"
+        },
+        "occurrenceDateTime": "__REL:-2:8:0"
+      },
+      "request": {
+        "method": "POST",
+        "url": "ServiceRequest",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|sr-maya-xray"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:sr-priya-hgb}}",
+      "resource": {
+        "resourceType": "ServiceRequest",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "sr-priya-hgb"
+          }
+        ],
+        "status": "active",
+        "intent": "order",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/service-category",
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "priority": "routine",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "718-7",
+              "display": "Hemoglobin [Mass/volume] in Blood"
+            }
+          ],
+          "text": "Hemoglobin"
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-priya}}"
+        },
+        "requester": {
+          "reference": "urn:uuid:{{ID:practitioner-nisha}}"
+        },
+        "encounter": {
+          "reference": "urn:uuid:{{ID:enc-priya-prenatal-01}}"
+        },
+        "occurrenceDateTime": "__REL:2:9:0"
+      },
+      "request": {
+        "method": "POST",
+        "url": "ServiceRequest",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|sr-priya-hgb"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:medreq-arjun-amox}}",
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "medreq-arjun-amox"
+          }
+        ],
+        "status": "active",
+        "intent": "order",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "723",
+              "display": "Amoxicillin 500mg"
+            }
+          ],
+          "text": "Amoxicillin 500mg"
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-arjun}}"
+        },
+        "requester": {
+          "reference": "urn:uuid:{{ID:practitioner-arpan}}"
+        },
+        "authoredOn": "__REL:-7:10:0",
+        "dosageInstruction": [
+          {
+            "text": "500mg orally three times daily for 7 days"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "MedicationRequest",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|medreq-arjun-amox"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:medreq-krishna-metformin}}",
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "medreq-krishna-metformin"
+          }
+        ],
+        "status": "active",
+        "intent": "order",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "861007",
+              "display": "Metformin 500mg"
+            }
+          ],
+          "text": "Metformin 500mg"
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-krishna}}"
+        },
+        "requester": {
+          "reference": "urn:uuid:{{ID:practitioner-elena}}"
+        },
+        "authoredOn": "__REL:-30:10:0",
+        "dosageInstruction": [
+          {
+            "text": "500mg orally twice daily with meals"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "MedicationRequest",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|medreq-krishna-metformin"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:medreq-sunita-amlodipine}}",
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "medreq-sunita-amlodipine"
+          }
+        ],
+        "status": "active",
+        "intent": "order",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "329528",
+              "display": "Amlodipine 5mg"
+            }
+          ],
+          "text": "Amlodipine 5mg"
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-sunita}}"
+        },
+        "requester": {
+          "reference": "urn:uuid:{{ID:practitioner-elena}}"
+        },
+        "authoredOn": "__REL:-60:10:0",
+        "dosageInstruction": [
+          {
+            "text": "5mg once daily in the morning"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "MedicationRequest",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|medreq-sunita-amlodipine"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:medreq-maya-salbutamol}}",
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "medreq-maya-salbutamol"
+          }
+        ],
+        "status": "active",
+        "intent": "order",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "435",
+              "display": "Salbutamol inhaler"
+            }
+          ],
+          "text": "Salbutamol inhaler"
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-maya}}"
+        },
+        "requester": {
+          "reference": "urn:uuid:{{ID:practitioner-arpan}}"
+        },
+        "authoredOn": "__REL:-2:11:0",
+        "dosageInstruction": [
+          {
+            "text": "2 puffs every 4-6 hours as needed"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "MedicationRequest",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|medreq-maya-salbutamol"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:medreq-priya-prenatal}}",
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "medreq-priya-prenatal"
+          }
+        ],
+        "status": "active",
+        "intent": "order",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "904420",
+              "display": "Prenatal Vitamins"
+            }
+          ],
+          "text": "Prenatal Vitamins"
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-priya}}"
+        },
+        "requester": {
+          "reference": "urn:uuid:{{ID:practitioner-nisha}}"
+        },
+        "authoredOn": "__REL:-45:11:0",
+        "dosageInstruction": [
+          {
+            "text": "1 tablet daily"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "MedicationRequest",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|medreq-priya-prenatal"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:medreq-deepak-sertraline}}",
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "medreq-deepak-sertraline"
+          }
+        ],
+        "status": "active",
+        "intent": "order",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "312938",
+              "display": "Sertraline 50mg"
+            }
+          ],
+          "text": "Sertraline 50mg"
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-deepak}}"
+        },
+        "requester": {
+          "reference": "urn:uuid:{{ID:practitioner-rajesh}}"
+        },
+        "authoredOn": "__REL:-14:14:0",
+        "dosageInstruction": [
+          {
+            "text": "50mg once daily in the morning"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "MedicationRequest",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|medreq-deepak-sertraline"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:medreq-ram-ibuprofen}}",
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "medreq-ram-ibuprofen"
+          }
+        ],
+        "status": "active",
+        "intent": "order",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "5640",
+              "display": "Ibuprofen 400mg"
+            }
+          ],
+          "text": "Ibuprofen 400mg"
+        },
+        "subject": {
+          "reference": "urn:uuid:{{ID:patient-ram}}"
+        },
+        "requester": {
+          "reference": "urn:uuid:{{ID:practitioner-bikesh}}"
+        },
+        "authoredOn": "__REL:-7:10:0",
+        "dosageInstruction": [
+          {
+            "text": "400mg orally three times daily with food"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "MedicationRequest",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|medreq-ram-ibuprofen"
+      }
+    }
+  ]
+}

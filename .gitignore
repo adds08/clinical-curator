@@ -56,6 +56,13 @@ gen/
 .buildlog/
 .history
 
+# ─── Node / TypeScript (medplum setup job, Expo app tooling) ────────────────
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+*.tsbuildinfo
+
 # ─── Misc ───────────────────────────────────────────────────────────────────
 *.class
 *.log

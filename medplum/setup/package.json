@@ -1,0 +1,19 @@
+{
+  "name": "clinical-curator-setup",
+  "version": "1.0.0",
+  "private": true,
+  "description": "One-shot provisioning job for the Clinical Curator Medplum project",
+  "type": "commonjs",
+  "scripts": {
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.bots.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.bots.json --noEmit"
+  },
+  "dependencies": {
+    "@medplum/core": "5.2.19",
+    "@medplum/fhirtypes": "5.2.19"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "~6.0.3"
+  }
+}
