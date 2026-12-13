@@ -43,6 +43,7 @@
     { "resourceType": "Schedule", "readonly": true },
     { "resourceType": "Slot", "readonly": true },
     { "resourceType": "Medication", "readonly": true },
+    { "resourceType": "Bot", "readonly": true, "hiddenFields": ["code", "sourceCode", "executableCode"] },
     { "resourceType": "Binary", "interaction": ["create", "read"] }
   ]
 }

@@ -16,6 +16,16 @@
       "id": "on-appointment-change",
       "source": "bots/on-appointment-change/index.ts",
       "dist": "dist/bots/on-appointment-change/index.js"
+    },
+    {
+      "id": "ambulance-dispatch",
+      "source": "bots/ambulance-dispatch/index.ts",
+      "dist": "dist/bots/ambulance-dispatch/index.js"
+    },
+    {
+      "id": "notify",
+      "source": "bots/notify/index.ts",
+      "dist": "dist/bots/notify/index.js"
     }
   ]
 }

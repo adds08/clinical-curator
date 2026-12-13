@@ -86,9 +86,15 @@ export async function ensureBots(project: MedplumClient): Promise<void> {
 }
 
 /** Subscriptions that trigger a bot: resource type -> bot name. */
-const BOT_SUBSCRIPTIONS: Array<{ criteria: string; bot: string; reason: string }> = [
+const BOT_SUBSCRIPTIONS: Array<{ criteria: string; bot: string; reason: string; createOnly?: boolean }> = [
   { criteria: 'Appointment', bot: 'on-appointment-change', reason: 'Free Slots on cancel and notify the patient' },
   { criteria: 'Schedule', bot: 'generate-slots', reason: 'Create Slots when a Schedule changes' },
+  {
+    criteria: 'ServiceRequest?code=urn:clinical-curator:service|ambulance',
+    bot: 'ambulance-dispatch',
+    reason: 'Create a dispatch Task for ambulance requests',
+  },
+  { criteria: 'Communication', bot: 'notify', reason: 'Push new notifications to the patient', createOnly: true },
 ];
 
 /** Create the bot-trigger Subscriptions if missing (matched on criteria + endpoint). Idempotent. */
@@ -97,8 +103,8 @@ export async function ensureBotSubscriptions(project: MedplumClient): Promise<vo
     const bot = await findBot(project, wanted.bot);
     if (!bot?.id) throw new Error(`bot "${wanted.bot}" not found; deploy it before its Subscription`);
     const endpoint = `Bot/${bot.id}`;
-    const existing = (await project.searchResources('Subscription', { criteria: wanted.criteria, _count: 100 })).find(
-      (s) => s.channel?.endpoint === endpoint,
+    const existing = (await project.searchResources('Subscription', { _count: 100 })).find(
+      (s) => s.criteria === wanted.criteria && s.channel?.endpoint === endpoint,
     );
     if (existing) {
       log(`subscription ${wanted.criteria} -> ${wanted.bot} already present`);
@@ -110,6 +116,16 @@ export async function ensureBotSubscriptions(project: MedplumClient): Promise<vo
       reason: wanted.reason,
       criteria: wanted.criteria,
       channel: { type: 'rest-hook', endpoint, payload: 'application/fhir+json' },
+      ...(wanted.createOnly
+        ? {
+            extension: [
+              {
+                url: 'https://medplum.com/fhir/StructureDefinition/subscription-supported-interaction',
+                valueCode: 'create',
+              },
+            ],
+          }
+        : {}),
     });
     log(`created subscription ${wanted.criteria} -> ${wanted.bot}`);
   }
