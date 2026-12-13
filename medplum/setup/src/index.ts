@@ -3,7 +3,7 @@ import type { LoginAuthenticationResponse } from '@medplum/core';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { ensureBots } from './bots';
+import { ensureBotSubscriptions, ensureBots, generateInitialSlots } from './bots';
 import { loadEnv, type Env } from './env';
 import { fail, log } from './log';
 import {
@@ -91,6 +91,8 @@ async function main(): Promise<void> {
     practitioner: policyIds['Clinical Curator Practitioner'],
   });
   await ensureBots(project);
+  await ensureBotSubscriptions(project);
+  await generateInitialSlots(project);
 
   // 11. Runtime config for the web container, then done.
   writeRuntimeConfig(env, webClientId);

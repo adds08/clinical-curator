@@ -6,6 +6,16 @@
       "id": "book-slot",
       "source": "bots/book-slot/index.ts",
       "dist": "dist/bots/book-slot/index.js"
+    },
+    {
+      "id": "generate-slots",
+      "source": "bots/generate-slots/index.ts",
+      "dist": "dist/bots/generate-slots/index.js"
+    },
+    {
+      "id": "on-appointment-change",
+      "source": "bots/on-appointment-change/index.ts",
+      "dist": "dist/bots/on-appointment-change/index.js"
     }
   ]
 }

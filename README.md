@@ -201,7 +201,7 @@ Legend: ✅ done · 🟡 partial · ⬜ todo. Each row is one deliverable featur
 |---|---|---|---|
 | P0 | Sign in / sign out / session restore | Patient (profile) | ✅ Medplum embedded login (PKCE), session restore via ExpoClientStorage |
 | P1 | Home: next Appointment, vitals, meds, allergies, quick actions | Appointment, Observation(vital-signs), MedicationRequest, AllergyIntolerance | ✅ live (compartment-scoped searches, loading/error/empty states) |
-| P2 | Appointments: Upcoming / Past / Cancelled, detail, cancel, reschedule | Appointment, Slot | ⬜ |
+| P2 | Appointments: Upcoming / Past / Cancelled, detail, cancel, reschedule | Appointment, Slot | ✅ live lists (paged), detail, cancel with reason; reschedule entry opens P3 (not built yet) |
 | P3 | Booking: search practitioner → pick Slot → confirm (type, reason) → success | PractitionerRole, Schedule, Slot, Appointment | ⬜ |
 | P4 | Records: Condition, Encounter, DiagnosticReport + lab Observations, Immunization, CarePlan; PDF export | as listed, DocumentReference | ⬜ |
 | P5 | Consent: grant/revoke practitioner access | Consent | ⬜ |
@@ -393,6 +393,21 @@ Schedule { actor:[Practitioner], planningHorizon } → Bot 'generate-slots' crea
     `npm.cmd` at exact versions (core/fhirtypes/react-hooks 5.2.19, expo-polyfills
     4.3.6, expo-crypto 58.0.9, expo-standard-web-crypto 58.0.7) and verified with
     `npx expo install --check` ("Dependencies are up to date").
+
+13. **Bot caller identity**: `BotEvent.requester` is the authenticated caller. `book-slot`
+    takes the patient from it (Patient → self; Practitioner/Bot → `patientId` input; anyone
+    else 403) and never trusts `patientId` from a Patient caller.
+14. **Optimistic locking**: `updateResource` does not send `If-Match` by itself. `book-slot`
+    passes `{ headers: { 'If-Match': 'W/"<versionId>"' } }`; 412/409 → 409 "just booked",
+    other errors are rethrown. **Not yet verified against a running server** (no concurrent
+    booking test has been run).
+15. **Pagination**: searches return 20 results by default. App lists pass `_count`;
+    `generate-slots` reads existing Slots with `searchResourcePages` (all pages).
+    `patient-data.ts` (Home) still uses default page size.
+16. **Slot times** are generated in clinic time (Asia/Kathmandu, UTC+05:45); setup creates
+    Subscriptions Appointment → `on-appointment-change`, Schedule → `generate-slots` and runs
+    `generate-slots` once per Schedule (14 days). Patient AccessPolicy no longer allows
+    creating/deleting Appointments (booking goes through the bot).
 
 ## 11. References
 - Medplum docs: https://www.medplum.com/docs — full stack in Docker:

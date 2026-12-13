@@ -1,4 +1,5 @@
-import type { Appointment, OperationOutcome, Practitioner, Reference } from '@medplum/fhirtypes';
+import { normalizeErrorString } from '@medplum/core';
+import type { Appointment, Practitioner, Reference } from '@medplum/fhirtypes';
 import { useLocalSearchParams, router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
@@ -35,8 +36,7 @@ export default function AppointmentDetail() {
         }
       } catch (e) {
         if (!cancelled) {
-          const outcome = e as OperationOutcome;
-          setError(outcome.issue?.[0]?.diagnostics ?? outcome.issue?.[0]?.details?.text ?? String(e));
+          setError(normalizeErrorString(e));
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -91,8 +91,7 @@ function DetailBody({ appointment }: { appointment: Appointment }) {
       });
       router.back();
     } catch (e) {
-      const outcome = e as OperationOutcome;
-      setActionError(outcome.issue?.[0]?.diagnostics ?? outcome.issue?.[0]?.details?.text ?? String(e));
+      setActionError(normalizeErrorString(e));
       setBusy(false);
     }
   };
@@ -119,7 +118,6 @@ function DetailBody({ appointment }: { appointment: Appointment }) {
             label="Service type"
             value={appointment.serviceType?.[0]?.text ?? appointment.appointmentType?.text ?? '—'}
           />
-          <Row label="Slot" value={appointment.slot?.[0]?.reference ?? '—'} />
           <Row label="Created" value={formatDate(appointment.created)} />
         </View>
         {appointment.comment && (

@@ -84,3 +84,54 @@ export async function ensureBots(project: MedplumClient): Promise<void> {
     log(`created + deployed bot "${bot.id}" (${created.id})`);
   }
 }
+
+/** Subscriptions that trigger a bot: resource type -> bot name. */
+const BOT_SUBSCRIPTIONS: Array<{ criteria: string; bot: string; reason: string }> = [
+  { criteria: 'Appointment', bot: 'on-appointment-change', reason: 'Free Slots on cancel and notify the patient' },
+  { criteria: 'Schedule', bot: 'generate-slots', reason: 'Create Slots when a Schedule changes' },
+];
+
+/** Create the bot-trigger Subscriptions if missing (matched on criteria + endpoint). Idempotent. */
+export async function ensureBotSubscriptions(project: MedplumClient): Promise<void> {
+  for (const wanted of BOT_SUBSCRIPTIONS) {
+    const bot = await findBot(project, wanted.bot);
+    if (!bot?.id) throw new Error(`bot "${wanted.bot}" not found; deploy it before its Subscription`);
+    const endpoint = `Bot/${bot.id}`;
+    const existing = (await project.searchResources('Subscription', { criteria: wanted.criteria, _count: 100 })).find(
+      (s) => s.channel?.endpoint === endpoint,
+    );
+    if (existing) {
+      log(`subscription ${wanted.criteria} -> ${wanted.bot} already present`);
+      continue;
+    }
+    await project.createResource({
+      resourceType: 'Subscription',
+      status: 'active',
+      reason: wanted.reason,
+      criteria: wanted.criteria,
+      channel: { type: 'rest-hook', endpoint, payload: 'application/fhir+json' },
+    });
+    log(`created subscription ${wanted.criteria} -> ${wanted.bot}`);
+  }
+}
+
+/**
+ * Generate the first Slots for every active Schedule, one bot call per Schedule
+ * (keeps each call well inside the bot time limit). Idempotent: the bot skips
+ * Slots that already exist.
+ */
+export async function generateInitialSlots(project: MedplumClient): Promise<void> {
+  const bot = await findBot(project, 'generate-slots');
+  if (!bot?.id) throw new Error('bot "generate-slots" not found');
+  let created = 0;
+  for await (const page of project.searchResourcePages('Schedule', { active: 'true', _count: 100 })) {
+    for (const schedule of page) {
+      const result = (await project.post(project.fhirUrl('Bot', bot.id, '$execute').toString(), {
+        scheduleId: schedule.id,
+        days: 14,
+      })) as { created?: number };
+      created += result.created ?? 0;
+    }
+  }
+  log(`generate-slots: ${created} new Slot(s)`);
+}
