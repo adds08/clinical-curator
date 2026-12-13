@@ -142,12 +142,35 @@ export async function generateInitialSlots(project: MedplumClient): Promise<void
   let created = 0;
   for await (const page of project.searchResourcePages('Schedule', { active: 'true', _count: 100 })) {
     for (const schedule of page) {
-      const result = (await project.post(project.fhirUrl('Bot', bot.id, '$execute').toString(), {
-        scheduleId: schedule.id,
-        days: 14,
-      })) as { created?: number };
-      created += result.created ?? 0;
+      const result = await withRateLimitRetry(`generate-slots ${schedule.id}`, () =>
+        project.post(project.fhirUrl('Bot', bot.id as string, '$execute').toString(), {
+          scheduleId: schedule.id,
+          days: 14,
+        }),
+      );
+      created += (result as { created?: number }).created ?? 0;
     }
   }
   log(`generate-slots: ${created} new Slot(s)`);
+}
+
+
+/**
+ * Medplum rate-limits each project (50,000 points/minute by default). Bulk work
+ * like first-time Slot generation can exceed that, so wait out the window the
+ * server reports (`_msBeforeNext`) and retry. Re-running is safe: generate-slots
+ * skips Slots that already exist.
+ */
+async function withRateLimitRetry<T>(label: string, run: () => Promise<T>, attempts = 8): Promise<T> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await run();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (!/too many requests/i.test(message) || attempt >= attempts) throw error;
+      const waitMs = Number(/_msBeforeNext\W+(\d+)/.exec(message)?.[1] ?? 60_000) + 2_000;
+      log(`rate limited during ${label}; waiting ${Math.round(waitMs / 1000)}s (attempt ${attempt}/${attempts})`);
+      await new Promise((resolve) => setTimeout(resolve, waitMs));
+    }
+  }
 }

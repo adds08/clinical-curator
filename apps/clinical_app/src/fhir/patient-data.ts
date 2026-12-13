@@ -1,3 +1,4 @@
+import { normalizeErrorString } from '@medplum/core';
 import { useSearchResources } from '@medplum/react-hooks';
 import type {
   AllergyIntolerance,
@@ -24,9 +25,7 @@ export type PatientData = {
 };
 
 function outcomeMessage(o: OperationOutcome | undefined): string | undefined {
-  if (!o) return undefined;
-  const issue = o.issue?.find((i) => i.severity === 'error');
-  return issue?.diagnostics ?? issue?.details?.text ?? 'Request failed.';
+  return o ? normalizeErrorString(o) : undefined;
 }
 
 /**
