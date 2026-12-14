@@ -80,7 +80,7 @@ function ProfileBody({ profile }: { profile: NonNullable<ReturnType<typeof useMe
 
   return (
     <Screen>
-      <PageHeader title="Profile" resource="Patient" back />
+      <PageHeader title="Profile" resource={profile.resourceType} back />
       <Card style={{ gap: Tk.s12 }}>
         <Row label="Name" value={patient ? formatName(patient.name) : (user?.displayName ?? '—')} />
         <Row label="Email" value={user?.email ?? '—'} />

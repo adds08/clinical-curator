@@ -3,7 +3,7 @@ import { TabList, TabSlot, TabTrigger, Tabs, type TabTriggerSlotProps } from 'ex
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useAuth } from '@/auth/auth-context';
+import { useAuth, type UserRole } from '@/auth/auth-context';
 import { useNotifications } from '@/fhir/alerts';
 import { shadow, Tk, TkText } from '@/theme/tokens';
 import { useLayout } from '@/theme/use-layout';
@@ -13,7 +13,7 @@ import { go } from './nav';
 
 type NavItem = { name: string; href: string; label: string; icon: IconName };
 
-/** Patient navigation. Practitioner nav is added with the practitioner slices. */
+/** Patient navigation (bottom tabs / pill). */
 const patientNav: NavItem[] = [
   { name: 'index', href: '/', label: 'Home', icon: 'home-outline' },
   { name: 'appointments', href: '/appointments', label: 'Appointments', icon: 'calendar-outline' },
@@ -23,18 +23,40 @@ const patientNav: NavItem[] = [
 ];
 
 /**
+ * Practitioner navigation. Only routes that exist are listed; further slices
+ * (Patients, Schedule, …) are added as the C-series features are built.
+ * Admin reuses the practitioner shell until the Phase 4 admin console.
+ */
+const practitionerNav: NavItem[] = [
+  { name: 'index', href: '/', label: 'Overview', icon: 'grid-outline' },
+  { name: 'profile', href: '/profile', label: 'Profile', icon: 'person-circle-outline' },
+];
+
+function navForRole(role: UserRole | undefined): NavItem[] {
+  return role === 'patient' ? patientNav : practitionerNav;
+}
+
+const ROLE_LABEL: Record<UserRole, string> = {
+  patient: 'Patient · Profile',
+  practitioner: 'Practitioner',
+  admin: 'Administrator',
+};
+
+/**
  * One shell for every platform. ≥768px: logo · centred pill nav · actions.
  * <768px (phones, native and mobile web): compact top bar + bottom tab bar.
  */
 export function AppShell() {
   const { compact } = useLayout();
+  const { user } = useAuth();
+  const nav = navForRole(user?.role);
   const insets = useSafeAreaInsets();
   // SDK 58: web uses CSS env() for safe areas; native uses safe-area-context.
   const top = Platform.OS === 'web' ? 0 : insets.top;
   const bottom = Platform.OS === 'web' ? 0 : insets.bottom;
 
   const triggers = (variant: 'pill' | 'bottom') =>
-    patientNav.map((item) => (
+    nav.map((item) => (
       <TabTrigger key={item.name} name={item.name} href={item.href as never} asChild>
         {variant === 'pill' ? <PillTab item={item} /> : <BottomTab item={item} />}
       </TabTrigger>
@@ -110,9 +132,14 @@ function Actions({ compact }: { compact?: boolean }) {
   const { user } = useAuth();
   const { unread } = useNotifications();
   const name = user?.displayName ?? 'Guest';
+  const role = user?.role ?? 'patient';
+  const roleLabel = ROLE_LABEL[role];
   return (
     <View style={styles.actions}>
-      <IconCircle icon="notifications-outline" label="Alerts" badge={unread > 0} onPress={() => go('/alerts')} />
+      {/* The Alerts inbox is patient-facing (Communication to the Patient). */}
+      {role === 'patient' && (
+        <IconCircle icon="notifications-outline" label="Alerts" badge={unread > 0} onPress={() => go('/alerts')} />
+      )}
       <Pressable
         accessibilityLabel="Profile"
         onPress={() => go('/profile')}
@@ -121,7 +148,7 @@ function Actions({ compact }: { compact?: boolean }) {
         {!compact && (
           <View>
             <Text style={TkText.bodyMedium}>{name}</Text>
-            <Text style={TkText.meta}>Patient · Profile</Text>
+            <Text style={TkText.meta}>{roleLabel}</Text>
           </View>
         )}
       </Pressable>

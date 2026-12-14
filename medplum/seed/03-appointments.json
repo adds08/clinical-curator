@@ -660,6 +660,138 @@
         "url": "Appointment",
         "ifNoneExist": "identifier=urn:clinical-curator:seed|appt-maya-copd-upcoming"
       }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:appt-arjun-cardio-today}}",
+      "resource": {
+        "resourceType": "Appointment",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "appt-arjun-cardio-today"
+          }
+        ],
+        "status": "booked",
+        "serviceType": [
+          {
+            "text": "Cardiology"
+          }
+        ],
+        "appointmentType": {
+          "text": "OPD"
+        },
+        "start": "__REL:0:9:0",
+        "end": "__REL:0:9:30",
+        "minutesDuration": 30,
+        "comment": "Today: medication review and ECG interpretation",
+        "participant": [
+          {
+            "actor": {
+              "reference": "urn:uuid:{{ID:patient-arjun}}"
+            },
+            "status": "accepted"
+          },
+          {
+            "actor": {
+              "reference": "urn:uuid:{{ID:practitioner-arpan}}"
+            },
+            "status": "accepted"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Appointment",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|appt-arjun-cardio-today"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:appt-maya-copd-today}}",
+      "resource": {
+        "resourceType": "Appointment",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "appt-maya-copd-today"
+          }
+        ],
+        "status": "booked",
+        "serviceType": [
+          {
+            "text": "Pulmonology"
+          }
+        ],
+        "appointmentType": {
+          "text": "OPD"
+        },
+        "start": "__REL:0:11:30",
+        "end": "__REL:0:12:15",
+        "minutesDuration": 45,
+        "comment": "Today: spirometry review after COPD exacerbation",
+        "participant": [
+          {
+            "actor": {
+              "reference": "urn:uuid:{{ID:patient-maya}}"
+            },
+            "status": "accepted"
+          },
+          {
+            "actor": {
+              "reference": "urn:uuid:{{ID:practitioner-arpan}}"
+            },
+            "status": "accepted"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Appointment",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|appt-maya-copd-today"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:{{ID:appt-sunita-htn-today}}",
+      "resource": {
+        "resourceType": "Appointment",
+        "identifier": [
+          {
+            "system": "urn:clinical-curator:seed",
+            "value": "appt-sunita-htn-today"
+          }
+        ],
+        "status": "booked",
+        "serviceType": [
+          {
+            "text": "Internal Medicine"
+          }
+        ],
+        "appointmentType": {
+          "text": "OPD"
+        },
+        "start": "__REL:0:15:0",
+        "end": "__REL:0:15:30",
+        "minutesDuration": 30,
+        "comment": "Today: hypertension titration and adherence review",
+        "participant": [
+          {
+            "actor": {
+              "reference": "urn:uuid:{{ID:patient-sunita}}"
+            },
+            "status": "accepted"
+          },
+          {
+            "actor": {
+              "reference": "urn:uuid:{{ID:practitioner-arpan}}"
+            },
+            "status": "accepted"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Appointment",
+        "ifNoneExist": "identifier=urn:clinical-curator:seed|appt-sunita-htn-today"
+      }
     }
   ]
 }

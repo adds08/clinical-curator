@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { useAuth } from '@/auth/auth-context';
+import { PractitionerHome } from '@/features/practitioner/practitioner-home';
 import {
   formatDate,
   formatTime,
@@ -31,8 +32,15 @@ import {
   type IconName,
 } from '@/ui/kit';
 
+/** Root of the signed-in area: shows the home screen that matches the session role. */
+export default function Home() {
+  const { user } = useAuth();
+  if (user?.role === 'practitioner' || user?.role === 'admin') return <PractitionerHome />;
+  return <PatientHome />;
+}
+
 /** Patient home: next Appointment, vital-sign Observations, MedicationRequests, AllergyIntolerances. */
-export default function PatientHome() {
+export function PatientHome() {
   // Remounting the body refetches everything (retry after an error).
   const [reloadKey, setReloadKey] = useState(0);
   return <PatientHomeBody key={reloadKey} onRetry={() => setReloadKey((k) => k + 1)} />;

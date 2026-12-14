@@ -234,7 +234,7 @@ create Observation { status:'final', category: vital-signs, code: LOINC, subject
 
 | # | Feature | FHIR | Status |
 |---|---|---|---|
-| C1 | Overview: today's Appointments, notes awaiting signature (accent), time saved, encounters chart, AI daily summary (dark card) | Appointment, Encounter, Composition | ⬜ |
+| C1 | Overview: today's Appointments, notes awaiting signature (accent), time saved, encounters chart, AI daily summary (dark card) | Appointment, Encounter, Composition | ✅ live role-based shell + board: today's Appointments (`Appointment?actor=Practitioner`), 7-day Encounter trend (custom bar chart), notes awaiting signature (`Composition?author&status≠final`, accent), scheduled time this week, AI summary card (honest "not connected" until T3.5). "Time saved" shown as **Scheduled this week** (derived from `Appointment.minutesDuration`) — no fabricated savings metric |
 | C2 | Patients list (search/filter) + add Patient | Patient | ⬜ |
 | C3 | Patient chart: Overview / Encounters / Vitals / Labs / Meds / Immunizations / Imaging | Observation, Encounter, MedicationRequest, Immunization, DiagnosticReport, ImagingStudy | ⬜ |
 | C4 | Pre-visit brief: reason, history, meds, allergies, **conflict flags**, Ask-AI (labelled) | AllergyIntolerance × MedicationRequest | ⬜ |
@@ -322,7 +322,7 @@ Schedule { actor:[Practitioner], planningHorizon } → Bot 'generate-slots' crea
   Deviations found along the way are recorded in §10.
 - **Phase 2 — Patient app** ✅ P2 → P11 built on live Medplum data (typecheck + lint clean).
   **Nothing in Phase 2 has been run against the stack** — see §10a items 17–21 for what is unverified.
-- **Phase 3 — Practitioner app** C1 → C10.
+- **Phase 3 — Practitioner app** C1 ✅ (role-based shell + Overview) · C2 → C10 ⬜.
 - **Phase 4 — Admin console** A1 → A5.
 - **Phase 5 — Cutover**: delete `clinical_curator_server/`, `clinical_curator_client/`,
   `apps/admin/`, `packages/`, Dart tooling, old `docker-compose.yaml`, `Makefile` (replace
@@ -424,6 +424,17 @@ Schedule { actor:[Practitioner], planningHorizon } → Bot 'generate-slots' crea
     ServiceRequests (no standard code was used for this).
 22. Profile edits do not refresh the cached session profile (the client's refresh is private);
     other screens see the new values after the next sign-in.
+23. **Role-based shell**: `AppShell` picks the nav array from `useAuth().user.role`
+    (`patient` → patient tabs, `practitioner`/`admin` → practitioner tabs); `app/(app)/index.tsx`
+    dispatches the home screen by role. Admin currently reuses the practitioner shell — the
+    dedicated admin console arrives in Phase 4 (T4.1). Practitioner tabs list only existing
+    routes (Overview, Profile); more are added as C2 → C10 land.
+24. **C1 Overview** searches are explicitly scoped (`actor` / `participant` / `author`) because
+    the practitioner AccessPolicy is read-only project-wide, so the server returns everything.
+    Today's appointments match local-midnight boundaries via `Date` (seed `__REL:0` expands in
+    server-local time). Seed adds three today-booked Appointments for arpan so the board is
+    populated. The "time saved" spec metric is rendered as **Scheduled this week** (summed
+    `minutesDuration`) — a real derived figure, not an invented savings number.
 
 ## 11. References
 - Medplum docs: https://www.medplum.com/docs — full stack in Docker:
