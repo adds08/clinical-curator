@@ -44,8 +44,8 @@ async function loginAsProjectAdmin(project: MedplumClient, env: Env, webClientId
   await project.processCode(response.code, { clientId: webClientId });
 }
 
-function writeRuntimeConfig(env: Env, webClientId: string): void {
-  const config = { medplumUrl: env.appMedplumUrl, clientId: webClientId };
+function writeRuntimeConfig(env: Env, webClientId: string, projectId: string): void {
+  const config = { medplumUrl: env.appMedplumUrl, clientId: webClientId, projectId };
   try {
     if (!existsSync(CONFIG_DIR)) mkdirSync(CONFIG_DIR, { recursive: true });
     writeFileSync(path.join(CONFIG_DIR, 'config.json'), `${JSON.stringify(config, null, 2)}\n`);
@@ -95,7 +95,7 @@ async function main(): Promise<void> {
   await generateInitialSlots(project);
 
   // 11. Runtime config for the web container, then done.
-  writeRuntimeConfig(env, webClientId);
+  writeRuntimeConfig(env, webClientId, projectId);
   try {
     writeFileSync('/tmp/setup-status', 'ok\n');
   } catch {

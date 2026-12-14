@@ -29,6 +29,9 @@ const patientNav: NavItem[] = [
  */
 const practitionerNav: NavItem[] = [
   { name: 'index', href: '/', label: 'Overview', icon: 'grid-outline' },
+  { name: 'patients', href: '/patients', label: 'Patients', icon: 'people-outline' },
+  { name: 'schedule', href: '/schedule', label: 'Schedule', icon: 'calendar-outline' },
+  { name: 'ncd', href: '/ncd', label: 'NCD', icon: 'pulse-outline' },
   { name: 'profile', href: '/profile', label: 'Profile', icon: 'person-circle-outline' },
 ];
 

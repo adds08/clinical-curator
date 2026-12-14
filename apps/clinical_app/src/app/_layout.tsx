@@ -95,6 +95,7 @@ function RootStack() {
       </Stack.Protected>
       <Stack.Protected guard={!user}>
         <Stack.Screen name="login" />
+        <Stack.Screen name="register" />
       </Stack.Protected>
     </Stack>
   );

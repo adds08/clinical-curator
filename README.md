@@ -5,13 +5,14 @@ practitioner, iOS/Android/web), an admin console, and a self-hosted **Medplum**
 FHIR server. **This file is the only plan, spec and instruction set.** If code and
 this file disagree, fix one of them in the same change.
 
-> **Status (2026-12-13):** Phase 0 + Phase 1 done. The whole system runs from
+> **Status (2026-12-14):** Phases 0–3 done. The whole system runs from
 > `docker compose up -d --build`: Medplum 5.2.19 (server + admin app), Postgres 16,
 > Valkey, an idempotent `setup` job (project, users, AccessPolicies, seed, bots) and the
 > Expo web app on Caddy. Sign in at http://localhost:8080 as `arjun@example.com`
 > (patient), `arpan@example.com` (practitioner) or `admin@example.com` (admin),
-> password `password123`. Patient Home is live on Medplum; the patient AccessPolicy is
-> verified (cross-patient reads denied). Phase 2 (patient features) is next.
+> password `password123`. Patient app (P1–P11) and practitioner app (C1–C10) are live
+> on Medplum; the patient AccessPolicy is verified (cross-patient reads denied).
+> Phase 4 (admin console) is next.
 > Serverpod server + Flutter admin are legacy and will be deleted in Phase 5.
 
 ---
@@ -235,15 +236,15 @@ create Observation { status:'final', category: vital-signs, code: LOINC, subject
 | # | Feature | FHIR | Status |
 |---|---|---|---|
 | C1 | Overview: today's Appointments, notes awaiting signature (accent), time saved, encounters chart, AI daily summary (dark card) | Appointment, Encounter, Composition | ✅ live role-based shell + board: today's Appointments (`Appointment?actor=Practitioner`), 7-day Encounter trend (custom bar chart), notes awaiting signature (`Composition?author&status≠final`, accent), scheduled time this week, AI summary card (honest "not connected" until T3.5). "Time saved" shown as **Scheduled this week** (derived from `Appointment.minutesDuration`) — no fabricated savings metric |
-| C2 | Patients list (search/filter) + add Patient | Patient | ⬜ |
-| C3 | Patient chart: Overview / Encounters / Vitals / Labs / Meds / Immunizations / Imaging | Observation, Encounter, MedicationRequest, Immunization, DiagnosticReport, ImagingStudy | ⬜ |
-| C4 | Pre-visit brief: reason, history, meds, allergies, **conflict flags**, Ask-AI (labelled) | AllergyIntolerance × MedicationRequest | ⬜ |
-| C5 | Live encounter: Ready → Recording → Review → Signed; consent marker; transcript | Encounter, Consent, Media | ⬜ |
-| C6 | Review & sign SOAP with evidence; sign creates Provenance | Composition, Provenance | ⬜ |
-| C7 | Orders: lab, prescription, dispense | ServiceRequest, MedicationRequest, MedicationDispense | ⬜ |
-| C8 | Schedule: availability → Slots, week view | Schedule, Slot | ⬜ |
-| C9 | NCD tracking | CarePlan, Goal, Observation | ⬜ |
-| C10 | Registration + NMC verification request | Practitioner, PractitionerRole, Task, DocumentReference | ⬜ |
+| C2 | Patients list (search/filter) + add Patient | Patient | ✅ live: search + gender filter list (`patients.tsx`), add-Patient form (`patients/new.tsx`). List is **not consent-scoped yet** (§10a 30) |
+| C3 | Patient chart: Overview / Encounters / Vitals / Labs / Meds / Immunizations / Imaging | Observation, Encounter, MedicationRequest, Immunization, DiagnosticReport, ImagingStudy | ✅ live: 7 tabs, all `subject=Patient/<id>` scoped; Encounter rows open `encounters/[id]` so in-progress encounters can be resumed; loading/empty/error per tab |
+| C4 | Pre-visit brief: reason, history, meds, allergies, **conflict flags**, Ask-AI (labelled) | AllergyIntolerance × MedicationRequest | ✅ live: reason from last Encounter, conditions/meds/allergies, RxNorm↔allergy heuristic conflict flags (labelled "review, not authoritative"), Ask-AI panel → `ai-brief` Bot (dark, labelled AI draft) |
+| C5 | Live encounter: Ready → Recording → Review → Signed; consent marker; transcript | Encounter, Consent, Media | ✅ live: `in-progress` → consent-gated Recording stage (`Consent` must be active, purpose-tagged `recording`) → finish → `finished` + `period.end`. Audio capture + transcript are honest stubs (§10a 27) — Media/Binary storage path implemented, recorder needs a native build |
+| C6 | Review & sign SOAP with evidence; sign creates Provenance | Composition, Provenance | ✅ live: SOAP editor with evidence entry refs (Observation/Condition/MedicationRequest); Sign → `Composition status:'final'` (LOINC 11506-3) + `Provenance` with `Signature.when` |
+| C7 | Orders: lab, prescription, dispense | ServiceRequest, MedicationRequest, MedicationDispense | ✅ live: lab `ServiceRequest` (real LOINC) + prescription `MedicationRequest` (RxNorm) + `MedicationDispense` with error states; imaging codes use the local system `urn:clinical-curator:imaging` (§10a 28) |
+| C8 | Schedule: availability → Slots, week view | Schedule, Slot | ✅ live: week view (prev/next) over `Slot`s of the practitioner `Schedule`; availability hours → `generate-slots` Bot regenerate (14 days, Saturdays skipped) |
+| C9 | NCD tracking | CarePlan, Goal, Observation | ✅ live: active CarePlans → Goals (`lifecycleStatus`, targets) + vital-sign sparklines; CarePlan list **not consent-scoped yet** (§10a 30) |
+| C10 | Registration + NMC verification request | Practitioner, PractitionerRole, Task, DocumentReference | ✅ live: `/verify` submits NMC licence as a text `Binary` → `DocumentReference` (LOINC 42411-6) → admin-review `Task` (`requested`/`order`, `requester=Practitioner`), with submitted status. `/register` self sign-up is **unavailable on Medplum OSS** — no `/auth/register` (verified 404, §10a 26) — so the screen routes new practitioners to admin invites (A3). Licence file upload needs a native document picker (§10a 26) |
 
 ```ts
 // C4 conflict flags (client or Bot)
@@ -322,7 +323,9 @@ Schedule { actor:[Practitioner], planningHorizon } → Bot 'generate-slots' crea
   Deviations found along the way are recorded in §10.
 - **Phase 2 — Patient app** ✅ P2 → P11 built on live Medplum data (typecheck + lint clean).
   **Nothing in Phase 2 has been run against the stack** — see §10a items 17–21 for what is unverified.
-- **Phase 3 — Practitioner app** C1 ✅ (role-based shell + Overview) · C2 → C10 ⬜.
+- **Phase 3 — Practitioner app** ✅ C1 → C10 built on live Medplum data (typecheck + lint clean;
+  ai-brief Bot, DocumentReference/Task verification flow and the requester search verified against
+  the running server; honest stubs and leaks recorded in §10a 25–30).
 - **Phase 4 — Admin console** A1 → A5.
 - **Phase 5 — Cutover**: delete `clinical_curator_server/`, `clinical_curator_client/`,
   `apps/admin/`, `packages/`, Dart tooling, old `docker-compose.yaml`, `Makefile` (replace
@@ -435,6 +438,34 @@ Schedule { actor:[Practitioner], planningHorizon } → Bot 'generate-slots' crea
     server-local time). Seed adds three today-booked Appointments for arpan so the board is
     populated. The "time saved" spec metric is rendered as **Scheduled this week** (summed
     `minutesDuration`) — a real derived figure, not an invented savings number.
+25. **C5 consent gate**: `hasRecordingConsent` requires the consent purpose coding to be
+    `code === 'recording'` **within** `urn:clinical-curator:consent-purpose` (an earlier version
+    accepted any coding of that system regardless of code). The consent marker is surfaced as the
+    Recording-stage status pill; the consent `Consent` resource itself is not re-rendered on the
+    encounter card.
+26. **C10 registration**: Medplum 5.2.19 OSS exposes **no `/auth/register`** (verified: 404, and no
+    registration route in the server image), so `/register` cannot create accounts — it explains
+    this and points to admin invites (A3, Phase 4). NMC verification itself is live: text `Binary`
+    → `DocumentReference` (LOINC 42411-6, `date` set) → admin-review `Task` (`requested` + `order`).
+    Licence image/file upload needs a native document picker (`expo-document-picker`), so the
+    licence is stored as a text `Binary`; the screen states this. `Task` has no `for` search
+    parameter on this server — the submitted list searches `requester=Practitioner/<id>` (verified).
+27. **C5 audio capture is web-stubbed**: `expo-audio` is not installed (web build; native-only), so
+    the Recording stage performs the real consent gate and shows an honest unavailable note; the
+    `Binary` + `Media` (LOINC 74447-9) storage path in `fhir/encounters.ts` is what a native build
+    calls. Transcript needs a speech-to-text provider (§10 open questions).
+28. **C7 imaging codes**: chest X-ray / ultrasound / CT / ECG are ordered under the local system
+    `urn:clinical-curator:imaging` (with SNOMED category codings). Real LOINC imaging codes were
+    not used to avoid inventing identifiers (rule §5); Phase 6 terminology bindings will replace
+    these.
+29. **ai-brief Bot verified against the running server**: `Bot?name=ai-brief` → `$execute` as
+    arpan returns `{connected:false, text:'AI not connected…'}` with no `AI_API_KEY` project secret
+    (honest degradation); with the secret it calls an OpenAI-compatible endpoint and returns the
+    draft. The runtime `/config.json` now also carries `projectId` (for the register screen).
+30. **Known practitioner read-leak (accepted, like P5)**: the practitioner AccessPolicy is `'*'`
+    read-only, so the unscoped `Patient?` (patients list, patient picker) and `CarePlan?status=active`
+    (NCD) searches return every project patient. Alerts are now scoped (`Communication?recipient=Patient/<me>`
+    for the patient role only). Proper care-team/consent scoping is a single follow-up for P5 + C2 + C9.
 
 ## 11. References
 - Medplum docs: https://www.medplum.com/docs — full stack in Docker:

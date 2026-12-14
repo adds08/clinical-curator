@@ -34,7 +34,7 @@ export function setEncounterStatus(medplum: MedplumClient, encounter: Encounter,
 }
 
 function hasCoding(c: CodeableConcept, code: string): boolean {
-  return (c.coding ?? []).some((x) => x.code === code || x.system === RECORDING_PURPOSE);
+  return (c.coding ?? []).some((x) => x.system === RECORDING_PURPOSE && x.code === code);
 }
 
 /**

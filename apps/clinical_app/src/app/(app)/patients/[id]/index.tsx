@@ -85,13 +85,13 @@ function Overview({ id }: { id: string }) {
   );
 }
 
-function GenericList({ id, type, empty }: { id: string; type: 'Encounter' | 'DiagnosticReport' | 'Immunization'; empty: string }) {
+function GenericList({ id, type, empty, onOpen }: { id: string; type: 'Encounter' | 'DiagnosticReport' | 'Immunization'; empty: string; onOpen?: (id: string) => void }) {
   const list = useFhirList(type, { subject: `Patient/${id}`, _sort: '-date' });
-  return <ResourceCards list={list} empty={empty} />;
+  return <ResourceCards list={list} empty={empty} onOpen={onOpen} />;
 }
 
 function EncountersTab({ id }: { id: string }) {
-  return <GenericList id={id} type="Encounter" empty="No encounters." />;
+  return <GenericList id={id} type="Encounter" empty="No encounters." onOpen={(encId) => go(`/encounters/${encId}`)} />;
 }
 function LabsTab({ id }: { id: string }) {
   return <GenericList id={id} type="DiagnosticReport" empty="No lab reports." />;
@@ -100,7 +100,7 @@ function ImmunizationsTab({ id }: { id: string }) {
   return <GenericList id={id} type="Immunization" empty="No immunizations." />;
 }
 
-function ResourceCards({ list, empty }: { list: ReturnType<typeof useFhirList>; empty: string }) {
+function ResourceCards({ list, empty, onOpen }: { list: ReturnType<typeof useFhirList>; empty: string; onOpen?: (id: string) => void }) {
   if (list.loading) return <LoadingState />;
   if (list.error) return <ErrorState message={list.error} onRetry={list.reload} />;
   if (list.items.length === 0) return <EmptyState icon="document-text-outline" title={empty} />;
@@ -109,7 +109,10 @@ function ResourceCards({ list, empty }: { list: ReturnType<typeof useFhirList>; 
       {list.items.map((r) => {
         const s = summarize(r);
         return (
-          <Card key={r.id} style={{ gap: Tk.s4 }}>
+          <Card
+            key={r.id}
+            style={{ gap: Tk.s4 }}
+            onPress={onOpen && r.id ? () => onOpen(r.id as string) : undefined}>
             <View style={styles.rowBetween}>
               <Text style={TkText.bodyMedium}>{s.title}</Text>
               {s.status && <StatusPill label={s.status} tone="neutral" />}
@@ -130,6 +133,7 @@ function VitalsTab({ id }: { id: string }) {
     _sort: '-date',
   });
   if (obs.loading) return <LoadingState />;
+  if (obs.error) return <ErrorState message={obs.error} onRetry={obs.reload} />;
   if (obs.items.length === 0) return <EmptyState icon="pulse-outline" title="No vitals recorded" />;
   const latest: Record<string, Observation> = {};
   for (const o of obs.items) {
@@ -154,6 +158,7 @@ function VitalsTab({ id }: { id: string }) {
 function MedsTab({ id }: { id: string }) {
   const meds = useFhirList('MedicationRequest', { subject: `Patient/${id}`, _sort: '-authored' });
   if (meds.loading) return <LoadingState />;
+  if (meds.error) return <ErrorState message={meds.error} onRetry={meds.reload} />;
   if (meds.items.length === 0) return <EmptyState icon="medkit-outline" title="No medications" />;
   return (
     <View style={{ gap: Tk.s12 }}>
@@ -173,6 +178,7 @@ function MedsTab({ id }: { id: string }) {
 function ImagingTab({ id }: { id: string }) {
   const studies = useFhirList('ImagingStudy', { subject: `Patient/${id}` });
   if (studies.loading) return <LoadingState />;
+  if (studies.error) return <ErrorState message={studies.error} onRetry={studies.reload} />;
   if (studies.items.length === 0) return <EmptyState icon="images-outline" title="No imaging studies" />;
   return (
     <View style={{ gap: Tk.s12 }}>

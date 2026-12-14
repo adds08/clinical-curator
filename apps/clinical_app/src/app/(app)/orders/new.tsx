@@ -10,7 +10,7 @@ import { conceptText } from '@/fhir/records';
 import { useFhirList } from '@/fhir/use-list';
 import { Tk, TkText } from '@/theme/tokens';
 import { Chips, PageHeader } from '@/ui/form';
-import { Card, EmptyState, LoadingState, PillButton, Screen, SectionHeader, StatusPill } from '@/ui/kit';
+import { Card, EmptyState, ErrorState, LoadingState, PillButton, Screen, SectionHeader, StatusPill } from '@/ui/kit';
 
 const LOINC = 'http://loinc.org';
 const SNOMED = 'http://snomed.info/sct';
@@ -24,11 +24,12 @@ const TESTS = [
   { key: '3016-3', label: 'TSH' },
 ] as const;
 const IMAGING = [
-  { key: 'CX-1', label: 'Chest X-ray' },
-  { key: 'US-ABD', label: 'Abdominal ultrasound' },
-  { key: 'CT-HEAD', label: 'CT head' },
-  { key: 'ECG-12', label: '12-lead ECG' },
+  { key: 'cxr-2view', label: 'Chest X-ray (2 views)' },
+  { key: 'us-abdomen', label: 'Abdominal ultrasound' },
+  { key: 'ct-head', label: 'CT head' },
+  { key: 'ecg-12', label: '12-lead ECG' },
 ] as const;
+const IMAGING_SYSTEM = 'urn:clinical-curator:imaging';
 const MEDICATIONS = [
   { key: '1191', label: 'Paracetamol 500mg' },
   { key: '723', label: 'Amoxicillin 500mg' },
@@ -92,7 +93,12 @@ export default function NewOrderScreen() {
           status: 'active',
           intent: 'order',
           category: [{ coding: imaging ? [{ system: SNOMED, code: '397712008', display: 'Imaging' }] : [{ system: SNOMED, code: '108252007', display: 'Laboratory procedure' }] }],
-          code: { coding: [{ system: LOINC, code: picked.key, display: picked.label }], text: picked.label },
+          code: {
+            coding: imaging
+              ? [{ system: IMAGING_SYSTEM, code: picked.key, display: picked.label }]
+              : [{ system: LOINC, code: picked.key, display: picked.label }],
+            text: picked.label,
+          },
           subject: subjectRef,
           requester: requesterRef,
           authoredOn: new Date().toISOString(),
@@ -127,9 +133,11 @@ function DispenseSection({ patientRef }: { patientRef: string }) {
   const medplum = useMedplum();
   const meds = useFhirList('MedicationRequest', { subject: patientRef, status: 'active', _sort: '-authored' }, 'MedicationRequest');
   const [busyId, setBusyId] = useState<string>();
+  const [failure, setFailure] = useState<string>();
 
   const dispense = async (id: string, medReq: (typeof meds.items)[number]) => {
     setBusyId(id);
+    setFailure(undefined);
     try {
       await medplum.createResource({
         resourceType: 'MedicationDispense',
@@ -139,15 +147,19 @@ function DispenseSection({ patientRef }: { patientRef: string }) {
         type: { coding: [{ system: SNOMED, code: '20673007', display: 'Dispensing' }], text: 'Dispensing' },
       });
       meds.reload();
+    } catch (e) {
+      setFailure(normalizeErrorString(e));
     } finally {
       setBusyId(undefined);
     }
   };
 
   if (meds.loading) return <LoadingState />;
+  if (meds.error) return <ErrorState message={meds.error} onRetry={meds.reload} />;
   return (
     <View style={{ gap: Tk.s12 }}>
       <SectionHeader title="Dispense (active prescriptions)" />
+      {failure && <Text style={[TkText.meta, { color: Tk.critical }]}>{failure}</Text>}
       {meds.items.length === 0 && <EmptyState icon="medkit-outline" title="No active prescriptions" />}
       {meds.items.map((m) => (
         <Card key={m.id} style={{ flexDirection: 'row', alignItems: 'center', gap: Tk.s12 }}>

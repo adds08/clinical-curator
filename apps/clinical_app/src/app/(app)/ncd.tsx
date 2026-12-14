@@ -7,7 +7,7 @@ import { conceptText } from '@/fhir/records';
 import { useFhirList } from '@/fhir/use-list';
 import { Tk, TkText } from '@/theme/tokens';
 import { PageHeader, Row } from '@/ui/form';
-import { Card, EmptyState, LoadingState, Screen, SectionHeader, StatusPill } from '@/ui/kit';
+import { Card, EmptyState, ErrorState, LoadingState, Screen, SectionHeader, StatusPill } from '@/ui/kit';
 
 /** C9 NCD tracking: active CarePlans with their Goals and recent vital-sign trends. */
 export default function NcdScreen() {
@@ -15,6 +15,7 @@ export default function NcdScreen() {
   const [selectedId, setSelectedId] = useState<string>();
 
   if (carePlans.loading) return <Screen><LoadingState label="Loading care plans…" /></Screen>;
+  if (carePlans.error) return <Screen><PageHeader title="NCD tracking" resource="CarePlan" /><ErrorState message={carePlans.error} onRetry={carePlans.reload} /></Screen>;
 
   return (
     <Screen>
@@ -55,7 +56,7 @@ function CarePlanDetail({ plan }: { plan?: CarePlan }) {
 
       <Card style={{ gap: Tk.s12 }}>
         <SectionHeader title="Goals" />
-        {goals.loading ? <LoadingState /> : goals.items.length === 0 ? <Text style={TkText.meta}>No active goals.</Text> : goals.items.map((g) => (
+        {goals.loading ? <LoadingState /> : goals.error ? <Text style={[TkText.meta, { color: Tk.critical }]}>{goals.error}</Text> : goals.items.length === 0 ? <Text style={TkText.meta}>No active goals.</Text> : goals.items.map((g) => (
           <View key={g.id} style={styles.goal}>
             <View style={{ flex: 1 }}>
               <Text style={TkText.bodyMedium}>{conceptText(g.target?.[0]?.measure) }</Text>
@@ -71,7 +72,7 @@ function CarePlanDetail({ plan }: { plan?: CarePlan }) {
 
       <Card style={{ gap: Tk.s12 }}>
         <SectionHeader title="Vital-sign trends" />
-        {obs.loading ? <LoadingState /> : <Trends items={obs.items} />}
+        {obs.loading ? <LoadingState /> : obs.error ? <Text style={[TkText.meta, { color: Tk.critical }]}>{obs.error}</Text> : <Trends items={obs.items} />}
       </Card>
     </View>
   );

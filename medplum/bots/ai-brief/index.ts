@@ -28,16 +28,16 @@ function buildPrompt(input: AiBriefInput): string {
 }
 
 export async function handler(medplum: MedplumClient, event: BotEvent): Promise<unknown> {
-  const secrets = (event.secrets ?? {}) as Record<string, string | undefined>;
+  const secret = (name: string): string | undefined => event.secrets?.[name]?.valueString?.trim();
   const input = (event.input ?? {}) as AiBriefInput;
-  const apiKey = secrets.AI_API_KEY?.trim();
+  const apiKey = secret('AI_API_KEY');
 
   if (!apiKey) {
     return { connected: false, text: 'AI not connected. Configure AI_API_KEY on the Clinical Curator project to enable drafts.' };
   }
 
-  const url = secrets.AI_API_URL?.trim() || DEFAULT_URL;
-  const model = secrets.AI_MODEL?.trim() || DEFAULT_MODEL;
+  const url = secret('AI_API_URL') || DEFAULT_URL;
+  const model = secret('AI_MODEL') || DEFAULT_MODEL;
 
   const response = await fetch(url, {
     method: 'POST',

@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -79,6 +80,7 @@ export default function LoginScreen() {
         </View>
       )}
       <PillButton label="Sign in" onPress={submit} loading={busy} block />
+      <PillButton label="Practitioner sign up" tone="light" onPress={() => router.push('/register' as never)} block />
       {__DEV__ && (
         <Text style={TkText.meta}>Demo: arjun@example.com (patient) · password123</Text>
       )}

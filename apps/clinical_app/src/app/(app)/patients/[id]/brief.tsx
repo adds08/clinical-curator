@@ -9,7 +9,7 @@ import { formatName } from '@/fhir/format';
 import { useFhirList } from '@/fhir/use-list';
 import { Tk, TkText } from '@/theme/tokens';
 import { PageHeader } from '@/ui/form';
-import { Card, EmptyState, LoadingState, Screen, SectionHeader, StatusPill } from '@/ui/kit';
+import { Card, EmptyState, ErrorState, LoadingState, Screen, SectionHeader, StatusPill } from '@/ui/kit';
 
 /** C4 Pre-visit brief: reason, history, current meds, allergies, conflict flags, Ask-AI. */
 export default function PreVisitBrief() {
@@ -21,7 +21,9 @@ export default function PreVisitBrief() {
   const allergies = useFhirList('AllergyIntolerance', id ? { patient: `Patient/${id}` } : { _id: 'none' });
 
   const p = patient.items[0];
-  if (patient.loading || meds.loading || allergies.loading) return <Screen><LoadingState /></Screen>;
+  if (patient.loading || meds.loading || allergies.loading || encounters.loading || conditions.loading) return <Screen><LoadingState /></Screen>;
+  const failed = [patient.error, encounters.error, conditions.error, meds.error, allergies.error].find(Boolean);
+  if (failed) return <Screen><PageHeader title="Pre-visit brief" resource="Encounter" back /><ErrorState message={failed} /></Screen>;
 
   const name = p ? formatName(p.name) : 'Patient';
   const lastEnc = encounters.items[0];

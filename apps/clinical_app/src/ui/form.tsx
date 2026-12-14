@@ -66,6 +66,8 @@ export function Field({
   placeholder,
   multiline,
   keyboardType,
+  secureTextEntry,
+  autoCapitalize,
 }: {
   label: string;
   value: string;
@@ -73,6 +75,8 @@ export function Field({
   placeholder?: string;
   multiline?: boolean;
   keyboardType?: KeyboardTypeOptions;
+  secureTextEntry?: boolean;
+  autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
 }) {
   return (
     <View style={styles.field}>
@@ -85,6 +89,8 @@ export function Field({
         placeholderTextColor={Tk.muted}
         multiline={multiline}
         keyboardType={keyboardType}
+        secureTextEntry={secureTextEntry}
+        autoCapitalize={autoCapitalize}
       />
     </View>
   );

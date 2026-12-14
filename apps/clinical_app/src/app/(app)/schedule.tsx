@@ -79,6 +79,8 @@ export default function ScheduleScreen() {
         <EmptyState icon="calendar-outline" title="No Schedule" body="This practitioner has no availability Schedule." />
       ) : slots.loading ? (
         <LoadingState label="Loading slots…" />
+      ) : slots.error ? (
+        <ErrorState message={slots.error} onRetry={slots.reload} />
       ) : (
         <View style={styles.week}>
           {days.map((day) => (

@@ -1,11 +1,13 @@
 import type { Appointment, Patient } from '@medplum/fhirtypes';
-import { StyleSheet, Text, View } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useAuth } from '@/auth/auth-context';
 import { EncountersChart } from '@/features/practitioner/encounters-chart';
 import { appointmentTone, formatDate, formatName, formatTime, refId } from '@/fhir/format';
 import { usePractitionerOverview } from '@/fhir/practitioner-data';
 import { Tk, TkText } from '@/theme/tokens';
+import { go } from '@/ui/nav';
 import {
   Card,
   EmptyState,
@@ -90,6 +92,15 @@ export function PractitionerHome() {
         <EncountersChart series={data.encounterSeries} />
       </Card>
 
+      <Card style={{ gap: Tk.s12 }}>
+        <SectionHeader title="Quick actions" />
+        <View style={styles.quickRow}>
+          <QuickAction icon="medkit-outline" label="Start encounter" href="/encounters/new" />
+          <QuickAction icon="clipboard-outline" label="New order" href="/orders/new" />
+          <QuickAction icon="shield-checkmark-outline" label="NMC verification" href="/verify" />
+        </View>
+      </Card>
+
       {/* AI is clearly labelled and dark; the ai-brief Bot lands in T3.5. */}
       <Card tone="dark" style={{ gap: Tk.s8 }}>
         <ResourceTag name="AI" onDark />
@@ -139,6 +150,22 @@ function formatDuration(minutes: number): string {
   return h > 0 ? `${h}h${m > 0 ? ` ${m}m` : ''}` : `${m}m`;
 }
 
+function QuickAction({ icon, label, href }: { icon: 'medkit-outline' | 'clipboard-outline' | 'shield-checkmark-outline'; label: string; href: string }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={() => go(href)}
+      style={({ pressed }) => [styles.quickItem, pressed && { opacity: 0.7 }]}
+    >
+      <Ionicons name={icon} size={20} color={Tk.accent} />
+      <Text style={[TkText.label, { color: Tk.ink }]} numberOfLines={2}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   stats: { flexDirection: 'row', gap: Tk.s12, flexWrap: 'wrap' },
@@ -146,4 +173,16 @@ const styles = StyleSheet.create({
   accentTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: Tk.s16 },
   timeCol: { minWidth: 52, gap: 2 },
+  quickRow: { flexDirection: 'row', gap: Tk.s12, flexWrap: 'wrap' },
+  quickItem: {
+    flex: 1,
+    minWidth: 120,
+    alignItems: 'center',
+    gap: Tk.s8,
+    paddingVertical: Tk.s16,
+    borderRadius: Tk.r10,
+    borderWidth: 1,
+    borderColor: Tk.hairline,
+    backgroundColor: Tk.canvas,
+  },
 });

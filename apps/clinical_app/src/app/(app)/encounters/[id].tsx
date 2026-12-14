@@ -107,9 +107,11 @@ export default function EncounterDetail() {
             <PillButton label="Start recording" tone="light" icon="mic-outline" loading={busy} onPress={requestRecording} />
           ) : (
             <View style={{ gap: Tk.s8 }}>
-              <StatusPill label="Recording enabled" tone="success" />
-              <PillButton label="Record audio" tone="light" icon="radio-button-on-outline" onPress={() => undefined} />
-              <Text style={TkText.meta}>Audio capture needs a native build with expo-audio; on web it is not available.</Text>
+              <StatusPill label="Recording consent verified" tone="success" />
+              <Text style={TkText.meta}>
+                Audio capture needs a native build with expo-audio, so no recorder is started on web. The consent
+                gate and the Binary/Media storage path are implemented for that build.
+              </Text>
             </View>
           )}
           {consentMsg && <Text style={[TkText.meta, { color: Tk.warning }]}>{consentMsg}</Text>}
