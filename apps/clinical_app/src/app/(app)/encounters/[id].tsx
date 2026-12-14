@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { useAuth } from '@/auth/auth-context';
+import { SignNoteCard } from '@/features/practitioner/sign-note';
 import { hasRecordingConsent, setEncounterStatus } from '@/fhir/encounters';
 import { formatName } from '@/fhir/format';
 import { Tk, TkText } from '@/theme/tokens';
@@ -117,10 +118,7 @@ export default function EncounterDetail() {
       )}
 
       {stage === 'review' && (
-        <Card style={{ gap: Tk.s8 }}>
-          <SectionHeader title="Review" />
-          <Text style={TkText.body}>Encounter finished. Add the SOAP note and sign in the next step.</Text>
-        </Card>
+        <SignNoteCard encounter={encounter} patientRef={patientRef} practitionerRef={practitionerRef} />
       )}
 
       <Card style={{ gap: Tk.s8 }}>
