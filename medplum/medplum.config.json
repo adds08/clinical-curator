@@ -26,6 +26,11 @@
       "id": "notify",
       "source": "bots/notify/index.ts",
       "dist": "dist/bots/notify/index.js"
+    },
+    {
+      "id": "ai-brief",
+      "source": "bots/ai-brief/index.ts",
+      "dist": "dist/bots/ai-brief/index.js"
     }
   ]
 }
