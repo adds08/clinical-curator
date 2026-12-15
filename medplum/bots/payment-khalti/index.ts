@@ -3,13 +3,14 @@ import type { BotEvent } from '@medplum/core';
 import type { PaymentNotice, PaymentReconciliation } from '@medplum/fhirtypes';
 
 /**
- * payment-khalti — verifies a Khalti payment server-side (A7 payments).
+ * payment-khalti — verifies a Khalti payment server-side (T4.7 payments).
  *
  * Input: { paymentCode: string, amountNpr: number, serviceReference?: string }
  * Secret: KHALTI_SECRET_KEY (the Khalti secret/access key). With no key the bot
  * says "payments not configured" instead of pretending. Verification never
  * trusts the client: the amount is matched against the gateway response and the
- * PaymentNotice/PaymentReconciliation are written by this bot only.
+ * PaymentNotice/PaymentReconciliation are written by this bot only. A replayed
+ * payment code is rejected.
  */
 const KHALTI_VERIFY_URL = 'https://khalti.com/api/v2/payment/verify/';
 
@@ -45,9 +46,20 @@ export async function handler(medplum: MedplumClient, event: BotEvent): Promise<
   if (!response.ok || (body.status && !/success/i.test(body.status))) {
     return { configured: true, verified: false, message: body.detail ?? `Khalti verification failed (${response.status})` };
   }
-  if (body.amount !== undefined && Math.abs(body.amount / 100 - input.amountNpr) > 0.01) {
+  if (body.amount === undefined) {
+    return { configured: true, verified: false, message: 'gateway response did not include an amount' };
+  }
+  if (Math.abs(body.amount / 100 - input.amountNpr) > 0.01) {
     return { configured: true, verified: false, message: 'amount mismatch between the app and the gateway' };
   }
+
+  // Replay guard: one PaymentNotice per gateway code.
+  const existing = await medplum.searchResources('PaymentNotice', { identifier: input.paymentCode });
+  if (existing.length > 0) {
+    return { configured: true, verified: false, message: 'this payment code has already been recorded' };
+  }
+  const serviceReference =
+    input.serviceReference && /^(ServiceRequest|MedicationRequest)\//.test(input.serviceReference) ? input.serviceReference : undefined;
 
   const reconciliation = await medplum.createResource<PaymentReconciliation>({
     resourceType: 'PaymentReconciliation',
@@ -65,7 +77,7 @@ export async function handler(medplum: MedplumClient, event: BotEvent): Promise<
     amount: { value: input.amountNpr, currency: 'NPR' },
     payment: { reference: `PaymentReconciliation/${reconciliation.id}` },
     recipient: { reference: await resolveOrgRef(medplum) },
-    request: input.serviceReference ? { reference: input.serviceReference } : undefined,
+    request: serviceReference ? { reference: serviceReference } : undefined,
     identifier: [{ value: input.paymentCode }],
   });
 

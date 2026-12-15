@@ -21,7 +21,8 @@ type RoleKey = (typeof ROLES)[number]['key'];
 /** A3 users & roles: list memberships, invite users, switch access policy, deactivate. */
 export function UsersPanel() {
   const medplum = useMedplum();
-  const memberships = useFhirList('ProjectMembership', { _sort: 'name', _count: '200' }, 'ProjectMembership');
+  // No _sort: ProjectMembership has no sortable name index on this server (400).
+  const memberships = useFhirList('ProjectMembership', { _count: '200' }, 'ProjectMembership');
   const policies = useFhirList('AccessPolicy', { name: 'Clinical Curator Patient' });
   const practitionerPolicy = useFhirList('AccessPolicy', { name: 'Clinical Curator Practitioner' });
 
@@ -71,6 +72,10 @@ export function UsersPanel() {
   };
 
   const setPolicy = async (m: ProjectMembership, policyId?: string) => {
+    if (!policyId) {
+      setMessage({ text: 'The named AccessPolicy is not loaded yet — refusing to strip the membership policy.', ok: false });
+      return;
+    }
     try {
       await medplum.updateResource<ProjectMembership>({
         ...m,

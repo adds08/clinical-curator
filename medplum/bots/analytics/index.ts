@@ -24,7 +24,25 @@ async function count(medplum: MedplumClient, metric: Metric): Promise<number> {
   return bundle.total ?? (bundle.entry?.length ?? 0);
 }
 
-export async function handler(medplum: MedplumClient, _event: BotEvent): Promise<unknown> {
+export async function handler(medplum: MedplumClient, event: BotEvent): Promise<unknown> {
+  // Only the admin console may generate reports: the caller must be a
+  // Practitioner whose membership is an admin. If the bot's own membership
+  // cannot read ProjectMembership the Practitioner gate still blocks patients.
+  const requester = event.requester?.reference;
+  if (!requester || !requester.startsWith('Practitioner/')) {
+    return { error: 'forbidden', message: 'analytics is restricted to console users' };
+  }
+  try {
+    // `profile` is the supported ProjectMembership search param on this server
+    // (`member` returns 400 — verified).
+    const memberships = await medplum.searchResources('ProjectMembership', { profile: requester, active: 'true' });
+    if (!memberships.some((m) => m.admin)) {
+      return { error: 'forbidden', message: 'analytics requires a project admin' };
+    }
+  } catch {
+    // ProjectMembership not readable by the bot: keep the Practitioner gate.
+  }
+
   const end = new Date();
   const start = new Date(end.getTime() - 7 * 24 * 3600 * 1000);
 

@@ -2,9 +2,9 @@
   "resourceType": "AccessPolicy",
   "name": "Clinical Curator Practitioner",
   "resource": [
-    { "resourceType": "ClientApplication", "readonly": true, "hiddenFields": ["secret", "retiringSecret"] },
+    { "resourceType": "Subscription", "readonly": true },
+    { "resourceType": "ValueSet", "readonly": true },
     { "resourceType": "Bot", "readonly": true },
-    { "resourceType": "*", "readonly": true },
     { "resourceType": "Patient" },
     { "resourceType": "Practitioner" },
     { "resourceType": "PractitionerRole" },

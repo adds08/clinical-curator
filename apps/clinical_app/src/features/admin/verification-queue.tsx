@@ -13,8 +13,10 @@ import { Card, EmptyState, ErrorState, LoadingState, PillButton, SectionHeader, 
 
 /** A1 verification queue: approve/reject practitioner NMC requests (Task + DocumentReference). */
 export function VerificationQueue() {
-  const pending = useFhirList('Task', { status: 'requested', intent: 'order', _sort: '-authored' }, 'Task');
-  const decided = useFhirList('Task', { status: 'completed,rejected', intent: 'order', _sort: '-lastModified', _count: '10' });
+  // `-authored-on` is the supported Task sort key on this server (verified; plain
+  // `-authored` and `-lastModified` return 400).
+  const pending = useFhirList('Task', { status: 'requested', intent: 'order', _sort: '-authored-on' }, 'Task');
+  const decided = useFhirList('Task', { status: 'completed,rejected', intent: 'order', _sort: '-authored-on', _count: '10' });
 
   if (pending.loading) return <LoadingState label="Loading queue…" />;
   if (pending.error) return <ErrorState message={pending.error} onRetry={pending.reload} />;

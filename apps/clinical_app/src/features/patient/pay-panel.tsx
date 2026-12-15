@@ -20,7 +20,7 @@ export interface PayTarget {
 }
 
 /**
- * A7 pay panel for a paid service. With no gateway keys configured the bot
+ * T4.7 pay panel for a paid service. With no gateway keys configured the bot
  * answers "payments not configured" and the panel says so — it never fakes a
  * success. Verification happens server-side; the client only sends the gateway
  * receipt (Khalti code / eSewa data+signature) and the expected amount.

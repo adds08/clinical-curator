@@ -131,7 +131,7 @@ export default function NewOrderScreen() {
 
 function DispenseSection({ patientRef }: { patientRef: string }) {
   const medplum = useMedplum();
-  const meds = useFhirList('MedicationRequest', { subject: patientRef, status: 'active', _sort: '-authored' }, 'MedicationRequest');
+  const meds = useFhirList('MedicationRequest', { subject: patientRef, status: 'active', _sort: '-authoredon' }, 'MedicationRequest');
   const [busyId, setBusyId] = useState<string>();
   const [failure, setFailure] = useState<string>();
 

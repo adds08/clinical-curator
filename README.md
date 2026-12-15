@@ -489,6 +489,23 @@ Schedule { actor:[Practitioner], planningHorizon } → Bot 'generate-slots' crea
     model (`created`, `paymentAmount`, `recipient` required; status codes are the Medplum subset,
     not R4 `done`). With no keys configured the bots answer `payments not configured` and the
     panels display exactly that. **Not exercised against real gateways** (no sandbox keys here).
+36. **Practitioner AccessPolicy no longer `'*'` readonly**: after the Phase 4 review the policy
+    enumerates clinical resources explicitly (+ Bot/Subscription/ValueSet read). `ProjectMembership`,
+    `AuditEvent`, `MeasureReport` and `AccessPolicy` are **denied to practitioners** — verified:
+    arpan gets 403 on all three, and the admin screens are therefore gated server-side, not just by
+    the client-side tab list.
+37. **Search params verified against the running server**: `Task` sorts on `authored-on` (plain
+    `authored` and `lastModified` are 400), `MedicationRequest` on `authoredon` (plain `authored`
+    400), `ProjectMembership` searches by `profile` or `user` (not `member`/`name` — 400). The
+    analytics bot's caller check and setup's bot-membership step use `profile`.
+38. **Analytics bot is admin-gated**: setup sets the analytics bot's own membership to project
+    admin (so it can read ProjectMembership) and the handler rejects any caller whose membership
+    is not admin. Verified: admin → `MeasureReport`, non-admin practitioner → `forbidden`, patient →
+    `restricted to console users`.
+39. **Payments hardening** (from the independent review): replay guards (`PaymentNotice?identifier`
+    per gateway code / `reference_id`), Khalti fails closed when the gateway omits `amount`, eSewa
+    omits the tax segment when zero (matching the v1 signed-payload format), constant-time HMAC
+    compare, and `serviceReference` is validated to `ServiceRequest|MedicationRequest`.
 
 ## 11. References
 - Medplum docs: https://www.medplum.com/docs — full stack in Docker:

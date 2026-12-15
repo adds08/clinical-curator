@@ -156,7 +156,7 @@ function VitalsTab({ id }: { id: string }) {
 }
 
 function MedsTab({ id }: { id: string }) {
-  const meds = useFhirList('MedicationRequest', { subject: `Patient/${id}`, _sort: '-authored' });
+  const meds = useFhirList('MedicationRequest', { subject: `Patient/${id}`, _sort: '-authoredon' });
   if (meds.loading) return <LoadingState />;
   if (meds.error) return <ErrorState message={meds.error} onRetry={meds.reload} />;
   if (meds.items.length === 0) return <EmptyState icon="medkit-outline" title="No medications" />;

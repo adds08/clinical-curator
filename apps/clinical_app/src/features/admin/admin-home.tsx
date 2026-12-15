@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFhirList } from '@/fhir/use-list';
 import { Tk, TkText } from '@/theme/tokens';
 import { go } from '@/ui/nav';
-import { Card, ResourceTag, Screen, SectionHeader, StatusPill, type IconName } from '@/ui/kit';
+import { Card, ErrorState, ResourceTag, Screen, SectionHeader, StatusPill, type IconName } from '@/ui/kit';
 
 /** A-console home: pending work, project counts, and entry points to A1–A5. */
 export function AdminHome() {
@@ -14,6 +14,13 @@ export function AdminHome() {
   const memberships = useFhirList('ProjectMembership', { active: 'true' });
 
   const loading = pending.loading || practitioners.loading || orgs.loading || memberships.loading;
+  const failures = [pending.error, practitioners.error, orgs.error, memberships.error].filter(Boolean);
+  const retryAll = () => {
+    pending.reload();
+    practitioners.reload();
+    orgs.reload();
+    memberships.reload();
+  };
 
   return (
     <Screen>
@@ -34,9 +41,11 @@ export function AdminHome() {
           <ResourceTag name="Task" />
           <StatusPill label={`${pending.items.length} awaiting review`} tone={pending.items.length > 0 ? 'warning' : 'success'} />
         </View>
-        <Text style={TkText.meta}>
-          {pending.error ?? 'Practitioner NMC verification requests from /verify land in the queue.'}
-        </Text>
+        {failures.length > 0 ? (
+          <ErrorState message={`${failures.length} list(s) failed to load`} onRetry={retryAll} />
+        ) : (
+          <Text style={TkText.meta}>Practitioner NMC verification requests from /verify land in the queue.</Text>
+        )}
       </Card>
 
       <Card style={{ gap: Tk.s12 }}>

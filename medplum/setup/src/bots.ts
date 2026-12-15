@@ -1,7 +1,7 @@
 import { MedplumClient } from '@medplum/core';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import type { Bot } from '@medplum/fhirtypes';
+import type { Bot, ProjectMembership } from '@medplum/fhirtypes';
 
 import { log } from './log';
 
@@ -82,6 +82,19 @@ export async function ensureBots(project: MedplumClient): Promise<void> {
     const created = botFromInitResponse(response) ?? (await findBot(project, bot.id));
     if (!created?.id) throw new Error(`bot $init for "${bot.id}" did not return a bot`);
     log(`created + deployed bot "${bot.id}" (${created.id})`);
+  }
+
+  // The analytics bot enforces an admin-only caller check, which needs to read
+  // ProjectMembership — give its bot membership project-admin so that check works.
+  const analytics = await findBot(project, 'analytics');
+  if (analytics?.id) {
+    const memberships = await project.searchResources('ProjectMembership', { profile: `Bot/${analytics.id}` });
+    for (const m of memberships) {
+      if (m.admin !== true && m.id) {
+        await project.updateResource<ProjectMembership>({ ...m, admin: true });
+        log('analytics bot membership set to project admin (for the caller check)');
+      }
+    }
   }
 }
 
