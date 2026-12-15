@@ -204,6 +204,8 @@ services:
       args:
         EXPO_PUBLIC_MEDPLUM_URL: ${MEDPLUM_BASE_URL:-http://localhost:8103/}
         EXPO_PUBLIC_CLIENT_ID: ${EXPO_PUBLIC_CLIENT_ID:-}
+        # 1 shows one-tap demo account buttons on the login screen (test stacks only).
+        EXPO_PUBLIC_DEMO_ACCOUNTS: ${EXPO_PUBLIC_DEMO_ACCOUNTS:-0}
     image: clinical-curator-web:local
     restart: unless-stopped
     depends_on:

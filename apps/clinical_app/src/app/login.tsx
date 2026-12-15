@@ -12,6 +12,7 @@ import {
   View,
 } from 'react-native';
 
+import { DemoQuickLogin } from '@/auth/demo-quick-login';
 import { useAuth } from '@/auth/auth-context';
 import { shadow, Tk, TkText } from '@/theme/tokens';
 import { useLayout } from '@/theme/use-layout';
@@ -28,11 +29,13 @@ export default function LoginScreen() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const submit = async () => {
+  const signInWith = async (mail: string, pass: string) => {
     setBusy(true);
-    setError(await signIn(email, password));
+    setError(await signIn(mail, pass));
     setBusy(false);
   };
+
+  const submit = () => signInWith(email, password);
 
   const form = (
     <View style={[styles.form, compact && styles.formCompact]}>
@@ -81,9 +84,14 @@ export default function LoginScreen() {
       )}
       <PillButton label="Sign in" onPress={submit} loading={busy} block />
       <PillButton label="Practitioner sign up" tone="light" onPress={() => router.push('/register' as never)} block />
-      {__DEV__ && (
-        <Text style={TkText.meta}>Demo: arjun@example.com (patient) · password123</Text>
-      )}
+      <DemoQuickLogin
+        busy={busy}
+        onPick={(mail, pass) => {
+          setEmail(mail);
+          setPassword(pass);
+          void signInWith(mail, pass);
+        }}
+      />
     </View>
   );
 

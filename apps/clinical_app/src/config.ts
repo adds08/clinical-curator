@@ -8,6 +8,8 @@ export const Config = {
   medplumUrl: process.env.EXPO_PUBLIC_MEDPLUM_URL ?? 'http://localhost:8103',
   clientId: process.env.EXPO_PUBLIC_CLIENT_ID ?? '',
   projectId: process.env.EXPO_PUBLIC_PROJECT_ID ?? '',
+  /** Show one-tap demo account buttons on the login screen (test deployments). */
+  demoAccounts: process.env.EXPO_PUBLIC_DEMO_ACCOUNTS === '1',
 } as const;
 
 /**
