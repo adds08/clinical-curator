@@ -4,6 +4,7 @@ import { useMedplum, useMedplumProfile } from '@medplum/react-hooks';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { PayPanel } from '@/features/patient/pay-panel';
 import { refId } from '@/fhir/format';
 import { conceptText } from '@/fhir/records';
 import { useFhirList } from '@/fhir/use-list';
@@ -22,6 +23,7 @@ export default function PharmacyScreen() {
   const [pharmacyId, setPharmacyId] = useState<string>();
   const [busyId, setBusyId] = useState<string>();
   const [failure, setFailure] = useState<string>();
+  const [payId, setPayId] = useState<string>();
   const chosen = pharmacyId ?? pharmacies[0]?.id;
 
   if (meds.loading || requests.loading || orgs.loading) return <Screen><LoadingState label="Loading medications…" /></Screen>;
@@ -75,12 +77,26 @@ export default function PharmacyScreen() {
             <Text style={TkText.meta}>{m.dosageInstruction?.[0]?.text ?? '—'}</Text>
           </View>
           <StatusPill label={m.status} tone={m.status === 'active' ? 'success' : 'neutral'} />
+          {m.status === 'active' && m.id && (
+            <PillButton
+              label={payId === m.id ? 'Close pay' : 'Pay'}
+              tone="light"
+              icon="card-outline"
+              onPress={() => setPayId(payId === m.id ? undefined : m.id)}
+            />
+          )}
           {m.status === 'active' &&
             (pending(m) ? (
               <StatusPill label="refill requested" tone="info" />
             ) : (
               <PillButton label="Request refill" tone="light" loading={busyId === m.id} onPress={() => refill(m)} />
             ))}
+          {payId === m.id && m.id && (
+            <PayPanel
+              target={{ key: m.id, label: conceptText(m.medicationCodeableConcept), serviceReference: `MedicationRequest/${m.id}` }}
+              defaultAmountNpr={650}
+            />
+          )}
         </Card>
       ))}
     </Screen>

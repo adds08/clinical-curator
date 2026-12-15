@@ -4,6 +4,7 @@ import { useMedplum, useMedplumProfile } from '@medplum/react-hooks';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 
+import { PayPanel } from '@/features/patient/pay-panel';
 import { conceptText } from '@/fhir/records';
 import { useFhirList } from '@/fhir/use-list';
 import { Tk, TkText } from '@/theme/tokens';
@@ -38,6 +39,7 @@ export default function LabScreen() {
   const [day, setDay] = useState(dayOptions[0].key);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string>();
+  const [payId, setPayId] = useState<string>();
 
   const book = async () => {
     if (profile?.resourceType !== 'Patient') return;
@@ -87,6 +89,20 @@ export default function LabScreen() {
             <Card key={r.id} style={{ gap: Tk.s8 }}>
               <Row label={conceptText(r.code)} value={<StatusPill label={r.status} tone="neutral" />} />
               <Text style={TkText.meta}>{[r.intent, (r.occurrenceDateTime ?? r.authoredOn ?? '').slice(0, 10)].filter(Boolean).join(' · ')}</Text>
+              {r.id && (
+                <PillButton
+                  label={payId === r.id ? 'Close pay' : 'Pay'}
+                  tone="light"
+                  icon="card-outline"
+                  onPress={() => setPayId(payId === r.id ? undefined : r.id)}
+                />
+              )}
+              {r.id && payId === r.id && (
+                <PayPanel
+                  target={{ key: r.id, label: conceptText(r.code), serviceReference: `ServiceRequest/${r.id}` }}
+                  defaultAmountNpr={800}
+                />
+              )}
             </Card>
           ))}
         </View>

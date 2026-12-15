@@ -36,6 +36,16 @@
       "id": "analytics",
       "source": "bots/analytics/index.ts",
       "dist": "dist/bots/analytics/index.js"
+    },
+    {
+      "id": "payment-khalti",
+      "source": "bots/payment-khalti/index.ts",
+      "dist": "dist/bots/payment-khalti/index.js"
+    },
+    {
+      "id": "payment-esewa",
+      "source": "bots/payment-esewa/index.ts",
+      "dist": "dist/bots/payment-esewa/index.js"
     }
   ]
 }
