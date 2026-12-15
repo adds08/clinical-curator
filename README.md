@@ -5,16 +5,17 @@ practitioner, iOS/Android/web), an admin console, and a self-hosted **Medplum**
 FHIR server. **This file is the only plan, spec and instruction set.** If code and
 this file disagree, fix one of them in the same change.
 
-> **Status (2026-12-15):** Phases 0–4 done. The whole system runs from
-> `docker compose up -d --build`: Medplum 5.2.19 (server + admin app), Postgres 16,
+> **Status (2026-12-15):** Phases 0–5 done. The whole system runs from
+> `make up` (or `docker compose up -d --build`): Medplum 5.2.19 (server + admin app), Postgres 16,
 > Valkey, an idempotent `setup` job (project, users, AccessPolicies, seed, bots) and the
 > Expo web app on Caddy. Sign in at http://localhost:8080 as `arjun@example.com`
 > (patient), `arpan@example.com` (practitioner) or `admin@example.com` (admin),
 > password `password123`. Patient app (P1–P11), practitioner app (C1–C10) and the admin
 > console (A1–A5 + payments) are live on Medplum; the patient AccessPolicy is verified
-> (cross-patient reads denied). Phase 5 (cutover: delete Serverpod/Flutter/admin packages)
-> is next.
-> Serverpod server + Flutter admin are legacy and will be deleted in Phase 5.
+> (cross-patient reads denied). Phase 5 (cutover) is done: the legacy Serverpod server,
+> Flutter clients/admin, Dart packages, melos/pubspec files and old compose/Makefile are
+> deleted; the Makefile now wraps `docker compose` (`up`/`down`/`reset`/`logs`/`setup`/
+> `web-dev`/`check`). A clean `make reset` → `setup complete` rebuild was verified.
 
 ---
 
@@ -343,9 +344,12 @@ Schedule { actor:[Practitioner], planningHorizon } → Bot 'generate-slots' crea
 - **Phase 4 — Admin console** ✅ A1 → A5 + payments (T4.1–T4.7) inside the same app. Verified
   against the live stack: approve/reject + AuditEvent, facilities CRUD, invite + policy switch +
   deactivate, analytics MeasureReport, honest `payments not configured`. Deviations §10a 31–35.
-- **Phase 5 — Cutover**: delete `clinical_curator_server/`, `clinical_curator_client/`,
-  `apps/admin/`, `packages/`, Dart tooling, old `docker-compose.yaml`, `Makefile` (replace
-  with a small Makefile wrapping `docker compose`); demo data lives only in `medplum/seed/`.
+- **Phase 5 — Cutover** ✅ deleted `clinical_curator_server/`, `clinical_curator_client/`,
+  `apps/admin/`, `apps/clinical_legacy/`, `packages/`, Dart tooling, `docker-compose.legacy.yaml`,
+  `melos.yaml`, `pubspec.*`, `analysis_options.yaml`, `.metadata`; `Makefile` replaced with Compose
+  targets (`up`, `down`, `reset`, `logs`, `setup`, `web-dev`, `check`); CI workflow now builds the
+  Expo app + setup job instead of Flutter; full clean rebuild verified (`make reset` → `setup
+  complete`, web + healthcheck 200). Demo data lives only in `medplum/seed/`.
 - **Phase 6 — Conformance**: Nepal profiles (health ID, NMC licence), terminology bindings,
   SMART app launch, `$export`, Inferno test run.
 - **Phase 7 — Production**: `docker-compose.prod.yml` override (TLS via Caddy, no exposed
