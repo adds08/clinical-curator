@@ -5,14 +5,15 @@ practitioner, iOS/Android/web), an admin console, and a self-hosted **Medplum**
 FHIR server. **This file is the only plan, spec and instruction set.** If code and
 this file disagree, fix one of them in the same change.
 
-> **Status (2026-12-14):** Phases 0–3 done. The whole system runs from
+> **Status (2026-12-15):** Phases 0–4 done. The whole system runs from
 > `docker compose up -d --build`: Medplum 5.2.19 (server + admin app), Postgres 16,
 > Valkey, an idempotent `setup` job (project, users, AccessPolicies, seed, bots) and the
 > Expo web app on Caddy. Sign in at http://localhost:8080 as `arjun@example.com`
 > (patient), `arpan@example.com` (practitioner) or `admin@example.com` (admin),
-> password `password123`. Patient app (P1–P11) and practitioner app (C1–C10) are live
-> on Medplum; the patient AccessPolicy is verified (cross-patient reads denied).
-> Phase 4 (admin console) is next.
+> password `password123`. Patient app (P1–P11), practitioner app (C1–C10) and the admin
+> console (A1–A5 + payments) are live on Medplum; the patient AccessPolicy is verified
+> (cross-patient reads denied). Phase 5 (cutover: delete Serverpod/Flutter/admin packages)
+> is next.
 > Serverpod server + Flutter admin are legacy and will be deleted in Phase 5.
 
 ---
@@ -268,11 +269,11 @@ Schedule { actor:[Practitioner], planningHorizon } → Bot 'generate-slots' crea
 
 | # | Feature | FHIR / Medplum | Status |
 |---|---|---|---|
-| A1 | Practitioner verification queue → approve/reject | Task, PractitionerRole.active | ⬜ |
-| A2 | Facilities | Organization, Location, HealthcareService | ⬜ |
-| A3 | Users & roles | ProjectMembership + AccessPolicy | ⬜ |
-| A4 | Audit log (read-only) | AuditEvent | ⬜ |
-| A5 | Analytics | Bot aggregates → MeasureReport | ⬜ |
+| A1 | Practitioner verification queue → approve/reject | Task, PractitionerRole.active | ✅ live: queue of `Task?status=requested&intent=order` with the submitted licence (Binary text via DocumentReference); Approve → `Task completed` + `PractitionerRole.active=true` (upserted), Reject → `rejected` + role deactivated; every decision writes an AuditEvent (verified against the server) |
+| A2 | Facilities | Organization, Location, HealthcareService | ✅ live: create/archive Organization (local type system), Locations and HealthcareServices per org with activate/deactivate (verified against the server). Medplum's Organization uses `active` (not R4 `status`) — §10a 33 |
+| A3 | Users & roles | ProjectMembership + AccessPolicy | ✅ live: membership list with resolved profile names, invite (creates User+membership via `/admin/projects/:id/invite` — Medplum OSS has **no** `/admin/projects/:id/user`, §10a 31), switch patient/practitioner AccessPolicy, deactivate. Password provisioning needs SMTP or the Medplum admin console (§10a 32) |
+| A4 | Audit log (read-only) | AuditEvent | ✅ live: `AuditEvent?_sort=-date` feed with purpose, agent, entities, outcome; A1 decisions are the first writers (verified) |
+| A5 | Analytics | Bot aggregates → MeasureReport | ✅ live: `analytics` bot → `MeasureReport type:'summary'` with per-metric count extensions (verified: 6 metrics incl. 11 booked appointments, 13 vitals). No cron container in compose → manual "Run analytics" (§10a 34) |
 
 ### 8.4 Bots (server-side TypeScript)
 
@@ -281,7 +282,7 @@ Schedule { actor:[Practitioner], planningHorizon } → Bot 'generate-slots' crea
 | `book-slot` | `$execute` from app | Atomic Slot → Appointment (P3) |
 | `on-appointment-change` | Subscription `Appointment` | Free/occupy Slot, notify (Communication + Expo push) |
 | `generate-slots` | Subscription `Schedule` | Create Slots from availability |
-| `payment-khalti` / `payment-esewa` | `$execute` + gateway webhook URL | Verify payment server-side → `PaymentNotice` |
+| `payment-khalti` / `payment-esewa` | `$execute` from the pay panels | Verify the gateway receipt server-side (Khalti verify API / eSewa HMAC signature, §10a 35) → `PaymentReconciliation` + `PaymentNotice`. Without keys: `payments not configured` |
 | `ambulance-dispatch` | Subscription `ServiceRequest?code=ambulance` | Create `Task`, update `Location` positions |
 | `notify` | Subscription `Communication` | Expo push / SMS |
 | `ai-brief` / `ai-transcribe` | `$execute` | Call AI provider; return draft — saved only after clinician confirms |
@@ -326,7 +327,9 @@ Schedule { actor:[Practitioner], planningHorizon } → Bot 'generate-slots' crea
 - **Phase 3 — Practitioner app** ✅ C1 → C10 built on live Medplum data (typecheck + lint clean;
   ai-brief Bot, DocumentReference/Task verification flow and the requester search verified against
   the running server; honest stubs and leaks recorded in §10a 25–30).
-- **Phase 4 — Admin console** A1 → A5.
+- **Phase 4 — Admin console** ✅ A1 → A5 + payments (T4.1–T4.7) inside the same app. Verified
+  against the live stack: approve/reject + AuditEvent, facilities CRUD, invite + policy switch +
+  deactivate, analytics MeasureReport, honest `payments not configured`. Deviations §10a 31–35.
 - **Phase 5 — Cutover**: delete `clinical_curator_server/`, `clinical_curator_client/`,
   `apps/admin/`, `packages/`, Dart tooling, old `docker-compose.yaml`, `Makefile` (replace
   with a small Makefile wrapping `docker compose`); demo data lives only in `medplum/seed/`.
@@ -466,6 +469,26 @@ Schedule { actor:[Practitioner], planningHorizon } → Bot 'generate-slots' crea
     read-only, so the unscoped `Patient?` (patients list, patient picker) and `CarePlan?status=active`
     (NCD) searches return every project patient. Alerts are now scoped (`Communication?recipient=Patient/<me>`
     for the patient role only). Proper care-team/consent scoping is a single follow-up for P5 + C2 + C9.
+31. **Medplum OSS admin API surface**: the 5.2.19 server has `POST admin/projects/:id/invite`,
+    `client`, `bot`, `members/:membershipId` (GET/POST/delete/resetpassword), `settings`,
+    `secrets` — but **no** `POST admin/projects/:id/user`. The Users panel therefore invites via
+    `/invite` (creates User + ProjectMembership + profile) instead of "create user".
+32. **Password provisioning**: with `sendEmail:false` (no SMTP on this stack) an invitee has no
+    usable password until it is set via the Medplum admin console or a delivered reset email. The
+    invite message says this instead of pretending otherwise.
+33. **Organization active flag**: Medplum's 5.2 model uses `active: boolean` on Organization (not
+    R4 `status`); `Location.status` keeps the code. Facilities UI uses whichever the types define.
+34. **Analytics has no cron runner**: the compose stack ships no cron container, so the A5 screen
+    invokes the `analytics` bot manually ("Run analytics"); set `Bot.cron` for hosted deployments.
+    `MeasureReport` uses `type:'summary'` because FHIR invariant mrp-1 forbids `group` on
+    `data-collection` reports (verified — the server rejects it).
+35. **Payments**: verification is server-side only (client sends the gateway receipt + expected
+    amount, never a success claim). Khalti uses the v2 verify API; eSewa uses the v1 signed
+    payload `total_amount,item_name,merchant_code,merchant_tax_amount` with HMAC-SHA256/base64 and
+    an amount-equality check. `PaymentNotice`/`PaymentReconciliation` shapes follow Medplum's 5.2
+    model (`created`, `paymentAmount`, `recipient` required; status codes are the Medplum subset,
+    not R4 `done`). With no keys configured the bots answer `payments not configured` and the
+    panels display exactly that. **Not exercised against real gateways** (no sandbox keys here).
 
 ## 11. References
 - Medplum docs: https://www.medplum.com/docs — full stack in Docker:

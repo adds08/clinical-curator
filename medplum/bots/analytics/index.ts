@@ -1,5 +1,6 @@
 import { MedplumClient } from '@medplum/core';
-import type { BotEvent, MeasureReport, ResourceType } from '@medplum/fhirtypes';
+import type { BotEvent } from '@medplum/core';
+import type { MeasureReport, ResourceType } from '@medplum/fhirtypes';
 
 /**
  * analytics — aggregates project activity into a MeasureReport (A5).
@@ -47,7 +48,9 @@ export async function handler(medplum: MedplumClient, _event: BotEvent): Promise
   const report = await medplum.createResource<MeasureReport>({
     resourceType: 'MeasureReport',
     status: 'complete',
-    type: 'data-collection',
+    // type 'summary' (not 'data-collection'): FHIR invariant mrp-1 forbids
+    // group/score info on data-collection reports; verified against the server.
+    type: 'summary',
     measure: 'Measure/clinical-curator-activity',
     date: end.toISOString(),
     period: { start: start.toISOString(), end: end.toISOString() },

@@ -29,7 +29,6 @@ export function UsersPanel() {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; ok: boolean }>();
 
@@ -46,22 +45,23 @@ export function UsersPanel() {
       if (role === 'admin') membership.admin = true;
       else if (role === 'patient' && patientPolicyId) membership.accessPolicy = { reference: `AccessPolicy/${patientPolicyId}` };
       else if (role === 'practitioner' && practitionerPolicyId) membership.accessPolicy = { reference: `AccessPolicy/${practitionerPolicyId}` };
-      await medplum.post(`${Config.medplumUrl.replace(/\/$/, '')}/admin/projects/${projectId}/user`, {
+      // Medplum 5.2 OSS has no POST admin/projects/:id/user; /invite creates the
+      // User + ProjectMembership + profile. Password provisioning needs email or
+      // the Medplum admin console (noted in README §10a).
+      await medplum.post(`${Config.medplumUrl.replace(/\/$/, '')}/admin/projects/${projectId}/invite`, {
         resourceType: role === 'patient' ? 'Patient' : 'Practitioner',
         firstName: firstName.trim(),
         lastName: lastName.trim(),
         email: email.trim().toLowerCase(),
-        password,
         scope: 'project',
         sendEmail: false,
         upsert: true,
         membership,
       });
-      setMessage({ text: 'User invited; password is temporary and must be changed at first sign-in.', ok: true });
+      setMessage({ text: 'User invited (membership created). Set their password via the Medplum admin console or email reset — SMTP is not configured on this stack.', ok: true });
       setFirstName('');
       setLastName('');
       setEmail('');
-      setPassword('');
       memberships.reload();
     } catch (e) {
       setMessage({ text: normalizeErrorString(e), ok: false });
@@ -102,7 +102,6 @@ export function UsersPanel() {
         <Field label="First name" value={firstName} onChangeText={setFirstName} />
         <Field label="Last name" value={lastName} onChangeText={setLastName} />
         <Field label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
-        <Field label="Temporary password" value={password} onChangeText={setPassword} secureTextEntry />
         {message && (
           <Text style={[TkText.meta, { color: message.ok ? Tk.success : Tk.critical }]}>{message.text}</Text>
         )}
