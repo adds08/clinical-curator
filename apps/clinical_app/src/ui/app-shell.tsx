@@ -25,7 +25,6 @@ const patientNav: NavItem[] = [
 /**
  * Practitioner navigation. Only routes that exist are listed; further slices
  * (Patients, Schedule, …) are added as the C-series features are built.
- * Admin reuses the practitioner shell until the Phase 4 admin console.
  */
 const practitionerNav: NavItem[] = [
   { name: 'index', href: '/', label: 'Overview', icon: 'grid-outline' },
@@ -35,8 +34,19 @@ const practitionerNav: NavItem[] = [
   { name: 'profile', href: '/profile', label: 'Profile', icon: 'person-circle-outline' },
 ];
 
+/** Admin console navigation (A1–A5 in the same app; Audit reachable from home). */
+const adminNav: NavItem[] = [
+  { name: 'index', href: '/', label: 'Overview', icon: 'grid-outline' },
+  { name: 'verification', href: '/admin/verification', label: 'Queue', icon: 'shield-checkmark-outline' },
+  { name: 'facilities', href: '/admin/facilities', label: 'Facilities', icon: 'business-outline' },
+  { name: 'users', href: '/admin/users', label: 'Users', icon: 'people-outline' },
+  { name: 'analytics', href: '/admin/analytics', label: 'Analytics', icon: 'bar-chart-outline' },
+];
+
 function navForRole(role: UserRole | undefined): NavItem[] {
-  return role === 'patient' ? patientNav : practitionerNav;
+  if (role === 'patient') return patientNav;
+  if (role === 'admin') return adminNav;
+  return practitionerNav;
 }
 
 const ROLE_LABEL: Record<UserRole, string> = {

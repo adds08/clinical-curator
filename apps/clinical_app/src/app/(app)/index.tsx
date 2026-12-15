@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { useAuth } from '@/auth/auth-context';
+import { AdminHome } from '@/features/admin/admin-home';
 import { PractitionerHome } from '@/features/practitioner/practitioner-home';
 import {
   formatDate,
@@ -35,7 +36,8 @@ import {
 /** Root of the signed-in area: shows the home screen that matches the session role. */
 export default function Home() {
   const { user } = useAuth();
-  if (user?.role === 'practitioner' || user?.role === 'admin') return <PractitionerHome />;
+  if (user?.role === 'admin') return <AdminHome />;
+  if (user?.role === 'practitioner') return <PractitionerHome />;
   return <PatientHome />;
 }
 
