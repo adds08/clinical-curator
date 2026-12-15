@@ -9,8 +9,9 @@
 #   setup          one-shot: project, users, AccessPolicies, bots, seed. Exits 0.
 #
 # Based on Medplum's official full-stack compose file (pinned to 5.2.19),
-# plus the setup job and the Expo web export. The legacy Serverpod stack
-# lives in docker-compose.legacy.yaml (deleted in Phase 5).
+# plus the setup job and the Expo web export. The legacy Serverpod/Flutter
+# stack was deleted in Phase 5; this file is the only stack definition.
+# (Tip: `make up` does the same thing and bootstraps .env.)
 
 name: clinical-curator
 

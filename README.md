@@ -75,16 +75,29 @@ medplum/
   seed/                   FHIR transaction Bundles (demo data; {{ID:…}}/__REL:… tokens)
   profiles/               Nepal StructureDefinitions / ValueSets (Phase 6)
 ```
-Legacy, deleted in Phase 5: `clinical_curator_server/`, `clinical_curator_client/`,
-`apps/admin/` (Flutter), `packages/*` (Dart), `Makefile`, `melos.yaml`, `pubspec.*`,
-old `docker-compose.yaml`.
+Legacy deleted in Phase 5 (done, T5.1): `clinical_curator_server/`,
+`clinical_curator_client/`, `apps/admin/` + `apps/clinical_legacy/` (Flutter),
+`packages/*` (Dart), `melos.yaml`, `pubspec.*`, `analysis_options.yaml`,
+`.metadata`, `docker-compose.legacy.yaml`, and the old Dart-only `Makefile`
+(replaced by Compose targets). `tooling/` (design screenshot scripts) and
+`designs/` are kept.
 
 ## 4. Run it
 
 ```bash
+make up                         # creates .env from .env.example if missing, builds, starts everything
+docker compose logs -f setup    # wait for "setup complete"
+```
+
+Make targets: `up`, `down`, `reset` (wipe volumes + rebuild), `logs`
+(`SERVICE=medplum-server make logs`), `setup` (re-run provisioning),
+`web-dev` (Expo hot reload on http://localhost:8081), `check`
+(tsc + expo lint + setup build + compose validation). `make help` lists all.
+Without make, plain Docker works too:
+
+```bash
 cp .env.example .env            # first time only
 docker compose up -d --build    # whole system
-docker compose logs -f setup    # wait for "setup complete"
 ```
 
 | Service (container) | URL | What |
@@ -102,7 +115,7 @@ The `web` container also serves `/config.json` (from volume `cc_web_config`, wri
 `EXPO_PUBLIC_CLIENT_ID` and falls back to this at runtime, so a fresh
 `docker compose up -d --build` works without a second build step.
 
-Reset everything: `docker compose down -v && docker compose up -d --build`.
+Reset everything: `make reset` (or `docker compose down -v && docker compose up -d --build`).
 
 Developing the app with hot reload (backend still in Docker):
 `cd apps/clinical_app && npm install && npx expo start` (w = web, QR = phone). Never set
