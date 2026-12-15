@@ -38,6 +38,10 @@ gen/
 **/.DS_Store
 Thumbs.db
 
+# ─── Agent tooling ───────────────────────────────────────────────────────────
+.claude/
+**/.claude/
+
 # ─── Docker ──────────────────────────────────────────────────────────────────
 docker-compose.override.yaml
 
