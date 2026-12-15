@@ -1,4 +1,4 @@
-import { normalizeErrorString } from '@medplum/core';
+import { allOk, normalizeErrorString } from '@medplum/core';
 import { useSearchResources } from '@medplum/react-hooks';
 import type {
   AllergyIntolerance,
@@ -46,8 +46,9 @@ export function usePatientData(): PatientData {
 
   const loading =
     apptsLoading || obsLoading || medsLoading || allergiesLoading;
-  const error =
-    apptsError ?? obsError ?? medsError ?? allergiesError;
+  // useSearchResources returns the informational `allOk` outcome ("All OK") on
+  // success, so only non-allOk outcomes are real errors.
+  const error = [apptsError, obsError, medsError, allergiesError].find((e) => e && e !== allOk);
 
   const apptList = appointments ?? [];
   const nowIso = new Date().toISOString();
