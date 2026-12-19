@@ -49,3 +49,10 @@ docker-compose.override.yaml
 .env
 .env.*
 !.env.example
+
+# Private Sites checkout and reproducible design-preview outputs
+/designs/workspace-preview/site/
+/designs/workspace-preview/*.tar
+/designs/workspace-preview/*.tgz
+/designs/workspace-preview/*.png
+/designs/workspace-preview/emr-chart/*.png

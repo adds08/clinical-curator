@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "kind": "tooling-benchmark",
+  "generatedAt": "2026-12-16T22:19:20.751Z",
+  "runner": {
+    "os": "win32 10.0.26300",
+    "cpuModel": "12th Gen Intel(R) Core(TM) i5-1240P",
+    "cpuCount": 16,
+    "totalMemBytes": 16364466176,
+    "node": "v26.14.0"
+  },
+  "parameters": {
+    "iterations": 200,
+    "warmupIterations": 20
+  },
+  "units": "milliseconds per single operation",
+  "workloads": {
+    "planQueueParse": {
+      "minMs": 0.9406,
+      "meanMs": 1.5535,
+      "p50Ms": 1.3522,
+      "p95Ms": 2.4507,
+      "p99Ms": 3.3279,
+      "maxMs": 3.7682
+    },
+    "deviceBundleValidation": {
+      "minMs": 0.0044,
+      "meanMs": 0.0066,
+      "p50Ms": 0.0046,
+      "p95Ms": 0.0068,
+      "p99Ms": 0.0379,
+      "maxMs": 0.2517
+    },
+    "externalObservationMapping": {
+      "minMs": 0.002,
+      "meanMs": 0.0023,
+      "p50Ms": 0.0022,
+      "p95Ms": 0.0025,
+      "p99Ms": 0.0055,
+      "maxMs": 0.0115
+    }
+  },
+  "ok": true
+}

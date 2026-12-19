@@ -1,19 +1,21 @@
 # Clinical Curator — everything runs through Docker Compose.
-#   make up       first run: creates .env, builds, starts web + server + db + setup
-#   make web-dev  iterate on the Expo app against the running stack
-#   make check    pre-commit gate
+#   make up         first run: creates .env, builds, starts web + server + db + setup
+#   make web-dev    iterate on the Expo app against the running stack
+#   make check      pre-commit/local gate (cross-platform Node entrypoint)
+#   make benchmark  repeatable tooling benchmark with a versioned JSON report
 
-.PHONY: help up down reset logs setup web-dev check
+.PHONY: help up down reset logs setup web-dev check benchmark
 
 help: ## Show this help
 	@echo Clinical Curator targets:
-	@echo   up        Build and start the full stack (creates .env from .env.example if missing)
-	@echo   down      Stop all containers; data volumes are preserved
-	@echo   reset     Stop everything, DELETE all volumes, rebuild and start from scratch
-	@echo   logs      Tail logs for all services (SERVICE=medplum-server make logs to filter)
-	@echo   setup     Re-run the one-shot provisioning job (project, users, policies, bots, seed)
-	@echo   web-dev   Run the Expo web app locally on http://localhost:8081 against the stack
-	@echo   check     Typecheck + lint the app, build the setup job, validate the compose file
+	@echo   up         Build and start the full stack (creates .env from .env.example if missing)
+	@echo   down       Stop all containers; data volumes are preserved
+	@echo   reset      Stop everything, DELETE all volumes, rebuild and start from scratch
+	@echo   logs       Tail logs for all services (SERVICE=medplum-server make logs to filter)
+	@echo   setup      Re-run the one-shot provisioning job (project, users, policies, bots, seed)
+	@echo   web-dev    Run the Expo web app locally on http://localhost:8081 against the stack
+	@echo   check      Discovered tests + typecheck + lint + setup/platform builds + compose validation
+	@echo   benchmark  Run tooling benchmark and write tooling/reports/benchmark.json
 
 .env:
 	@node -e "const fs=require('fs'); if(!fs.existsSync('.env')){fs.copyFileSync('.env.example','.env'); console.log('created .env from .env.example — set POSTGRES_PASSWORD, REDIS_PASSWORD and MEDPLUM_SUPER_ADMIN_* before first up');}"
@@ -37,7 +39,8 @@ setup: ## Re-run the provisioning job
 web-dev: ## Expo web dev server (stack must be up)
 	cd apps/clinical_app && npx expo start --web --port 8081
 
-check: ## tsc + lint + setup build + compose validation
-	cd apps/clinical_app && npx tsc --noEmit && npx expo lint
-	cd medplum/setup && npm run build
-	docker compose config -q
+check: ## Discovered tests, types, lint, builds and compose validation
+	node tooling/check.mjs --report tooling/reports/check-report.json
+
+benchmark: ## Repeatable tooling benchmark with versioned report
+	node tooling/benchmark.mjs --out tooling/reports/benchmark.json

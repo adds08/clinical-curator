@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "kind": "reference-flow-performance",
+  "generatedAt": "2026-12-16T22:51:54.154Z",
+  "runtime": {
+    "node": "v26.14.0",
+    "browser": "msedge-headless",
+    "timezone": "Asia/Kathmandu",
+    "fixedTime": "2026-05-12T09:41:00+05:45"
+  },
+  "flows": {
+    "phr": {
+      "route": "/reference?surface=phr&screen=home&locale=en",
+      "initialLoadMs": 874,
+      "jsFileCount": 5,
+      "transferBytes": 2437101,
+      "decodedBytes": 2435601,
+      "encodedBytes": 2435601,
+      "domContentLoadedMs": 257,
+      "loadEventMs": 330.1
+    },
+    "emr": {
+      "route": "/reference?surface=emr&screen=queue&locale=en",
+      "initialLoadMs": 827,
+      "jsFileCount": 5,
+      "transferBytes": 2437101,
+      "decodedBytes": 2435601,
+      "encodedBytes": 2435601,
+      "domContentLoadedMs": 251.3,
+      "loadEventMs": 321.4
+    },
+    "ops": {
+      "route": "/reference?surface=ops&screen=list&locale=en",
+      "initialLoadMs": 774,
+      "jsFileCount": 5,
+      "transferBytes": 2437101,
+      "decodedBytes": 2435601,
+      "encodedBytes": 2435601,
+      "domContentLoadedMs": 186.4,
+      "loadEventMs": 263.8
+    }
+  },
+  "interactions": [
+    {
+      "flow": "phr",
+      "label": "open book appointment",
+      "ms": 336
+    },
+    {
+      "flow": "phr",
+      "label": "confirm booking to receipt",
+      "ms": 307
+    },
+    {
+      "flow": "emr",
+      "label": "open patient chart",
+      "ms": 298
+    },
+    {
+      "flow": "emr",
+      "label": "open corrected result",
+      "ms": 281
+    },
+    {
+      "flow": "ops",
+      "label": "open verification evidence",
+      "ms": 312
+    },
+    {
+      "flow": "ops",
+      "label": "choose decision intent",
+      "ms": 287
+    }
+  ],
+  "bundleSizes": {
+    "build": "build/d03-reference (fixture build)",
+    "sharedNote": "All three reference flows share the dedicated reference-*.js route chunk; per-flow initial JS bytes are measured from browser resource timing.",
+    "referenceChunk": {
+      "file": "reference-fa134c02f05d7128c678c4ae78b6e26d.js",
+      "rawBytes": 131007,
+      "gzipBytes": 35969
+    },
+    "allRouteAndSharedJs": {
+      "fileCount": 56,
+      "rawBytes": 2807572,
+      "gzipBytes": 840342
+    },
+    "perFlow": {
+      "phr": {
+        "initialJsTransferBytes": 2437101,
+        "initialJsDecodedBytes": 2435601,
+        "initialJsFileCount": 5,
+        "sharedFlowChunk": {
+          "file": "reference-fa134c02f05d7128c678c4ae78b6e26d.js",
+          "rawBytes": 131007,
+          "gzipBytes": 35969
+        }
+      },
+      "emr": {
+        "initialJsTransferBytes": 2437101,
+        "initialJsDecodedBytes": 2435601,
+        "initialJsFileCount": 5,
+        "sharedFlowChunk": {
+          "file": "reference-fa134c02f05d7128c678c4ae78b6e26d.js",
+          "rawBytes": 131007,
+          "gzipBytes": 35969
+        }
+      },
+      "ops": {
+        "initialJsTransferBytes": 2437101,
+        "initialJsDecodedBytes": 2435601,
+        "initialJsFileCount": 5,
+        "sharedFlowChunk": {
+          "file": "reference-fa134c02f05d7128c678c4ae78b6e26d.js",
+          "rawBytes": 131007,
+          "gzipBytes": 35969
+        }
+      }
+    }
+  },
+  "ok": true,
+  "totals": {
+    "initialLoadMsMax": 874,
+    "interactionMsMax": 336,
+    "interactionMsP50": 307
+  }
+}

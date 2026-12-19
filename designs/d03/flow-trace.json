@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "kind": "reference-flow-trace",
+  "generatedAt": "2026-12-16T22:32:37.765Z",
+  "steps": [
+    {
+      "label": "PHR home loads",
+      "ok": true,
+      "ms": 168
+    },
+    {
+      "label": "PHR book -> failure -> receipt",
+      "ok": true,
+      "ms": 2239
+    },
+    {
+      "label": "PHR tabs + emergency",
+      "ok": true,
+      "ms": 774
+    },
+    {
+      "label": "PHR narrow layout",
+      "ok": true,
+      "ms": 950
+    },
+    {
+      "label": "EMR queue -> chart -> result review",
+      "ok": true,
+      "ms": 2846
+    },
+    {
+      "label": "EMR narrow layout",
+      "ok": true,
+      "ms": 924
+    },
+    {
+      "label": "Ops verification list -> evidence -> decision",
+      "ok": true,
+      "ms": 2399
+    },
+    {
+      "label": "Ops narrow layout",
+      "ok": true,
+      "ms": 855
+    }
+  ],
+  "screenshots": [
+    "designs/d03/screens/phr-home-1440.png",
+    "designs/d03/screens/phr-book-1440.png",
+    "designs/d03/screens/phr-book-error-1440.png",
+    "designs/d03/screens/phr-receipt-1440.png",
+    "designs/d03/screens/phr-emergency-1440.png",
+    "designs/d03/screens/phr-home-narrow-390.png",
+    "designs/d03/screens/phr-book-narrow-390.png",
+    "designs/d03/screens/emr-queue-1440.png",
+    "designs/d03/screens/emr-queue-error-1440.png",
+    "designs/d03/screens/emr-chart-1440.png",
+    "designs/d03/screens/emr-results-tab-1440.png",
+    "designs/d03/screens/emr-result-error-1440.png",
+    "designs/d03/screens/emr-result-released-1440.png",
+    "designs/d03/screens/emr-queue-narrow-390.png",
+    "designs/d03/screens/emr-chart-narrow-390.png",
+    "designs/d03/screens/ops-verification-list-1440.png",
+    "designs/d03/screens/ops-list-error-1440.png",
+    "designs/d03/screens/ops-evidence-1440.png",
+    "designs/d03/screens/ops-decision-error-1440.png",
+    "designs/d03/screens/ops-decision-done-1440.png",
+    "designs/d03/screens/ops-verification-list-narrow-390.png",
+    "designs/d03/screens/ops-evidence-narrow-390.png"
+  ],
+  "ok": true,
+  "finishedAt": "2026-12-16T22:32:51.490Z"
+}

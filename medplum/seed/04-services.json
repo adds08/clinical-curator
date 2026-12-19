@@ -30,7 +30,12 @@
             "city": "Kathmandu",
             "country": "NP"
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-organization"
+          ]
+        }
       },
       "request": {
         "method": "POST",

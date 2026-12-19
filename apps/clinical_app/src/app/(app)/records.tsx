@@ -13,20 +13,28 @@ import { PageHeader } from '@/ui/form';
 import { Card, EmptyState, ErrorState, LoadingState, PillButton, Screen, StatusPill } from '@/ui/kit';
 import { Tabs } from '@/ui/tabs';
 
-/** P4 Records: Condition, Encounter, DiagnosticReport, Immunization, CarePlan (live) + PDF export. */
+/** P4 Records: all PHR clinical record kinds (live) + PDF export. */
 export default function RecordsScreen() {
   const profile = useMedplumProfile();
   const [tab, setTab] = useState<RecordKind>('Condition');
   const conditions = useFhirList('Condition');
   const encounters = useFhirList('Encounter');
   const reports = useFhirList('DiagnosticReport');
+  const observations = useFhirList('Observation', { _sort: '-date', _count: 200 });
+  const medications = useFhirList('MedicationRequest', { _sort: '-authoredon', _count: 200 });
+  const allergies = useFhirList('AllergyIntolerance');
   const immunizations = useFhirList('Immunization');
+  const documents = useFhirList('DocumentReference', { _sort: '-date', _count: 200 });
   const plans = useFhirList('CarePlan');
   const lists: Record<RecordKind, { items: Resource[]; loading: boolean; error?: string; reload: () => void }> = {
     Condition: conditions,
     Encounter: encounters,
     DiagnosticReport: reports,
+    Observation: observations,
+    MedicationRequest: medications,
+    AllergyIntolerance: allergies,
     Immunization: immunizations,
+    DocumentReference: documents,
     CarePlan: plans,
   };
   const current = lists[tab];
@@ -46,7 +54,7 @@ export default function RecordsScreen() {
 
   return (
     <Screen>
-      <PageHeader title="Records" resource="Condition · Encounter · DiagnosticReport · Immunization · CarePlan" />
+      <PageHeader title="Records" resource="Condition · Encounter · DiagnosticReport · Observation · MedicationRequest · DocumentReference" />
       <Tabs
         tabs={RECORD_TABS.map((t) => ({ key: t.key, label: t.label, count: lists[t.key].loading ? undefined : lists[t.key].items.length }))}
         active={tab}

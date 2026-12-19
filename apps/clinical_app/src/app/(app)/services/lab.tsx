@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { PayPanel } from '@/features/patient/pay-panel';
+import { npMeta } from '@/fhir/np-core';
 import { conceptText } from '@/fhir/records';
 import { useFhirList } from '@/fhir/use-list';
 import { Tk, TkText } from '@/theme/tokens';
@@ -49,8 +50,10 @@ export default function LabScreen() {
     try {
       const sr: ServiceRequest = {
         resourceType: 'ServiceRequest',
+        meta: npMeta('serviceRequest'),
         status: 'active',
         intent: 'proposal',
+        priority: 'routine',
         category: [{ coding: [{ system: 'http://snomed.info/sct', code: '108252007', display: 'Laboratory procedure' }] }],
         code: { coding: [{ system: LOINC, code: picked.key, display: picked.label }], text: picked.label },
         subject: { reference: `Patient/${profile.id}` },

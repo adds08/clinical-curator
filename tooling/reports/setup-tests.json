@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "test-run",
+  "label": "setup",
+  "generatedAt": "2026-12-16T23:07:34.290Z",
+  "node": "v26.14.0",
+  "platform": "win32",
+  "cwd": "D:\\Development\\Work Projects\\clinical-curator\\medplum\\setup",
+  "targets": [
+    "test"
+  ],
+  "files": [
+    "test/fixtures.test.cjs"
+  ],
+  "fileCount": 1,
+  "exitCode": 0,
+  "durationMs": 511
+}

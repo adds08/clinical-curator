@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "kind": "visual-review",
+  "generatedAt": "2026-12-16T22:44:37.538Z",
+  "failures": [
+    "emr-chart: 1 accessibility violation(s): aria-required-parent",
+    "emr-results: 1 accessibility violation(s): aria-required-parent",
+    "emr-chart-narrow: 1 accessibility violation(s): aria-required-parent"
+  ],
+  "states": [
+    {
+      "id": "emr-chart",
+      "route": "/reference?surface=emr&screen=chart&patient=maya&tab=summary&locale=en",
+      "surface": "emr",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "locale": "en",
+      "actions": [],
+      "ok": false,
+      "overflowPx": 0,
+      "axeViolations": [
+        {
+          "id": "aria-required-parent",
+          "impact": "critical",
+          "help": "Certain ARIA roles must be contained by particular parents",
+          "nodes": [
+            {
+              "target": "div[data-testid=\"emr-chart-tab-summary\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": ".r-oucylx",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            }
+          ]
+        }
+      ],
+      "baseline": "updated"
+    },
+    {
+      "id": "emr-results",
+      "route": "/reference?surface=emr&screen=chart&patient=maya&tab=results&locale=en",
+      "surface": "emr",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "locale": "en",
+      "actions": [],
+      "ok": false,
+      "overflowPx": 0,
+      "axeViolations": [
+        {
+          "id": "aria-required-parent",
+          "impact": "critical",
+          "help": "Certain ARIA roles must be contained by particular parents",
+          "nodes": [
+            {
+              "target": ".r-oucylx",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[data-testid=\"emr-chart-tab-results\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            }
+          ]
+        }
+      ],
+      "baseline": "updated"
+    },
+    {
+      "id": "emr-chart-narrow",
+      "route": "/reference?surface=emr&screen=chart&patient=maya&tab=summary&locale=en",
+      "surface": "emr",
+      "viewport": "narrow",
+      "width": 390,
+      "height": 844,
+      "locale": "en",
+      "actions": [],
+      "ok": false,
+      "overflowPx": 0,
+      "axeViolations": [
+        {
+          "id": "aria-required-parent",
+          "impact": "critical",
+          "help": "Certain ARIA roles must be contained by particular parents",
+          "nodes": [
+            {
+              "target": "div[data-testid=\"emr-chart-tab-summary\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[data-testid=\"emr-chart-tab-results\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            }
+          ]
+        }
+      ],
+      "baseline": "updated"
+    }
+  ]
+}

@@ -1,0 +1,393 @@
+{
+  "schemaVersion": 1,
+  "kind": "medplum-capability-matrix",
+  "generatedAt": "2026-12-16T23:03:39.823Z",
+  "medplumVersion": "5.2.19",
+  "environment": "isolated synthetic Compose stack (unique project; minimal postgres+redis+medplum-server)",
+  "operations": [
+    {
+      "operation": "client_credentials token (super admin bootstrap)",
+      "actor": "super admin client pair from environment",
+      "policyRequirements": "MEDPLUM_DEFAULT_SUPER_ADMIN_CLIENT_ID/SECRET; bootstrap only, never used for clinical FHIR access",
+      "result": {
+        "httpStatus": 200,
+        "tokenType": "Bearer",
+        "expiresIn": 3600
+      }
+    },
+    {
+      "operation": "project creation ($init) + public ClientApplication",
+      "actor": "super admin access token",
+      "policyRequirements": "super admin project; project admin default policies/client created by $init",
+      "result": {
+        "projectsCreated": 3,
+        "clientsCreated": 3
+      }
+    },
+    {
+      "operation": "managed sign-in (email/password + PKCE)",
+      "actor": "project client + invited user membership",
+      "policyRequirements": "ProjectMembership active; client belongs to project; password matches user",
+      "result": {
+        "successProjects": 3,
+        "wrongPasswordRejected": true
+      }
+    },
+    {
+      "operation": "preauthorize for patient membership",
+      "actor": "project admin access token + X-Medplum-On-Behalf-Of header",
+      "policyRequirements": "caller must be project admin (or super admin project); target ProjectMembership must be in same project with Patient profile; ClientApplication must belong to project; scope subset rules",
+      "result": {
+        "httpStatus": 200,
+        "codeIssued": true
+      }
+    },
+    {
+      "operation": "patient access token redemption (pre-authorized_code)",
+      "actor": "public PKCE client_id + single-use pre-authorized_code",
+      "policyRequirements": "Login authMethod pre-authorized, granted=false, not expired/revoked; client matches login.client",
+      "result": {
+        "httpStatus": 200,
+        "tokenIssued": true,
+        "reuseRejected": true
+      }
+    },
+    {
+      "operation": "read intended patient with patient token",
+      "actor": "patient access token (SMART patient/*.rs + AccessPolicy intersection)",
+      "policyRequirements": "patient context from membership.profile; AccessPolicy allows Patient read; SMART scope intersects policy",
+      "result": {
+        "intendedStatus": 200,
+        "otherStatus": 404,
+        "searchTotal": null
+      }
+    },
+    {
+      "operation": "SMART discovery",
+      "actor": "anonymous",
+      "policyRequirements": "public well-known endpoint",
+      "result": {
+        "httpStatus": 200,
+        "scopesCount": 8,
+        "capabilitiesCount": 17
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "name": "pinned Medplum 5.2.19 server ready",
+      "ok": true
+    },
+    {
+      "name": "super admin client_credentials token issued",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "two synthetic hospital projects created with clients",
+      "ok": true
+    },
+    {
+      "name": "synthetic PHR project created with client",
+      "ok": true
+    },
+    {
+      "name": "admin memberships invited in all three projects",
+      "ok": true,
+      "detail": "invite response returned membership/profile"
+    },
+    {
+      "name": "managed sign-in works for hospitalA admin",
+      "ok": true,
+      "detail": "memberships=0, profile=Practitioner"
+    },
+    {
+      "name": "hospitalA admin profile is Practitioner belonging to project",
+      "ok": true
+    },
+    {
+      "name": "managed sign-in works for hospitalB admin",
+      "ok": true,
+      "detail": "memberships=0, profile=Practitioner"
+    },
+    {
+      "name": "hospitalB admin profile is Practitioner belonging to project",
+      "ok": true
+    },
+    {
+      "name": "managed sign-in works for phr admin",
+      "ok": true,
+      "detail": "memberships=0, profile=Practitioner"
+    },
+    {
+      "name": "phr admin profile is Practitioner belonging to project",
+      "ok": true
+    },
+    {
+      "name": "managed sign-in rejects wrong password",
+      "ok": true
+    },
+    {
+      "name": "effective project admin membership is admin and scoped to PHR project",
+      "ok": true
+    },
+    {
+      "name": "two synthetic PHR patients created",
+      "ok": true,
+      "detail": "HTTP 201/201"
+    },
+    {
+      "name": "patient membership created with intended Patient profile and access policy",
+      "ok": true
+    },
+    {
+      "name": "SMART discovery reachable and advertises required scopes",
+      "ok": true,
+      "detail": "patient/*.rs user/*.cruds openid fhirUser launch launch/patient offline_access online_access"
+    },
+    {
+      "name": "SMART discovery advertises standalone/EHR patient capabilities",
+      "ok": true
+    },
+    {
+      "name": "preauthorize issues pre-authorized code for intended patient membership",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "pre-authorized code redeems to patient access token",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "token scope includes patient/*.rs or patient/*.read",
+      "ok": true,
+      "detail": "openid fhirUser launch/patient patient/*.rs"
+    },
+    {
+      "name": "patient token id_token profile claim matches intended patient",
+      "ok": true
+    },
+    {
+      "name": "patient token reads the intended patient profile",
+      "ok": true
+    },
+    {
+      "name": "patient token cannot read the other synthetic patient",
+      "ok": true,
+      "detail": "HTTP 404"
+    },
+    {
+      "name": "patient token search returns only intended patient",
+      "ok": true,
+      "detail": "returned=1, total=undefined"
+    },
+    {
+      "name": "patient token cannot read arbitrary ProjectMembership",
+      "ok": true,
+      "detail": "HTTP 403"
+    },
+    {
+      "name": "pre-authorized code is single-use",
+      "ok": true,
+      "detail": "HTTP 400"
+    },
+    {
+      "name": "hospital A admin can create a synthetic patient in its own project",
+      "ok": true,
+      "detail": "HTTP 201"
+    },
+    {
+      "name": "hospital projects are isolated (Hospital B cannot read Hospital A patient)",
+      "ok": true
+    },
+    {
+      "name": "effective patient membership inspected by project admin",
+      "ok": true
+    }
+  ],
+  "gapsForF07": [
+    {
+      "id": "smart-discovery-preauthorized-grant-not-advertised",
+      "severity": "medium",
+      "detail": "Medplum 5.2.19 /oauth2/token accepts urn:ietf:params:oauth:grant-type:pre-authorized_code, but SMART discovery grant_types_supported omits it. Clients must not derive the grant type from discovery alone.",
+      "resolutionNeededBefore": "Production patient preauthorization flow (F07 probe on upgrade or explicit product dependency record)"
+    },
+    {
+      "id": "smart-scopes-use-rs-shorthand",
+      "severity": "low",
+      "detail": "SMART discovery advertises patient/*.rs (Medplum v2 shorthand) rather than patient/*.read. Server parser accepts read/write aliases, but clients should use advertised scopes or F07 must verify compatibility.",
+      "resolutionNeededBefore": "SMART app client configuration (X02/F07)"
+    },
+    {
+      "id": "preauthorize-requires-admin-on-behalf-header",
+      "severity": "info",
+      "detail": "Preauthorization is an admin/back-office operation requiring X-Medplum-On-Behalf-Of: ProjectMembership/<id>; patient-initiated token issuance must go through authorize+PKCE or a governed staff workflow, never an LLM action.",
+      "resolutionNeededBefore": "I02/I06 design must choose authorization-code+PKCE for patient self-sign-in; preauthorize only for staff-mediated enrollment."
+    }
+  ],
+  "cleanup": {
+    "ok": true,
+    "exitCode": 0,
+    "remainingContainers": [],
+    "remainingVolumes": [],
+    "remainingImages": []
+  },
+  "ok": true,
+  "server": {
+    "version": "5.2.19",
+    "healthcheckOk": true,
+    "healthcheckFields": [
+      "ok",
+      "platform",
+      "postgres",
+      "redis",
+      "redisInstances",
+      "runtime",
+      "version"
+    ],
+    "readyMs": 165904,
+    "responseTimeMs": 153151
+  },
+  "projects": {
+    "hospitals": [
+      {
+        "name": "F04 Synthetic Hospital A",
+        "created": true,
+        "clientCreated": true
+      },
+      {
+        "name": "F04 Synthetic Hospital B",
+        "created": true,
+        "clientCreated": true
+      }
+    ],
+    "phr": {
+      "name": "F04 Synthetic PHR",
+      "created": true,
+      "clientCreated": true
+    }
+  },
+  "effectiveMembership": {
+    "admin": {
+      "adminFlag": true,
+      "profile": "Practitioner/7be46f6a-011d-4ef1-a798-f861d9adf363",
+      "projectMatches": true,
+      "active": true,
+      "accessPolicyReferencePresent": true
+    }
+  },
+  "patientMembership": {
+    "idPresent": true,
+    "profileMatchesIntendedPatient": true,
+    "accessPolicyReferenceMatches": true,
+    "projectMatches": true,
+    "inactive": false,
+    "adminFlag": false
+  },
+  "smartDiscovery": {
+    "endpoint": "/fhir/R4/.well-known/smart-configuration",
+    "httpStatus": 200,
+    "issuerPresent": true,
+    "authorizationEndpointPresent": true,
+    "tokenEndpointPresent": true,
+    "scopesSupported": [
+      "patient/*.rs",
+      "user/*.cruds",
+      "openid",
+      "fhirUser",
+      "launch",
+      "launch/patient",
+      "offline_access",
+      "online_access"
+    ],
+    "grantTypesSupported": [
+      "client_credentials",
+      "authorization_code",
+      "refresh_token",
+      "urn:ietf:params:oauth:grant-type:token-exchange"
+    ],
+    "capabilities": [
+      "authorize-post",
+      "permission-v1",
+      "permission-v2",
+      "client-confidential-asymmetric",
+      "client-confidential-symmetric",
+      "client-public",
+      "context-banner",
+      "context-ehr-patient",
+      "context-ehr-encounter",
+      "context-standalone-patient",
+      "context-style",
+      "launch-ehr",
+      "launch-standalone",
+      "permission-offline",
+      "permission-patient",
+      "permission-user",
+      "sso-openid-connect"
+    ],
+    "requiredScopesPresent": [
+      "openid",
+      "fhirUser",
+      "launch/patient",
+      "patient/*.rs"
+    ],
+    "requiredScopesMissing": [],
+    "preAuthorizedGrantAdvertised": false
+  },
+  "preauthorize": {
+    "endpoint": "/auth/preauthorize",
+    "httpStatus": 200,
+    "codeIssued": true,
+    "expiresAtPresent": true,
+    "requestedScope": "openid fhirUser launch/patient patient/*.rs",
+    "headersUsed": [
+      "X-Medplum-On-Behalf-Of: ProjectMembership/<patient membership id>"
+    ],
+    "notes": "Requires admin caller membership (or super admin project) and target ProjectMembership with Patient profile; client must belong to same project."
+  },
+  "patientTokenRedemption": {
+    "endpoint": "/oauth2/token",
+    "grantType": "urn:ietf:params:oauth:grant-type:pre-authorized_code",
+    "httpStatus": 200,
+    "accessTokenIssued": true,
+    "tokenType": "Bearer",
+    "expiresIn": 3600,
+    "grantedScope": "openid fhirUser launch/patient patient/*.rs",
+    "idTokenIssued": true,
+    "idTokenProfileMatchesIntendedPatient": true,
+    "idTokenSubjectPresent": true
+  },
+  "patientProfileProof": {
+    "intendedPatientIdPresent": true,
+    "readIntendedStatus": 200,
+    "returnedResourceType": "Patient",
+    "returnedName": "Asha Synthetic",
+    "returnedIdentifier": "patient-asha",
+    "identifierMatchesIntended": true,
+    "readOtherPatientStatus": 404,
+    "otherPatientBlocked": true,
+    "searchAllReturnedIdsCount": 1,
+    "searchOnlyIntendedPatient": true,
+    "idTokenProfileMatchesIntendedPatient": true,
+    "tokenCanReadMembership": false
+  },
+  "hospitalProjectIsolation": {
+    "projectAName": "F04 Synthetic Hospital A",
+    "projectBName": "F04 Synthetic Hospital B",
+    "patientCreatedInA": true,
+    "crossProjectReadStatus": 404,
+    "crossProjectReadBlocked": true,
+    "crossProjectSearchTotal": null,
+    "crossProjectSearchEmpty": true
+  },
+  "effectivePatientMembership": {
+    "readableByProjectAdmin": true,
+    "profileMatchesIntendedPatient": true,
+    "accessPolicyMatches": true,
+    "projectMatches": true,
+    "inactive": false,
+    "adminFlag": false
+  },
+  "durationMs": 177654
+}

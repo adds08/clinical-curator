@@ -7,6 +7,7 @@ import { Switch, Text, View } from 'react-native';
 
 import { useAuth } from '@/auth/auth-context';
 import { formatName } from '@/fhir/format';
+import { findHealthId, healthIdIdentifier, NP_CORE_PROFILE, NP_CORE_SYSTEM } from '@/fhir/np-core';
 import { Tk, TkText } from '@/theme/tokens';
 import { Chips, Field, PageHeader, Row } from '@/ui/form';
 import { Card, LoadingState, PillButton, Screen, SectionHeader } from '@/ui/kit';
@@ -34,6 +35,7 @@ function ProfileBody({ profile }: { profile: NonNullable<ReturnType<typeof useMe
   const patient = profile.resourceType === 'Patient' ? (profile as Patient) : undefined;
   // Initial values come from the Patient; the form is mounted only once the profile exists.
   const [phone, setPhone] = useState(patient?.telecom?.find((t) => t.system === 'phone')?.value ?? '');
+  const [healthId, setHealthId] = useState(findHealthId(patient?.identifier) ?? '');
   const [line, setLine] = useState(patient?.address?.[0]?.line?.[0] ?? '');
   const [city, setCity] = useState(patient?.address?.[0]?.city ?? '');
   const [language, setLanguage] = useState<Lang>(
@@ -58,14 +60,29 @@ function ProfileBody({ profile }: { profile: NonNullable<ReturnType<typeof useMe
 
   const save = async () => {
     if (!patient) return;
+    if (!healthId.trim()) {
+      setMessage({ text: 'Nepal Health ID is required for an NP Core Patient.', ok: false });
+      return;
+    }
     setBusy(true);
     setMessage(undefined);
     try {
       const otherTelecom = (patient.telecom ?? []).filter((t) => t.system !== 'phone');
       const telecom = phone.trim() ? [...otherTelecom, { system: 'phone' as const, value: phone.trim() }] : otherTelecom;
-      const address = line.trim() || city.trim() ? [{ ...(patient.address?.[0] ?? {}), line: line.trim() ? [line.trim()] : undefined, city: city.trim() || undefined }] : patient.address;
+      const baseAddress = patient.address?.[0] ?? {};
+      const address =
+        line.trim() || city.trim() || baseAddress.country
+          ? [{ ...baseAddress, country: 'NP' as const, line: line.trim() ? [line.trim()] : undefined, city: city.trim() || undefined }]
+          : patient.address;
+      const otherIdentifiers = (patient.identifier ?? []).filter((i) => i.system !== NP_CORE_SYSTEM.healthId);
+      const existingProfile = patient.meta?.profile ?? [];
+      const profile = existingProfile.includes(NP_CORE_PROFILE.patient)
+        ? existingProfile
+        : [...existingProfile, NP_CORE_PROFILE.patient];
       await medplum.updateResource<Patient>({
         ...patient,
+        meta: { ...patient.meta, profile },
+        identifier: [...otherIdentifiers, healthIdIdentifier(healthId.trim())],
         telecom,
         address,
         communication: [{ language: { coding: [{ system: BCP47, code: language }] }, preferred: true }],
@@ -82,10 +99,11 @@ function ProfileBody({ profile }: { profile: NonNullable<ReturnType<typeof useMe
     <Screen>
       <PageHeader title="Profile" resource={profile.resourceType} back />
       <Card style={{ gap: Tk.s12 }}>
-        <Row label="Name" value={patient ? formatName(patient.name) : (user?.displayName ?? '—')} />
-        <Row label="Email" value={user?.email ?? '—'} />
-        {patient && <Row label="Date of birth" value={patient.birthDate ?? '—'} />}
-      </Card>
+          <Row label="Name" value={patient ? formatName(patient.name) : (user?.displayName ?? '—')} />
+          <Row label="Email" value={user?.email ?? '—'} />
+          {patient && <Row label="Date of birth" value={patient.birthDate ?? '—'} />}
+          {patient && <Field label="Nepal Health ID" value={healthId} onChangeText={setHealthId} keyboardType="number-pad" />}
+        </Card>
       {patient && (
         <Card style={{ gap: Tk.s12 }}>
           <SectionHeader title="Contact" />

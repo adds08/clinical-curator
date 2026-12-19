@@ -4,7 +4,9 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { ensureBotSubscriptions, ensureBots, generateInitialSlots } from './bots';
+import { ensureNpCoreConformance } from './conformance';
 import { loadEnv, type Env } from './env';
+import { checkNpCoreSeeds } from './np-core-check';
 import { fail, log } from './log';
 import {
   ensureIntegrationSecrets,
@@ -84,6 +86,38 @@ async function main(): Promise<void> {
   // 6-10. Everything project-scoped, from here on.
   await ensureProjectFeatures(project, projectId, ['bots', 'cron']);
   await ensureIntegrationSecrets(project, projectId, env);
+  const npCoreResult = await ensureNpCoreConformance(project);
+  const seedCheck = checkNpCoreSeeds();
+  if (seedCheck.errors.length > 0) throw new Error(`NP Core seed check failed: ${seedCheck.errors.join('; ')}`);
+  log(`NP Core seed check passed (${seedCheck.checked} resources, ${seedCheck.profiled} profile claims)`);
+  try {
+    if (!existsSync(CONFIG_DIR)) mkdirSync(CONFIG_DIR, { recursive: true });
+    writeFileSync(
+      path.join(CONFIG_DIR, 'np-core-conformance.json'),
+      `${JSON.stringify(
+        {
+          generatedAt: new Date().toISOString(),
+          guide: 'Nepal Core FHIR Implementation Guide (NP Core IG)',
+          version: '1.0.0',
+          canonical: 'http://fhir.digitalhealth.gov.np/core',
+          package: 'np.core#1.0.0',
+          actorClaims: ['Server', 'Creator', 'Consumer (platform capabilities)'],
+          validation: 'Medplum R4 + NP Core StructureDefinitions on write; offline np-core-check',
+          artifacts: npCoreResult.byType,
+          seedCheck: { checked: seedCheck.checked, profiled: seedCheck.profiled, errors: seedCheck.errors.length },
+          notes: [
+            'Official NP Core IG v1.0.0 artifacts imported from package.r4.tgz',
+            'Structured slice patterns normalized in memory for Medplum validation',
+            'SNOMED CT, ICD-11 and LOINC licensing to be confirmed with MoHFS/Nepal',
+          ],
+        },
+        null,
+        2,
+      )}\n`,
+    );
+  } catch (error) {
+    log(`could not write NP Core conformance report: ${String(error)}`);
+  }
   const policyIds = await ensureAccessPolicies(project);
   await loadSeedData(project);
   await inviteDemoUsers(project, projectId, env, {

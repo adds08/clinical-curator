@@ -1,0 +1,1519 @@
+{
+  "scope": "Clinical Curator Next planning baseline only. Reconcile with the approved national package before claims.",
+  "fhir": "4.0.1",
+  "package": "np.core#1.0.0",
+  "source": "medplum/profiles/np-core/CapabilityStatement-np-core-{actor}-capabilitystatement.json",
+  "actors": {
+    "server": {
+      "canonical": "http://fhir.digitalhealth.gov.np/core/CapabilityStatement/np-core-server-capabilitystatement",
+      "version": "1.0.0",
+      "sha256": "fd439c75e11e3873968829eef0f19ee1091410b4c4e75db55b74a1ae2f202179",
+      "resources": [
+        {
+          "type": "Patient",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-patient"
+          ],
+          "interactions": [
+            "read",
+            "vread",
+            "search-type",
+            "create",
+            "update",
+            "history-instance"
+          ],
+          "search": [
+            "identifier:token:SHALL",
+            "name:string:SHALL",
+            "birthdate:date:SHALL",
+            "family:string:SHOULD",
+            "given:string:SHOULD",
+            "gender:token:SHOULD",
+            "address-state:string:SHOULD",
+            "address-city:string:SHOULD"
+          ],
+          "notes": "Patient?identifier= is the primary national patient lookup and SHALL be supported for every national identifier system defined by this guide. Servers SHALL also support the combination name+birthdate for demographic matching."
+        },
+        {
+          "type": "Practitioner",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-practitioner"
+          ],
+          "interactions": [
+            "read",
+            "vread",
+            "search-type",
+            "create",
+            "update",
+            "history-instance"
+          ],
+          "search": [
+            "identifier:token:SHALL",
+            "name:string:SHALL"
+          ],
+          "notes": "Practitioner?identifier= SHALL be supported for the NHWR code and for every council registration system defined by this guide."
+        },
+        {
+          "type": "PractitionerRole",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-practitionerrole"
+          ],
+          "interactions": [
+            "read",
+            "vread",
+            "search-type",
+            "create",
+            "update",
+            "history-instance"
+          ],
+          "search": [
+            "practitioner:reference:SHALL",
+            "organization:reference:SHALL",
+            "identifier:token:SHOULD",
+            "role:token:SHOULD",
+            "specialty:token:SHOULD"
+          ],
+          "notes": "Servers SHALL support finding the roles a practitioner holds (practitioner) and the practitioners working for a facility (organization)."
+        },
+        {
+          "type": "RelatedPerson",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-relatedperson"
+          ],
+          "interactions": [
+            "read",
+            "vread",
+            "search-type",
+            "create",
+            "update",
+            "history-instance"
+          ],
+          "search": [
+            "patient:reference:SHALL",
+            "identifier:token:SHOULD",
+            "name:string:SHOULD"
+          ]
+        },
+        {
+          "type": "Organization",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-organization",
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-health-facility"
+          ],
+          "interactions": [
+            "read",
+            "vread",
+            "search-type",
+            "create",
+            "update",
+            "history-instance"
+          ],
+          "search": [
+            "identifier:token:SHALL",
+            "name:string:SHALL",
+            "type:token:SHOULD",
+            "address:string:SHOULD",
+            "partof:reference:SHOULD"
+          ],
+          "notes": "Organization?identifier= SHALL be supported for the NHFR facility code, which is how a facility is resolved from an encounter or report."
+        },
+        {
+          "type": "Location",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-location"
+          ],
+          "interactions": [
+            "read",
+            "vread",
+            "search-type",
+            "create",
+            "update",
+            "history-instance"
+          ],
+          "search": [
+            "organization:reference:SHALL",
+            "name:string:SHALL",
+            "identifier:token:SHOULD",
+            "type:token:SHOULD",
+            "address:string:SHOULD"
+          ]
+        },
+        {
+          "type": "HealthcareService",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-healthcareservice"
+          ],
+          "interactions": [
+            "read",
+            "vread",
+            "search-type",
+            "create",
+            "update",
+            "history-instance"
+          ],
+          "search": [
+            "organization:reference:SHALL",
+            "name:string:SHALL",
+            "identifier:token:SHOULD",
+            "location:reference:SHOULD",
+            "service-type:token:SHOULD"
+          ]
+        },
+        {
+          "type": "Encounter",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-encounter"
+          ],
+          "interactions": [
+            "read",
+            "vread",
+            "search-type",
+            "create",
+            "update",
+            "history-instance"
+          ],
+          "search": [
+            "patient:reference:SHALL",
+            "date:date:SHALL",
+            "identifier:token:SHALL",
+            "status:token:SHALL",
+            "class:token:SHOULD",
+            "type:token:SHOULD",
+            "service-provider:reference:SHOULD"
+          ],
+          "notes": "Servers SHALL support the combination patient+date."
+        },
+        {
+          "type": "Condition",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-condition"
+          ],
+          "interactions": [
+            "read",
+            "vread",
+            "search-type",
+            "create",
+            "update",
+            "history-instance"
+          ],
+          "search": [
+            "patient:reference:SHALL",
+            "category:token:SHALL",
+            "clinical-status:token:SHALL",
+            "code:token:SHOULD",
+            "onset-date:date:SHOULD",
+            "encounter:reference:SHOULD"
+          ],
+          "notes": "Servers SHALL support the combinations patient+category and patient+clinical-status, which separate a patient's active problem list from their encounter diagnoses."
+        },
+        {
+          "type": "Observation",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-observation",
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-blood-pressure-observation",
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-body-height-observation",
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-body-temperature-observation",
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-body-weight-observation",
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-heart-rate-observation",
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-oxygen-saturation-observation",
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-vital-signs-panel",
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-lab-result-observation",
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-lab-panel-observation"
+          ],
+          "interactions": [
+            "read",
+            "vread",
+            "search-type",
+            "create",
+            "update",
+            "history-instance"
+          ],
+          "search": [
+            "patient:reference:SHALL",
+            "category:token:SHALL",
+            "code:token:SHALL",
+            "date:date:SHALL",
+            "status:token:SHALL",
+            "encounter:reference:SHOULD"
+          ],
+          "notes": "Servers SHALL support the combinations patient+category, patient+code and patient+category+date, and SHOULD support patient+code+date. status SHALL be supported so a consumer can exclude preliminary and entered-in-error results."
+        },
+        {
+          "type": "DiagnosticReport",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-lab-report",
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-radiology-report"
+          ],
+          "interactions": [
+            "read",
+            "vread",
+            "search-type",
+            "create",
+            "update",
+            "history-instance"
+          ],
+          "search": [
+            "patient:reference:SHALL",
+            "category:token:SHALL",
+            "code:token:SHALL",
+            "date:date:SHALL",
+            "status:token:SHALL",
+            "encounter:reference:SHOULD"
+          ],
+          "notes": "Servers SHALL support the combinations patient+category and patient+category+date. status SHALL be supported so a consumer can exclude preliminary and entered-in-error reports."
+        },
+        {
+          "type": "AllergyIntolerance",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-allergyintolerance"
+          ],
+          "interactions": [
+            "read",
+            "vread",
+            "search-type",
+            "create",
+            "update",
+            "history-instance"
+          ],
+          "search": [
+            "patient:reference:SHALL",
+            "clinical-status:token:SHOULD",
+            "category:token:SHOULD",
+            "date:date:SHOULD"
+          ]
+        },
+        {
+          "type": "Immunization",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-immunization"
+          ],
+          "interactions": [
+            "read",
+            "vread",
+            "search-type",
+            "create",
+            "update",
+            "history-instance"
+          ],
+          "search": [
+            "patient:reference:SHALL",
+            "date:date:SHALL",
+            "vaccine-code:token:SHALL",
+            "status:token:SHOULD"
+          ],
+          "notes": "Servers SHALL support the combination patient+date, and vaccine-code, which national EPI coverage reporting depends on."
+        },
+        {
+          "type": "Procedure",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-procedure"
+          ],
+          "interactions": [
+            "read",
+            "vread",
+            "search-type",
+            "create",
+            "update",
+            "history-instance"
+          ],
+          "search": [
+            "patient:reference:SHALL",
+            "date:date:SHALL",
+            "code:token:SHOULD",
+            "status:token:SHOULD",
+            "encounter:reference:SHOULD"
+          ]
+        },
+        {
+          "type": "Specimen",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-specimen"
+          ],
+          "interactions": [
+            "read",
+            "vread",
+            "search-type",
+            "create",
+            "update",
+            "history-instance"
+          ],
+          "search": [
+            "patient:reference:SHALL",
+            "identifier:token:SHOULD",
+            "type:token:SHOULD",
+            "status:token:SHOULD"
+          ]
+        },
+        {
+          "type": "Device",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-device"
+          ],
+          "interactions": [
+            "read",
+            "vread",
+            "search-type",
+            "create",
+            "update",
+            "history-instance"
+          ],
+          "search": [
+            "patient:reference:SHALL",
+            "identifier:token:SHALL",
+            "type:token:SHOULD",
+            "status:token:SHOULD"
+          ]
+        },
+        {
+          "type": "Medication",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-medication"
+          ],
+          "interactions": [
+            "read",
+            "vread",
+            "search-type",
+            "create",
+            "update",
+            "history-instance"
+          ],
+          "search": [
+            "code:token:SHALL",
+            "identifier:token:SHOULD",
+            "status:token:SHOULD",
+            "form:token:SHOULD"
+          ]
+        },
+        {
+          "type": "MedicationRequest",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-medicationrequest"
+          ],
+          "interactions": [
+            "read",
+            "vread",
+            "search-type",
+            "create",
+            "update",
+            "history-instance"
+          ],
+          "search": [
+            "patient:reference:SHALL",
+            "status:token:SHALL",
+            "intent:token:SHOULD",
+            "authoredon:date:SHOULD",
+            "encounter:reference:SHOULD"
+          ],
+          "notes": "Servers SHALL support the combination patient+status, which is how a current medication list is retrieved."
+        },
+        {
+          "type": "MedicationDispense",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-medicationdispense"
+          ],
+          "interactions": [
+            "read",
+            "vread",
+            "search-type",
+            "create",
+            "update",
+            "history-instance"
+          ],
+          "search": [
+            "patient:reference:SHALL",
+            "status:token:SHOULD",
+            "whenhandedover:date:SHOULD"
+          ]
+        },
+        {
+          "type": "MedicationStatement",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-medicationstatement"
+          ],
+          "interactions": [
+            "read",
+            "vread",
+            "search-type",
+            "create",
+            "update",
+            "history-instance"
+          ],
+          "search": [
+            "patient:reference:SHALL",
+            "status:token:SHOULD",
+            "effective:date:SHOULD"
+          ]
+        },
+        {
+          "type": "MedicationAdministration",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-medicationadministration"
+          ],
+          "interactions": [
+            "read",
+            "vread",
+            "search-type",
+            "create",
+            "update",
+            "history-instance"
+          ],
+          "search": [
+            "patient:reference:SHALL",
+            "status:token:SHOULD",
+            "effective-time:date:SHOULD"
+          ]
+        },
+        {
+          "type": "ServiceRequest",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-servicerequest",
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-referral-request"
+          ],
+          "interactions": [
+            "read",
+            "vread",
+            "search-type",
+            "create",
+            "update",
+            "history-instance"
+          ],
+          "search": [
+            "patient:reference:SHALL",
+            "status:token:SHALL",
+            "intent:token:SHOULD",
+            "code:token:SHOULD",
+            "authored:date:SHOULD",
+            "encounter:reference:SHOULD"
+          ],
+          "notes": "Servers SHALL support the combination patient+status, which is how outstanding referrals and orders are found."
+        },
+        {
+          "type": "DocumentReference",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-clinical-documentreference"
+          ],
+          "interactions": [
+            "read",
+            "vread",
+            "search-type",
+            "create",
+            "update",
+            "history-instance"
+          ],
+          "search": [
+            "patient:reference:SHALL",
+            "type:token:SHALL",
+            "date:date:SHOULD",
+            "category:token:SHOULD",
+            "status:token:SHOULD"
+          ],
+          "notes": "Servers SHALL support the combination patient+type, which is how a discharge summary or referral letter is retrieved for a patient."
+        }
+      ]
+    },
+    "creator": {
+      "canonical": "http://fhir.digitalhealth.gov.np/core/CapabilityStatement/np-core-creator-capabilitystatement",
+      "version": "1.0.0",
+      "sha256": "e90bd9d85219d1ccce81b7fd9b86bdc219588cde688a1f9694967fcbe33fb822",
+      "resources": [
+        {
+          "type": "Patient",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-patient"
+          ],
+          "interactions": [
+            "create",
+            "update"
+          ],
+          "search": []
+        },
+        {
+          "type": "Practitioner",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-practitioner"
+          ],
+          "interactions": [
+            "create",
+            "update"
+          ],
+          "search": []
+        },
+        {
+          "type": "PractitionerRole",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-practitionerrole"
+          ],
+          "interactions": [
+            "create",
+            "update"
+          ],
+          "search": []
+        },
+        {
+          "type": "RelatedPerson",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-relatedperson"
+          ],
+          "interactions": [
+            "create",
+            "update"
+          ],
+          "search": []
+        },
+        {
+          "type": "Organization",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-organization",
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-health-facility"
+          ],
+          "interactions": [
+            "create",
+            "update"
+          ],
+          "search": []
+        },
+        {
+          "type": "Location",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-location"
+          ],
+          "interactions": [
+            "create",
+            "update"
+          ],
+          "search": []
+        },
+        {
+          "type": "HealthcareService",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-healthcareservice"
+          ],
+          "interactions": [
+            "create",
+            "update"
+          ],
+          "search": []
+        },
+        {
+          "type": "Encounter",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-encounter"
+          ],
+          "interactions": [
+            "create",
+            "update"
+          ],
+          "search": []
+        },
+        {
+          "type": "Condition",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-condition"
+          ],
+          "interactions": [
+            "create",
+            "update"
+          ],
+          "search": []
+        },
+        {
+          "type": "Observation",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-observation",
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-blood-pressure-observation",
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-body-height-observation",
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-body-temperature-observation",
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-body-weight-observation",
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-heart-rate-observation",
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-oxygen-saturation-observation",
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-vital-signs-panel",
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-lab-result-observation",
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-lab-panel-observation"
+          ],
+          "interactions": [
+            "create",
+            "update"
+          ],
+          "search": []
+        },
+        {
+          "type": "DiagnosticReport",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-lab-report",
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-radiology-report"
+          ],
+          "interactions": [
+            "create",
+            "update"
+          ],
+          "search": []
+        },
+        {
+          "type": "AllergyIntolerance",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-allergyintolerance"
+          ],
+          "interactions": [
+            "create",
+            "update"
+          ],
+          "search": []
+        },
+        {
+          "type": "Immunization",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-immunization"
+          ],
+          "interactions": [
+            "create",
+            "update"
+          ],
+          "search": []
+        },
+        {
+          "type": "Procedure",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-procedure"
+          ],
+          "interactions": [
+            "create",
+            "update"
+          ],
+          "search": []
+        },
+        {
+          "type": "Specimen",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-specimen"
+          ],
+          "interactions": [
+            "create",
+            "update"
+          ],
+          "search": []
+        },
+        {
+          "type": "Device",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-device"
+          ],
+          "interactions": [
+            "create",
+            "update"
+          ],
+          "search": []
+        },
+        {
+          "type": "Medication",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-medication"
+          ],
+          "interactions": [
+            "create",
+            "update"
+          ],
+          "search": []
+        },
+        {
+          "type": "MedicationRequest",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-medicationrequest"
+          ],
+          "interactions": [
+            "create",
+            "update"
+          ],
+          "search": []
+        },
+        {
+          "type": "MedicationDispense",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-medicationdispense"
+          ],
+          "interactions": [
+            "create",
+            "update"
+          ],
+          "search": []
+        },
+        {
+          "type": "MedicationStatement",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-medicationstatement"
+          ],
+          "interactions": [
+            "create",
+            "update"
+          ],
+          "search": []
+        },
+        {
+          "type": "MedicationAdministration",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-medicationadministration"
+          ],
+          "interactions": [
+            "create",
+            "update"
+          ],
+          "search": []
+        },
+        {
+          "type": "ServiceRequest",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-servicerequest",
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-referral-request"
+          ],
+          "interactions": [
+            "create",
+            "update"
+          ],
+          "search": []
+        },
+        {
+          "type": "DocumentReference",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-clinical-documentreference"
+          ],
+          "interactions": [
+            "create",
+            "update"
+          ],
+          "search": []
+        }
+      ]
+    },
+    "consumer": {
+      "canonical": "http://fhir.digitalhealth.gov.np/core/CapabilityStatement/np-core-consumer-capabilitystatement",
+      "version": "1.0.0",
+      "sha256": "bd6fe362b0a79ac7aafb24a9ada74022a4042d61edee6edb5c467ff3fd532349",
+      "resources": [
+        {
+          "type": "Patient",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-patient"
+          ],
+          "interactions": [
+            "read",
+            "search-type"
+          ],
+          "search": [
+            "identifier:token:SHALL",
+            "name:string:SHALL",
+            "birthdate:date:SHALL",
+            "family:string:SHOULD",
+            "given:string:SHOULD",
+            "gender:token:SHOULD",
+            "address-state:string:SHOULD",
+            "address-city:string:SHOULD"
+          ],
+          "notes": "Patient?identifier= is the primary national patient lookup and SHALL be supported for every national identifier system defined by this guide. Servers SHALL also support the combination name+birthdate for demographic matching."
+        },
+        {
+          "type": "Practitioner",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-practitioner"
+          ],
+          "interactions": [
+            "read",
+            "search-type"
+          ],
+          "search": [
+            "identifier:token:SHALL",
+            "name:string:SHALL"
+          ],
+          "notes": "Practitioner?identifier= SHALL be supported for the NHWR code and for every council registration system defined by this guide."
+        },
+        {
+          "type": "PractitionerRole",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-practitionerrole"
+          ],
+          "interactions": [
+            "read",
+            "search-type"
+          ],
+          "search": [
+            "practitioner:reference:SHALL",
+            "organization:reference:SHALL",
+            "identifier:token:SHOULD",
+            "role:token:SHOULD",
+            "specialty:token:SHOULD"
+          ],
+          "notes": "Servers SHALL support finding the roles a practitioner holds (practitioner) and the practitioners working for a facility (organization)."
+        },
+        {
+          "type": "RelatedPerson",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-relatedperson"
+          ],
+          "interactions": [
+            "read",
+            "search-type"
+          ],
+          "search": [
+            "patient:reference:SHALL",
+            "identifier:token:SHOULD",
+            "name:string:SHOULD"
+          ]
+        },
+        {
+          "type": "Organization",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-organization",
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-health-facility"
+          ],
+          "interactions": [
+            "read",
+            "search-type"
+          ],
+          "search": [
+            "identifier:token:SHALL",
+            "name:string:SHALL",
+            "type:token:SHOULD",
+            "address:string:SHOULD",
+            "partof:reference:SHOULD"
+          ],
+          "notes": "Organization?identifier= SHALL be supported for the NHFR facility code, which is how a facility is resolved from an encounter or report."
+        },
+        {
+          "type": "Location",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-location"
+          ],
+          "interactions": [
+            "read",
+            "search-type"
+          ],
+          "search": [
+            "organization:reference:SHALL",
+            "name:string:SHALL",
+            "identifier:token:SHOULD",
+            "type:token:SHOULD",
+            "address:string:SHOULD"
+          ]
+        },
+        {
+          "type": "HealthcareService",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-healthcareservice"
+          ],
+          "interactions": [
+            "read",
+            "search-type"
+          ],
+          "search": [
+            "organization:reference:SHALL",
+            "name:string:SHALL",
+            "identifier:token:SHOULD",
+            "location:reference:SHOULD",
+            "service-type:token:SHOULD"
+          ]
+        },
+        {
+          "type": "Encounter",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-encounter"
+          ],
+          "interactions": [
+            "read",
+            "search-type"
+          ],
+          "search": [
+            "patient:reference:SHALL",
+            "date:date:SHALL",
+            "identifier:token:SHALL",
+            "status:token:SHALL",
+            "class:token:SHOULD",
+            "type:token:SHOULD",
+            "service-provider:reference:SHOULD"
+          ],
+          "notes": "Servers SHALL support the combination patient+date."
+        },
+        {
+          "type": "Condition",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-condition"
+          ],
+          "interactions": [
+            "read",
+            "search-type"
+          ],
+          "search": [
+            "patient:reference:SHALL",
+            "category:token:SHALL",
+            "clinical-status:token:SHALL",
+            "code:token:SHOULD",
+            "onset-date:date:SHOULD",
+            "encounter:reference:SHOULD"
+          ],
+          "notes": "Servers SHALL support the combinations patient+category and patient+clinical-status, which separate a patient's active problem list from their encounter diagnoses."
+        },
+        {
+          "type": "Observation",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-observation",
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-blood-pressure-observation",
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-body-height-observation",
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-body-temperature-observation",
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-body-weight-observation",
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-heart-rate-observation",
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-oxygen-saturation-observation",
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-vital-signs-panel",
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-lab-result-observation",
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-lab-panel-observation"
+          ],
+          "interactions": [
+            "read",
+            "search-type"
+          ],
+          "search": [
+            "patient:reference:SHALL",
+            "category:token:SHALL",
+            "code:token:SHALL",
+            "date:date:SHALL",
+            "status:token:SHALL",
+            "encounter:reference:SHOULD"
+          ],
+          "notes": "Servers SHALL support the combinations patient+category, patient+code and patient+category+date, and SHOULD support patient+code+date. status SHALL be supported so a consumer can exclude preliminary and entered-in-error results."
+        },
+        {
+          "type": "DiagnosticReport",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-lab-report",
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-radiology-report"
+          ],
+          "interactions": [
+            "read",
+            "search-type"
+          ],
+          "search": [
+            "patient:reference:SHALL",
+            "category:token:SHALL",
+            "code:token:SHALL",
+            "date:date:SHALL",
+            "status:token:SHALL",
+            "encounter:reference:SHOULD"
+          ],
+          "notes": "Servers SHALL support the combinations patient+category and patient+category+date. status SHALL be supported so a consumer can exclude preliminary and entered-in-error reports."
+        },
+        {
+          "type": "AllergyIntolerance",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-allergyintolerance"
+          ],
+          "interactions": [
+            "read",
+            "search-type"
+          ],
+          "search": [
+            "patient:reference:SHALL",
+            "clinical-status:token:SHOULD",
+            "category:token:SHOULD",
+            "date:date:SHOULD"
+          ]
+        },
+        {
+          "type": "Immunization",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-immunization"
+          ],
+          "interactions": [
+            "read",
+            "search-type"
+          ],
+          "search": [
+            "patient:reference:SHALL",
+            "date:date:SHALL",
+            "vaccine-code:token:SHALL",
+            "status:token:SHOULD"
+          ],
+          "notes": "Servers SHALL support the combination patient+date, and vaccine-code, which national EPI coverage reporting depends on."
+        },
+        {
+          "type": "Procedure",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-procedure"
+          ],
+          "interactions": [
+            "read",
+            "search-type"
+          ],
+          "search": [
+            "patient:reference:SHALL",
+            "date:date:SHALL",
+            "code:token:SHOULD",
+            "status:token:SHOULD",
+            "encounter:reference:SHOULD"
+          ]
+        },
+        {
+          "type": "Specimen",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-specimen"
+          ],
+          "interactions": [
+            "read",
+            "search-type"
+          ],
+          "search": [
+            "patient:reference:SHALL",
+            "identifier:token:SHOULD",
+            "type:token:SHOULD",
+            "status:token:SHOULD"
+          ]
+        },
+        {
+          "type": "Device",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-device"
+          ],
+          "interactions": [
+            "read",
+            "search-type"
+          ],
+          "search": [
+            "patient:reference:SHALL",
+            "identifier:token:SHALL",
+            "type:token:SHOULD",
+            "status:token:SHOULD"
+          ]
+        },
+        {
+          "type": "Medication",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-medication"
+          ],
+          "interactions": [
+            "read",
+            "search-type"
+          ],
+          "search": [
+            "code:token:SHALL",
+            "identifier:token:SHOULD",
+            "status:token:SHOULD",
+            "form:token:SHOULD"
+          ]
+        },
+        {
+          "type": "MedicationRequest",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-medicationrequest"
+          ],
+          "interactions": [
+            "read",
+            "search-type"
+          ],
+          "search": [
+            "patient:reference:SHALL",
+            "status:token:SHALL",
+            "intent:token:SHOULD",
+            "authoredon:date:SHOULD",
+            "encounter:reference:SHOULD"
+          ],
+          "notes": "Servers SHALL support the combination patient+status, which is how a current medication list is retrieved."
+        },
+        {
+          "type": "MedicationDispense",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-medicationdispense"
+          ],
+          "interactions": [
+            "read",
+            "search-type"
+          ],
+          "search": [
+            "patient:reference:SHALL",
+            "status:token:SHOULD",
+            "whenhandedover:date:SHOULD"
+          ]
+        },
+        {
+          "type": "MedicationStatement",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-medicationstatement"
+          ],
+          "interactions": [
+            "read",
+            "search-type"
+          ],
+          "search": [
+            "patient:reference:SHALL",
+            "status:token:SHOULD",
+            "effective:date:SHOULD"
+          ]
+        },
+        {
+          "type": "MedicationAdministration",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-medicationadministration"
+          ],
+          "interactions": [
+            "read",
+            "search-type"
+          ],
+          "search": [
+            "patient:reference:SHALL",
+            "status:token:SHOULD",
+            "effective-time:date:SHOULD"
+          ]
+        },
+        {
+          "type": "ServiceRequest",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-servicerequest",
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-referral-request"
+          ],
+          "interactions": [
+            "read",
+            "search-type"
+          ],
+          "search": [
+            "patient:reference:SHALL",
+            "status:token:SHALL",
+            "intent:token:SHOULD",
+            "code:token:SHOULD",
+            "authored:date:SHOULD",
+            "encounter:reference:SHOULD"
+          ],
+          "notes": "Servers SHALL support the combination patient+status, which is how outstanding referrals and orders are found."
+        },
+        {
+          "type": "DocumentReference",
+          "profiles": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-clinical-documentreference"
+          ],
+          "interactions": [
+            "read",
+            "search-type"
+          ],
+          "search": [
+            "patient:reference:SHALL",
+            "type:token:SHALL",
+            "date:date:SHOULD",
+            "category:token:SHOULD",
+            "status:token:SHOULD"
+          ],
+          "notes": "Servers SHALL support the combination patient+type, which is how a discharge summary or referral letter is retrieved for a patient."
+        }
+      ]
+    }
+  },
+  "coverage": [
+    {
+      "profile": "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-patient",
+      "resource": "Patient",
+      "owner": "identity",
+      "server": "untested",
+      "creator": "untested",
+      "consumer": "untested",
+      "evidence": []
+    },
+    {
+      "profile": "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-practitioner",
+      "resource": "Practitioner",
+      "owner": "foundation",
+      "server": "untested",
+      "creator": "untested",
+      "consumer": "untested",
+      "evidence": []
+    },
+    {
+      "profile": "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-practitionerrole",
+      "resource": "PractitionerRole",
+      "owner": "foundation",
+      "server": "untested",
+      "creator": "untested",
+      "consumer": "untested",
+      "evidence": []
+    },
+    {
+      "profile": "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-relatedperson",
+      "resource": "RelatedPerson",
+      "owner": "identity",
+      "server": "untested",
+      "creator": "untested",
+      "consumer": "untested",
+      "evidence": []
+    },
+    {
+      "profile": "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-organization",
+      "resource": "Organization",
+      "owner": "foundation",
+      "server": "untested",
+      "creator": "untested",
+      "consumer": "untested",
+      "evidence": []
+    },
+    {
+      "profile": "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-health-facility",
+      "resource": "Organization",
+      "owner": "foundation",
+      "server": "untested",
+      "creator": "untested",
+      "consumer": "untested",
+      "evidence": []
+    },
+    {
+      "profile": "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-location",
+      "resource": "Location",
+      "owner": "foundation",
+      "server": "untested",
+      "creator": "untested",
+      "consumer": "untested",
+      "evidence": []
+    },
+    {
+      "profile": "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-healthcareservice",
+      "resource": "HealthcareService",
+      "owner": "foundation",
+      "server": "untested",
+      "creator": "untested",
+      "consumer": "untested",
+      "evidence": []
+    },
+    {
+      "profile": "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-encounter",
+      "resource": "Encounter",
+      "owner": "chart",
+      "server": "untested",
+      "creator": "untested",
+      "consumer": "untested",
+      "evidence": []
+    },
+    {
+      "profile": "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-condition",
+      "resource": "Condition",
+      "owner": "chart",
+      "server": "untested",
+      "creator": "untested",
+      "consumer": "untested",
+      "evidence": []
+    },
+    {
+      "profile": "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-observation",
+      "resource": "Observation",
+      "owner": "diagnostics",
+      "server": "untested",
+      "creator": "untested",
+      "consumer": "untested",
+      "evidence": []
+    },
+    {
+      "profile": "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-blood-pressure-observation",
+      "resource": "Observation",
+      "owner": "diagnostics",
+      "server": "untested",
+      "creator": "untested",
+      "consumer": "untested",
+      "evidence": []
+    },
+    {
+      "profile": "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-body-height-observation",
+      "resource": "Observation",
+      "owner": "diagnostics",
+      "server": "untested",
+      "creator": "untested",
+      "consumer": "untested",
+      "evidence": []
+    },
+    {
+      "profile": "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-body-temperature-observation",
+      "resource": "Observation",
+      "owner": "diagnostics",
+      "server": "untested",
+      "creator": "untested",
+      "consumer": "untested",
+      "evidence": []
+    },
+    {
+      "profile": "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-body-weight-observation",
+      "resource": "Observation",
+      "owner": "diagnostics",
+      "server": "untested",
+      "creator": "untested",
+      "consumer": "untested",
+      "evidence": []
+    },
+    {
+      "profile": "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-heart-rate-observation",
+      "resource": "Observation",
+      "owner": "diagnostics",
+      "server": "untested",
+      "creator": "untested",
+      "consumer": "untested",
+      "evidence": []
+    },
+    {
+      "profile": "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-oxygen-saturation-observation",
+      "resource": "Observation",
+      "owner": "diagnostics",
+      "server": "untested",
+      "creator": "untested",
+      "consumer": "untested",
+      "evidence": []
+    },
+    {
+      "profile": "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-vital-signs-panel",
+      "resource": "Observation",
+      "owner": "diagnostics",
+      "server": "untested",
+      "creator": "untested",
+      "consumer": "untested",
+      "evidence": []
+    },
+    {
+      "profile": "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-lab-result-observation",
+      "resource": "Observation",
+      "owner": "diagnostics",
+      "server": "untested",
+      "creator": "untested",
+      "consumer": "untested",
+      "evidence": []
+    },
+    {
+      "profile": "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-lab-panel-observation",
+      "resource": "Observation",
+      "owner": "diagnostics",
+      "server": "untested",
+      "creator": "untested",
+      "consumer": "untested",
+      "evidence": []
+    },
+    {
+      "profile": "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-lab-report",
+      "resource": "DiagnosticReport",
+      "owner": "diagnostics",
+      "server": "untested",
+      "creator": "untested",
+      "consumer": "untested",
+      "evidence": []
+    },
+    {
+      "profile": "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-radiology-report",
+      "resource": "DiagnosticReport",
+      "owner": "diagnostics",
+      "server": "untested",
+      "creator": "untested",
+      "consumer": "untested",
+      "evidence": []
+    },
+    {
+      "profile": "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-allergyintolerance",
+      "resource": "AllergyIntolerance",
+      "owner": "chart",
+      "server": "untested",
+      "creator": "untested",
+      "consumer": "untested",
+      "evidence": []
+    },
+    {
+      "profile": "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-immunization",
+      "resource": "Immunization",
+      "owner": "chart",
+      "server": "untested",
+      "creator": "untested",
+      "consumer": "untested",
+      "evidence": []
+    },
+    {
+      "profile": "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-procedure",
+      "resource": "Procedure",
+      "owner": "chart",
+      "server": "untested",
+      "creator": "untested",
+      "consumer": "untested",
+      "evidence": []
+    },
+    {
+      "profile": "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-specimen",
+      "resource": "Specimen",
+      "owner": "diagnostics",
+      "server": "untested",
+      "creator": "untested",
+      "consumer": "untested",
+      "evidence": []
+    },
+    {
+      "profile": "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-device",
+      "resource": "Device",
+      "owner": "diagnostics",
+      "server": "untested",
+      "creator": "untested",
+      "consumer": "untested",
+      "evidence": []
+    },
+    {
+      "profile": "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-medication",
+      "resource": "Medication",
+      "owner": "medication",
+      "server": "untested",
+      "creator": "untested",
+      "consumer": "untested",
+      "evidence": []
+    },
+    {
+      "profile": "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-medicationrequest",
+      "resource": "MedicationRequest",
+      "owner": "medication",
+      "server": "untested",
+      "creator": "untested",
+      "consumer": "untested",
+      "evidence": []
+    },
+    {
+      "profile": "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-medicationdispense",
+      "resource": "MedicationDispense",
+      "owner": "medication",
+      "server": "untested",
+      "creator": "untested",
+      "consumer": "untested",
+      "evidence": []
+    },
+    {
+      "profile": "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-medicationstatement",
+      "resource": "MedicationStatement",
+      "owner": "medication",
+      "server": "untested",
+      "creator": "untested",
+      "consumer": "untested",
+      "evidence": []
+    },
+    {
+      "profile": "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-medicationadministration",
+      "resource": "MedicationAdministration",
+      "owner": "medication",
+      "server": "untested",
+      "creator": "untested",
+      "consumer": "untested",
+      "evidence": []
+    },
+    {
+      "profile": "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-servicerequest",
+      "resource": "ServiceRequest",
+      "owner": "diagnostics",
+      "server": "untested",
+      "creator": "untested",
+      "consumer": "untested",
+      "evidence": []
+    },
+    {
+      "profile": "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-referral-request",
+      "resource": "ServiceRequest",
+      "owner": "diagnostics",
+      "server": "untested",
+      "creator": "untested",
+      "consumer": "untested",
+      "evidence": []
+    },
+    {
+      "profile": "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-clinical-documentreference",
+      "resource": "DocumentReference",
+      "owner": "chart",
+      "server": "untested",
+      "creator": "untested",
+      "consumer": "untested",
+      "evidence": []
+    }
+  ]
+}

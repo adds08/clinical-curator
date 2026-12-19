@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "kind": "first-use-path-walkthrough",
+  "note": "Synthetic fixture walkthrough of Structure A (legacy) vs Structure B (task-first). Not observed user testing; R03 requires representative bilingual participants.",
+  "selected": "B",
+  "scenarios": [
+    {
+      "id": "phr.book",
+      "goal": "I want to see a doctor next week",
+      "expectedFirstChoice": "Book appointment",
+      "maxChoices": 1,
+      "choicesA": 2,
+      "choicesB": 1,
+      "pathB": ["Home", "Book appointment"]
+    },
+    {
+      "id": "phr.change_visit",
+      "goal": "I need to change tomorrow's visit",
+      "expectedFirstChoice": "View appointment or Appointments",
+      "maxChoices": 2,
+      "choicesA": 2,
+      "choicesB": 2,
+      "pathB": ["View appointment", "Visit detail"]
+    },
+    {
+      "id": "phr.latest_lab",
+      "goal": "Where is my latest blood test?",
+      "expectedFirstChoice": "New lab report or Records",
+      "maxChoices": 2,
+      "choicesA": 2,
+      "choicesB": 1,
+      "pathB": ["New lab report"]
+    },
+    {
+      "id": "phr.revoke_sharing",
+      "goal": "Stop sharing my records with a hospital",
+      "expectedFirstChoice": "Records or Account",
+      "maxChoices": 2,
+      "choicesA": 2,
+      "choicesB": 2,
+      "pathB": ["Records", "Manage access"]
+    },
+    {
+      "id": "phr.message",
+      "goal": "Read a message from my clinic",
+      "expectedFirstChoice": "Messages",
+      "maxChoices": 1,
+      "choicesA": 2,
+      "choicesB": 1,
+      "pathB": ["Messages"]
+    },
+    {
+      "id": "phr.emergency",
+      "goal": "I need emergency help",
+      "expectedFirstChoice": "Emergency",
+      "maxChoices": 1,
+      "choicesA": 2,
+      "choicesB": 1,
+      "pathB": ["Emergency"]
+    },
+    {
+      "id": "emr.next_waiting",
+      "goal": "See the next waiting patient",
+      "expectedFirstChoice": "Worklist row",
+      "maxChoices": 1,
+      "choicesA": 2,
+      "choicesB": 1,
+      "pathB": ["Today worklist row"]
+    },
+    {
+      "id": "emr.corrected_result",
+      "goal": "Review a corrected result",
+      "expectedFirstChoice": "Results",
+      "maxChoices": 2,
+      "choicesA": 2,
+      "choicesB": 2,
+      "pathB": ["Results", "Open report"]
+    },
+    {
+      "id": "emr.check_in",
+      "goal": "Check in someone who just arrived",
+      "expectedFirstChoice": "Arrivals or check-in action",
+      "maxChoices": 1,
+      "choicesA": 2,
+      "choicesB": 1,
+      "pathB": ["Arrivals", "Check in"]
+    },
+    {
+      "id": "ops.failed_import",
+      "goal": "Find a failed import",
+      "expectedFirstChoice": "Work queue or Jobs",
+      "maxChoices": 2,
+      "choicesA": 3,
+      "choicesB": 2,
+      "pathB": ["Work queue", "Open run"]
+    }
+  ]
+}

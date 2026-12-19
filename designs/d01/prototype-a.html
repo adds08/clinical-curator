@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D01 Structure A — legacy / catch-all / dashboard-first</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; background: #F3F3F1; color: #111; }
+  header { padding: 12px 20px; background: #fff; border-bottom: 1px solid #ddd; display: flex; justify-content: space-between; align-items: center; }
+  .wrap { display: grid; gap: 20px; padding: 20px; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); }
+  .frame { background: #fff; border: 2px solid #111; border-radius: 8px; padding: 14px; }
+  .phone { max-width: 390px; margin: 0 auto; }
+  h2 { margin: 0 0 8px; font-size: 18px; }
+  .sub { color: #555; font-size: 12px; margin-bottom: 12px; }
+  nav { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+  nav a, .btn { border: 1px solid #111; border-radius: 999px; padding: 5px 10px; font-size: 12px; color: #111; text-decoration: none; background: #fff; cursor: pointer; }
+  nav a.active { background: #111; color: #fff; }
+  .card { border: 1px solid #bbb; border-radius: 8px; padding: 10px; margin: 8px 0; font-size: 13px; }
+  .muted { color: #666; font-size: 11px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  td, th { border-bottom: 1px solid #ddd; padding: 6px; text-align: left; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .tile { border: 1px dashed #888; padding: 6px; font-size: 11px; }
+  .hidden { display: none; }
+  .pill { display: inline-block; background: #eee; border-radius: 999px; padding: 2px 7px; font-size: 11px; }
+</style>
+</head>
+<body>
+<header><strong>Structure A · legacy / catch-all / dashboard-first</strong><span class="muted">Low-fidelity wireframe · synthetic data</span></header>
+<div class="wrap">
+  <section class="frame phone" aria-label="PHR structure A">
+    <h2>PHR — 5 tabs with Services + More</h2>
+    <div class="sub">Maya Tamang · synthetic</div>
+    <div data-screen="phr-home">
+      <div class="card"><b>Hello, Maya</b><div class="muted">Today</div></div>
+      <div class="card"><b>Next Appointment</b><div>Tomorrow 10:30 · Dr. Sunita Rai</div></div>
+      <div class="card"><b>Vital signs</b><div>BP 118/76 · HR 72</div></div>
+      <div class="muted">Emergency is not in the header.</div>
+      <nav>
+        <a class="active" href="#phr-home">Home</a>
+        <a href="#phr-appointments">Appointments</a>
+        <a href="#phr-records">Records</a>
+        <a href="#phr-services">Services</a>
+        <a href="#phr-more">More</a>
+      </nav>
+    </div>
+    <div id="phr-appointments" data-screen="phr-appointments" class="hidden">
+      <div class="card"><b>Appointments</b><div>Upcoming / Past / Cancelled</div><div><button class="btn">Book appointment</button></div></div>
+      <nav><a href="#phr-home">Home</a><a href="#phr-appointments">Appointments</a><a href="#phr-records">Records</a><a href="#phr-services">Services</a><a href="#phr-more">More</a></nav>
+    </div>
+    <div id="phr-records" data-screen="phr-records" class="hidden">
+      <div class="card"><b>Records</b><div>Conditions · Encounters · Reports · Immunizations · Care plans</div></div>
+      <div class="muted">Connect, devices, consent, health ID are not in Records.</div>
+      <nav><a href="#phr-home">Home</a><a href="#phr-appointments">Appointments</a><a href="#phr-records">Records</a><a href="#phr-services">Services</a><a href="#phr-more">More</a></nav>
+    </div>
+    <div id="phr-services" data-screen="phr-services" class="hidden">
+      <div class="card"><b>Services hub</b><div>Hospitals · Lab tests · Pharmacy · Insurance · Ambulance</div></div>
+      <div class="muted">Finding care requires Services → Hospitals.</div>
+      <nav><a href="#phr-home">Home</a><a href="#phr-appointments">Appointments</a><a href="#phr-records">Records</a><a href="#phr-services">Services</a><a href="#phr-more">More</a></nav>
+    </div>
+    <div id="phr-more" data-screen="phr-more" class="hidden">
+      <div class="card"><b>More — all modules</b>
+        <div class="grid">
+          <div class="tile">Alerts</div><div class="tile">Consent</div><div class="tile">Pharmacy</div><div class="tile">Lab tests</div>
+          <div class="tile">Ambulance</div><div class="tile">Hospitals</div><div class="tile">Insurance</div><div class="tile">Health ID</div>
+          <div class="tile">Connect health records</div><div class="tile">Connected devices</div><div class="tile">Vitals</div><div class="tile">Telemedicine</div>
+        </div>
+      </div>
+      <div class="muted">Refill → More → Pharmacy (2). Emergency → More → Ambulance (2). Message → More → Alerts (2).</div>
+      <nav><a href="#phr-home">Home</a><a href="#phr-appointments">Appointments</a><a href="#phr-records">Records</a><a href="#phr-services">Services</a><a href="#phr-more">More</a></nav>
+    </div>
+  </section>
+
+  <section class="frame" aria-label="EMR structure A">
+    <h2>EMR — schedule-first dashboard, one nav for all roles</h2>
+    <div class="sub">Dr. Sunita Rai · Central Clinic (Synthetic)</div>
+    <nav><a class="active" href="#emr-dashboard">Overview</a><a href="#emr-queue">Queue</a><a href="#emr-patients">Patients</a><a href="#emr-results">Results</a><a href="#emr-more">More</a></nav>
+    <div id="emr-dashboard">
+      <div class="card"><b>Overview dashboard</b><div class="muted">Today's appointments · notes awaiting signature · 7-day encounter trend · scheduled this week</div></div>
+      <div class="card"><b>Next waiting patient requires:</b> Overview → Queue → row (2 choices)</div>
+      <table><tr><th>Time</th><th>Patient</th><th>Status</th></tr><tr><td>10:30</td><td>Maya Tamang (00412)</td><td>Waiting</td></tr></table>
+      <div class="muted">No check-in action for front desk; front desk and practitioners share this nav.</div>
+    </div>
+    <div id="emr-more" class="hidden">
+      <div class="card"><b>More modules</b><div>Ward &amp; ADT · Dispatch · Pharmacy &amp; MAR · Billing · New order · Start encounter · NCD · Verification</div></div>
+      <div class="muted">Check in a walk-in: More → Front desk queue (2 choices).</div>
+    </div>
+  </section>
+
+  <section class="frame" aria-label="Ops structure A">
+    <h2>Ops — tabs plus More</h2>
+    <div class="sub">Admin · Clinical Curator Demo Hospital</div>
+    <nav><a class="active" href="#ops-overview">Overview</a><a href="#ops-verification">Verification</a><a href="#ops-facilities">Facilities</a><a href="#ops-users">Users</a><a href="#ops-more">More</a></nav>
+    <div id="ops-overview">
+      <div class="card"><b>Admin home</b><div class="muted">Generic cards; no work queue ordering.</div></div>
+    </div>
+    <div id="ops-more" class="hidden">
+      <div class="card"><b>More</b><div>Tenants · Interop &amp; connectors · NP Core conformance · Analytics · Audit log</div></div>
+      <div class="muted">Failed import: More → Interop &amp; connectors → run (3 choices).</div>
+    </div>
+  </section>
+</div>
+<script>
+  document.querySelectorAll('a[href^="#"]').forEach((link) => {
+    link.addEventListener('click', () => {
+      const target = document.querySelector(link.getAttribute('href'));
+      if (!target) return;
+      const scope = target.closest('section');
+      scope.querySelectorAll('[data-screen], .card[id]').forEach((panel) => {
+        if (panel.id) panel.classList.add('hidden');
+      });
+      if (target.id) target.classList.remove('hidden');
+      const panels = scope.querySelectorAll('[data-screen]');
+      if (panels.length && !target.closest('[data-screen]')) {
+        panels.forEach((panel) => panel.classList.toggle('hidden', panel.dataset.screen !== target.id));
+      }
+      scope.querySelectorAll('nav a').forEach((a) => a.classList.toggle('active', a === link));
+    });
+  });
+</script>
+</body>
+</html>

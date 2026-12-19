@@ -5,17 +5,26 @@ practitioner, iOS/Android/web), an admin console, and a self-hosted **Medplum**
 FHIR server. **This file is the only plan, spec and instruction set.** If code and
 this file disagree, fix one of them in the same change.
 
-> **Status (2026-12-15):** Phases 0–5 done. The whole system runs from
-> `make up` (or `docker compose up -d --build`): Medplum 5.2.19 (server + admin app), Postgres 16,
-> Valkey, an idempotent `setup` job (project, users, AccessPolicies, seed, bots) and the
-> Expo web app on Caddy. Sign in at http://localhost:8080 as `arjun@example.com`
-> (patient), `arpan@example.com` (practitioner) or `admin@example.com` (admin),
-> password `password123`. Patient app (P1–P11), practitioner app (C1–C10) and the admin
-> console (A1–A5 + payments) are live on Medplum; the patient AccessPolicy is verified
-> (cross-patient reads denied). Phase 5 (cutover) is done: the legacy Serverpod server,
-> Flutter clients/admin, Dart packages, melos/pubspec files and old compose/Makefile are
-> deleted; the Makefile now wraps `docker compose` (`up`/`down`/`reset`/`logs`/`setup`/
-> `web-dev`/`check`). A clean `make reset` → `setup complete` rebuild was verified.
+> **Status (2026-12-15):** Phases 0–5 done; **Phase 6 NP Core IG v1.0.0** imported and
+> validating live (official package, 151 seeded NP Core-profiled resources, Ops conformance
+> dashboard via `/api/conformance`); **Phase 7 platform spine** running in Docker
+> (`services/platform`: Fastify gateway/tenancy, consent/care-team policy engine with
+> audit/enforce modes, directory sync, device vitals enroll/ingest validation, emergency
+> SOS, FHIR import/mapping, interop connections, Postgres job queue + worker). Product
+> surfaces are split by role shell and buildable as separate app variants (`phr`, `emr`,
+> `practitioner`, `ops`): **PHR** (patient: records now include Observations, Medications,
+> Allergies, Documents; Connected devices; Connect health records; directory Hospitals; NP
+> Core vitals), **EMR** (Front-desk Queue, Results inbox, Ward & ADT, Emergency dispatch,
+> Pharmacy & MAR, Billing & insurance, chart vitals/ICD-11 problem/immunization entry) and
+> **Ops** (admin: tenants, interop connectors, conformance, facilities, users, analytics),
+> plus a module hub. The whole system runs from `make up` (or
+> `docker compose up -d --build`): Medplum 5.2.19 (server + admin app), Postgres 16, Valkey,
+> `setup`, `platform`, `platform-worker` and the Expo web app on Caddy. Sign in at
+> http://localhost:8080 as `arjun@example.com` (patient), `arpan@example.com`
+> (practitioner) or `admin@example.com` (admin), password `password123`. A clean
+> `make reset` → `setup complete` rebuild was verified (including platform/conformance
+> endpoints), as were live device ingest, FHIR import with discrete observation mapping,
+> directory sync and the FHIR gateway.
 
 ---
 
@@ -30,9 +39,14 @@ this file disagree, fix one of them in the same change.
 | Video calls | External provider (LiveKit/Jitsi/Daily), later | Medplum is not a media server |
 | Runtime | **Everything in one Docker Compose project `clinical-curator`** (root `docker-compose.yml`): Postgres, Redis, Medplum server, Medplum admin app, one-shot `setup` job (project, users, AccessPolicies, Bots, seed data), and `web` (Expo web export served by Caddy). `docker compose up -d --build` = full working system | One command, reproducible |
 | Not chosen | Go custom server, Serverpod FHIR, HAPI FHIR | No mature Go FHIR server; Dart client only; Java + extra auth. HAPI + Keycloak is the fallback if Phase 1 fails |
-| Standard | FHIR **R4 4.0.1**, codes: LOINC, SNOMED CT, ICD-10, RxNorm, CVX | Interop |
+| Standard | FHIR **R4 4.0.1** + **NP Core IG v1.0.0** (`http://fhir.digitalhealth.gov.np/core`, MoHFS). Bindings: ICD-11 on `Condition.code`, SNOMED CT on procedures/referrals/vaccines, LOINC on labs/observations/reports, Nepal Drug (interim DDA placeholder) on medications; RxNorm/CVX only via `ConceptMap` where NP Core has no equivalent | National conformance + interop |
 | Look | MediSense (orange accent, Outfit light type, radius-24 borderless cards, black active pills) | Reference shot |
 | Features | Veyra (day-at-a-glance, pre-visit brief, live encounter, review & sign) | Reference shot |
+| v2 platform | Tenant control plane + consent-aware FHIR gateway + interop/device services around Medplum; one Expo app with PHR / EMR / Ops route groups | Multi-tenant, vendor-agnostic, see §11 |
+
+> **v2 plan:** §11 is the authoritative roadmap for the multi-tenant, vendor-agnostic
+> platform (hospitals/clinics EMR + consumer PHR + interoperability + devices + emergency).
+> It builds on the Phases 0–5 code and keeps Medplum and Expo.
 
 ## 2. Architecture
 
@@ -47,10 +61,13 @@ this file disagree, fix one of them in the same change.
  Bots call out to: Khalti/eSewa · Expo Push · AI provider · SMS
 ```
 
-- One **Medplum Project per facility** = tenancy.
+- One **Medplum Project per legal care organization** (clinic, hospital, hospital group)
+  = tenancy; facilities and departments are Organization/Location rows inside it (§11.3).
+  The consumer PHR is its own project; a per-region control plane maps tenants and
+  connectors without storing PHI.
 - Roles via **AccessPolicy**: `patient` (own compartment), `practitioner`
   (patients with active Consent or care-team membership), `nurse`, `facility-admin`,
-  `super-admin`.
+  `super-admin`. Consent/care-team enforcement lives in the v2 gateway (§11.8).
 - **AuditEvent** is written by the server, never by clients.
 - Offline (mobile): cached reads + queued writes with `If-Match` (no last-write-wins).
 
@@ -74,7 +91,11 @@ medplum/
   bots/                   one folder per Bot (TypeScript, compiled to CJS for vmcontext)
   access-policies/        AccessPolicy JSON per role
   seed/                   FHIR transaction Bundles (demo data; {{ID:…}}/__REL:… tokens)
-  profiles/               Nepal StructureDefinitions / ValueSets (Phase 6)
+  profiles/np-core/       official NP Core IG v1.0.0 package artifacts (np.core#1.0.0),
+                          imported with dependencies — never hand-authored copies (Phase 6)
+services/platform/        v2 platform service (Fastify modular monolith + BullMQ worker):
+                          tenancy, FHIR gateway/ABAC, interop connectors, device ingest,
+                          emergency/directory, sync jobs. Own DB schema `platform` (no PHI).
 ```
 Legacy deleted in Phase 5 (done, T5.1): `clinical_curator_server/`,
 `clinical_curator_client/`, `apps/admin/` + `apps/clinical_legacy/` (Flutter),
@@ -139,7 +160,9 @@ credentials come from `.env`.
 3. **FHIR terms in the UI** (Appointment, Observation, MedicationRequest, `status` codes as
     in R4). Never invent resource fields; use the R4 types from `@medplum/fhirtypes`
     (same R4 model as `fhir/r4`, but structurally compatible with what the Medplum SDK
-    returns — see §10).
+    returns — see §10). Clinical resources exchanged in Nepal conform to **NP Core IG
+    v1.0.0** (§11.2.1): canonical `meta.profile`, NP Core identifier system URIs, required
+    terminology bindings, and validation against the official package before write.
 4. **Every screen works at 390px and 1280px.** Use `useLayout()` (`compact` < 768px).
 5. **Tokens only** in features: `Tk`, `TkText`, kit components. No raw colours/sizes.
    One `accent` card per screen; `dark` card only for AI.
@@ -162,6 +185,12 @@ credentials come from `.env`.
 | spacing | 4 · 8 · 12 · 16 · 24 · 32 · 48 |
 | type (Outfit) | display 44/32 · numberXl 56 light · numberL 40 light · title 20 · subtitle 16 · body 14 · meta 12 · label 11 |
 | breakpoints | compact < 768 · wide ≥ 1180 · max content 1360 |
+
+**v2 design direction:** the three files in `designs/PHR and EMR app design/`
+(`*.dc.html`) are the canonical v2 visual reference — blue accent `#004AC6`, slate
+typography/neutrals, consumer PHR bento/bottom-nav, dense EMR sidebar workspace, dark-sidebar
+Ops console. Shared spacing/type/radius/status tokens stay; accent, navigation and density
+become surface-scoped (`phr`, `emr`, `ops`) and accessible (WCAG 2.2 AA). Details in §11.9.
 
 Kit (`src/ui/kit.tsx`): `Screen`, `Card(tone)`, `PillButton`, `StatusPill`, `ResourceTag`,
 `SectionHeader`, `IconCircle`, `Avatar`, `EmptyState`, `LoadingState`, `ErrorState`,
@@ -350,12 +379,15 @@ Schedule { actor:[Practitioner], planningHorizon } → Bot 'generate-slots' crea
   targets (`up`, `down`, `reset`, `logs`, `setup`, `web-dev`, `check`); CI workflow now builds the
   Expo app + setup job instead of Flutter; full clean rebuild verified (`make reset` → `setup
   complete`, web + healthcheck 200). Demo data lives only in `medplum/seed/`.
-- **Phase 6 — Conformance**: Nepal profiles (health ID, NMC licence), terminology bindings,
-  SMART app launch, `$export`, Inferno test run.
+- **Phase 6 — Conformance**: **NP Core IG v1.0.0** (official package import, all profiles,
+  identifiers, extensions/BS dates, terminology bindings, actor CapabilityStatements and
+  validation), plus platform SMART launch, `$export`, Inferno test run. **Detailed tasks
+  are now in §11.11 (T6.1–T6.6).**
 - **Phase 7 — Production**: `docker-compose.prod.yml` override (TLS via Caddy, no exposed
   DB ports, resource limits), `backup` service (scheduled pg_dump) + restore script,
   health checks on every service, security review, EAS config for store builds, user
-  guides as a README section.
+  guides as a README section. **In the v2 roadmap this is Phase 14 (§11.11); Phases 7–13
+  are the multi-tenant platform, gateway, interop, devices, emergency and EMR work.**
 
 ## 10. Open questions
 
@@ -524,7 +556,562 @@ Schedule { actor:[Practitioner], planningHorizon } → Bot 'generate-slots' crea
     omits the tax segment when zero (matching the v1 signed-payload format), constant-time HMAC
     compare, and `serviceReference` is validated to `ServiceRequest|MedicationRequest`.
 
-## 11. References
+## 11. v2 — multi-tenant FHIR platform (authoritative next roadmap)
+
+**Goal:** one fully FHIR R4–compliant platform that runs clinics and hospitals (EMR),
+serves a consumer/caregiver PHR, connects to *any* standards-capable vendor, is multi-tenant
+by construction, and covers scheduling, booking, emergency, device vitals, lab reports and
+care delivery. Phases 6–14 below are the complete plan.
+
+### 11.1 Products, one platform
+
+| Product | Who | Core jobs |
+|---|---|---|
+| **PHR** (`(phr)`) | Patients, caregivers/proxies | Longitudinal personal record, connect any hospital/vendor, device vitals, booking/discovery, emergency, labs & documents, share/consent, family profiles |
+| **EMR** (`(emr)`) | Clinician, nurse, front desk, lab tech, pharmacist, ER/ambulance, facility admin | Registration/queue, scheduling, encounters/SOAP, CPOE, results, pharmacy/MAR, ADT/inpatient, ED, billing, worklists, pre-visit brief |
+| **Ops** (`(ops)`) | Tenant/facility admin, platform ops, developer | Tenant onboarding, users/roles, verification, facilities, interop connections & DLQ, device fleet, analytics, audit, SMART app registry, FHIR conformance dashboard |
+
+**Non-goals (locked):** no custom FHIR server (Medplum is the system of record); no Electron
+desktop app (PWA covers desktop); no per-vendor code forks; no PHI in the control DB, queue
+payloads, logs or analytics; no invented codes/codesystems (bind exactly as NP Core IG
+v1.0.0: ICD-11 conditions, SNOMED CT procedures/referrals/vaccines, LOINC labs/observations/
+reports, Nepal Drug medications; all non-NP codes via `ConceptMap`).
+
+### 11.2 Locked architecture decisions
+
+| Topic | Decision | Why |
+|---|---|---|
+| Tenancy | **One Medplum Project per legal care organization** (clinic, hospital, network). Facilities/departments = Organization/Location inside it. **PHR = one Medplum Project per region/deployment.** Control plane (`platform` DB) stores tenant metadata/links only — no PHI. | Project is Medplum's hard auth/data boundary; facility hierarchy avoids project sprawl; PHR spans organizations without weakening isolation |
+| Platform service | **`services/platform`**: one Fastify + TypeScript modular monolith (`tenancy`, `gateway`, `interop`, `devices`, `directory`, `emergency`, `sync`) and a BullMQ worker from the same image (`services/platform-worker` command). Postgres schema `platform` (Drizzle migrations) + Valkey queues/cache. | One deployable, clear module seams; heavy connectors need real Node (not vmcontext bots); scale workers independently |
+| FHIR front door | Gateway exposes **`/fhir/R4` per tenant** (subdomain or tenant path) and proxies to that tenant's Medplum project. It validates auth/SMART scopes, evaluates consent/care-team ABAC + break-glass, injects nothing undocumented, returns standard `OperationOutcome`, and ensures an `AuditEvent` per access. | Single standards-compliant policy enforcement point; fixes the §10a-30 care-team/Consent leak; external vendors/SMART apps get one stable base URL |
+| Authorization server | Medplum OAuth2/SMART per project stays the token issuer; gateway validates and forwards the user's token. PHR has its own project login; connecting a hospital uses OAuth2 (same project → account link, external vendor → SMART patient access token). Keycloak/SAML federation is an optional module only when a hospital requires LDAP/SAML SSO. | No second auth server now; keeps Medplum audit identity; SSO added only on demand |
+| National baseline | **NP Core IG v1.0.0 is mandatory** for all tenants and PHR data exchanged in Nepal. Every produced resource carries its NP Core `meta.profile`; CapabilityStatements `instantiates` the NP Core actor CS; validation against NP Core (in addition to base R4) happens in the gateway/ingest path. Our custom profiles only layer constraints on top of NP Core, never replace it. | National interoperability directive (MoHFS); venders/HMIS can consume us without custom mapping |
+| Interop | **FHIR-first adapter framework**: generic FHIR R4 client (patient/backend SMART), Bulk Data `$export`, HL7 v2 MLLP (ADT/SIU/ORM/ORU/MDM), C-CDA, CSV/PDF, DICOMweb links, webhooks/subscriptions, IPS. All inbound/outbound clinical resources are mapped to and validated against NP Core profiles. Terminology adapter (`TX_SERVER_URL`, e.g. Ontoserver/Snowstorm) with cached `$expand`/`$translate` and local fallback for the NP Core CodeSystems/ValueSets. | Covers modern vendors via standard APIs and legacy hospital systems via adapters while staying NP Core conformant |
+| Device data | Mobile normalizes HealthKit/Health Connect/BLE/manual readings into NP Core-profiled FHIR `Observation` transaction `Bundle`s → platform `/devices/ingest` (device token) → validate against NP Core, unit/timezone normalize, dedup, `Provenance`, store in PHR project; explicit consent pushes/shares with a tenant. Offline outbox in `expo-sqlite`. | Device-friendly edge, one canonical national FHIR model, no duplicate vitals |
+| Cross-tenant sharing | Explicit `Consent` grant; connector pushes normalized resources with `Provenance` + source identifier into the tenant project; gateway enforces revocation (deny further reads of resources tagged with the revoked grant) and break-glass. | FHIR references cannot cross projects; clinical records remain immutable with clear provenance |
+| Apps | **One Expo SDK 58 app** (`apps/clinical_app`) with role route groups `(phr)`, `(emr)`, `(ops)` and surface shells; PHR native iOS/Android + web PWA; EMR/Ops responsive web (desktop-first) + tablet PWA. No separate native desktop app. | Reuses existing code/kit; device APIs need native PHR; desktop EMR works best as PWA; split into `apps/phr`/`apps/emr`/`apps/ops` later only if scale demands |
+| Design | `designs/…/*.dc.html` is canonical v2 reference: blue `#004AC6` accent, slate neutrals, dense EMR sidebar, consumer PHR bento, dark-sidebar Ops. Shared spacing/radius/status tokens; per-surface accent/density; WCAG 2.2 AA, keyboard-first EMR, 390/768/1280 breakpoints. | Intuitive per audience without splitting the codebase |
+| Emergency | PHR offline emergency card + one-tap SOS (`ServiceRequest`/`CommunicationRequest` → dispatch `Task`), geo directory read-model of `Location`/`HealthcareService`, ER pre-arrival IPS bundle, break-glass access audited + patient notified. | Real emergency flow with consent/safety guardrails |
+| Data residency | One self-contained regional stack (Nepal primary): Postgres, Valkey, Medplum, platform, web. External connectors are outbound-only. | Nepal data-residency expectation; no shared cross-region PHI store |
+
+### 11.2.1 NP Core IG v1.0.0 — binding national conformance
+
+Source of truth: **Nepal Core FHIR Implementation Guide (NP Core IG) v1.0.0**, published by
+MoHFS, active 2026-10-14 — canonical
+`http://fhir.digitalhealth.gov.np/core/ImplementationGuide/np.core`, FHIR R4 4.0.1
+(R4B-compatible), Simplifier package `np.core#1.0.0` with R4/R4B packages (dependencies:
+`hl7.fhir.uv.extensions.r4`, `hl7.terminology.r4`). Import the official published artifacts
+(StructureDefinitions, extensions, NamingSystems, CodeSystems, ValueSets, ActorDefinitions,
+CapabilityStatements); never re-author them by hand. NP Core's own scope excludes SMART on
+FHIR/OAuth2, full national drug coding and HMIS aggregate reporting — our gateway/OAuth and
+interop layers are additional platform capabilities, not replacements for NP Core.
+
+**Actors and conformance claims**
+
+- We declare all three NP Core actors where applicable: **Server** (each tenant Medplum
+  project and the PHR project, via the gateway), **Creator** (EMR, PHR, bots, ingest), and
+  **Consumer** (PHR, analytics, Ops).
+- Each exposed `CapabilityStatement` SHALL `instantiates` the matching NP Core actor
+  CapabilityStatement (`np-core-server-capabilitystatement`, `-creator-`, `-consumer-`) and
+  declare `rest.resource.supportedProfile`. A Server SHALL support all NP Core profiles.
+- Every resource claiming conformance SHALL carry its canonical in `meta.profile`, e.g.
+  `http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-patient`.
+- Validate against base R4 **and** NP Core on every write/exchange. Handle Must Support with
+  the obligation tiers (Required / Recommended / Populate-if-known / Optional: Creator
+  `SHALL:able-to-populate` / `SHALL:populate-if-known` / `SHOULD` / `MAY`; Consumer and
+  Server `SHALL:handle`). Omit unavailable MS elements or use Data Absent Reason where
+  clinically required; narrative is recommended.
+
+**Profiles to implement (all NP Core profiles)**
+
+| Domain | NP Core profiles | Our use |
+|---|---|---|
+| Administrative | `NPCorePatient`, `NPCorePractitioner`, `NPCorePractitionerRole`, `NPCoreOrganization`, `NPCoreHealthFacility`, `NPCoreLocation`, `NPCoreHealthcareService`, `NPCoreRelatedPerson`, `NPCoreAddress` | Registration/MPI, workforce, facilities/wards, caregiver proxy, directory, addresses |
+| Encounters | `NPCoreEncounter`, `NPCoreCondition`, `NPCoreProcedure` | Encounters/ADT, problem list, procedures |
+| Observations & diagnostics | `NPCoreObservation`, `NPCoreBloodPressureObservation`, `NPCoreBodyWeightObservation`, `NPCoreBodyHeightObservation`, `NPCoreOxygenSaturationObservation`, `NPCoreBodyTemperatureObservation`, `NPCoreHeartRateObservation`, `NPCoreVitalSignsPanel`, `NPCoreLabResultObservation`, `NPCoreLabPanelObservation`, `NPCoreLabReport`, `NPCoreRadiologyReport`, `NPCoreSpecimen`, `NPCoreDevice` | Vitals/devices, lab/radiology orders-results, specimen tracking |
+| Medications | `NPCoreMedication`, `NPCoreMedicationRequest`, `NPCoreMedicationDispense`, `NPCoreMedicationAdministration`, `NPCoreMedicationStatement` | Prescribing, dispensing, MAR, medication history |
+| Immunization | `NPCoreImmunization` | EPI/routine immunization; `lotNumber`, `primarySource`, `protocolApplied.doseNumberPositiveInt` MS |
+| Referrals & requests | `NPCoreServiceRequest`, `NPCoreReferralRequest` | Lab/imaging orders, referrals (fixed SNOMED `3457005`, intent `directive`, performer = `NPCoreHealthFacility`) |
+| Allergy | `NPCoreAllergyIntolerance` | Allergy list, interaction checks |
+| Documents | `NPCoreClinicalDocumentReference` | Discharge summaries, referral letters, operative notes, uploaded documents; `type` extensible to `ClinicalDocumentTypeVS` |
+
+**Identifiers (exact systems/slices; `value` validated per IG)**
+
+| Holder | Slice / requirement | System URI (and type code) |
+|---|---|---|
+| Patient | `identifier[healthId]` — **1..1 mandatory** | `http://fhir.digitalhealth.gov.np/core/NamingSystem/nepal-health-id`; type `health-id` from `.../CodeSystem/np-core-identifier-type` |
+| Patient | `identifier[nationalId]` — 0..1 recommended | `http://donidcr.gov.np`; type `NI` |
+| Patient | `identifier[citizenshipNumber]` | `http://moha.gov.np`; type `citizenship-number` |
+| Patient | `identifier[healthInsuranceId]` | `http://hib.gov.np`; type `health-insurance-id` |
+| Patient | `identifier[passportNumber]` | `http://nepalpassport.gov.np`; type `PPN` |
+| Patient | `identifier[ssfNumber]` | `http://ssf.gov.np`; type `ssf-number` |
+| Practitioner | `np-prac-1`: at least one of `identifier[nhwr]` / `[nmc]` / `[nnc]` / `[namc]` / `[nhpc]` / `[npc]` | `http://nhwr.digitalhealth.gov.np` (NPI), `http://nmc.org.np`, `http://nnc.org.np`, `http://namc.org.np`, `http://nhpc.org.np`, `http://nepalpharmacycouncil.org.np` |
+| Health facility | `NPCoreHealthFacility` `identifier[nhfrCode]` — **required** | `http://nhfr.digitalhealth.gov.np`; type `FI`; registered facilities SHALL use `NPCoreHealthFacility`, not base Organization |
+| Encounter | `np-enc-1`: at least one identifier namespaced to the assigning facility | `http://nhfr.digitalhealth.gov.np/{nhfrCode}` |
+| RelatedPerson | Citizenship / insurance / passport / SSF slices | Same NamingSystems as above |
+
+Registration rule: a patient draft without a verified Nepal Health ID is stored locally
+**without** `meta.profile` and blocked from NP Core exchange until the health ID is
+captured/verified; emergency registration queues lookup/assignment rather than inventing a
+value. Facility `type` slices: `organizationType` fixed `prov`, plus `facilityAuthority`,
+`authorityLevel` (`federal|provincial|local`), `ownership`, `facilityType` bound to the NP
+Core ValueSets. Practitioner council verification must accept all six identifier families.
+
+**Extensions, dates and invariants**
+
+- `NPCoreAddress`: `country` 1..1 bound to ISO 3166-1 alpha-2 (`NP` for Nepal); coded
+  `province` (7) / `district` (77) / `localLevel` (753) extensions paired with
+  `state` / `district` / `city` from `NepalAdministrativeLocation`; invariant `np-addr-1`
+  forbids these three extensions unless `country = "NP"`; optional `geolocation`.
+- Optional `NPCoreCasteEthnicity` (`NepalCasteEthnicityVS`, broad groupings): sensitive
+  special-category data — collect only with lawful basis, self-identified, restricted
+  access + audit, never required for conformance.
+- **Calendar:** all FHIR dates/times SHALL be Gregorian (AD). Capture in Bikram Sambat is
+  converted before exchange; original BS preserved only when genuinely captured via
+  `http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-bikram-sambat-date`
+  (`valueString`, precision-matched `YYYY`/`YYYY-MM`/`YYYY-MM-DD`), on date/dateTime
+  elements (not `instant`); on Encounter `period.start`/`period.end` attach to each dateTime
+  individually, BS date corresponding to the Asia/Kathmandu local date. Never store BS
+  years in Gregorian fields; UI shows BS and/or AD from the stored Gregorian value.
+- Invariants: `np-pat-1` (each name has family or given, or Data Absent Reason, not both;
+  single-name patients conformant), `np-prac-1`, `np-enc-1`, `np-addr-1`.
+
+**Terminology bindings (use these, not our own)**
+
+| Concept | Binding / code system |
+|---|---|
+| `Condition.code` | **required** `ICD11VS` — ICD-11 `http://id.who.int/icd/release/11/mms` (not ICD-10) |
+| `Procedure.code` | **required** `NPCoreProcedureVS` — SNOMED CT descendants of `71388002` |
+| `NPCoreReferralRequest` | `code` fixed SNOMED `3457005`; `performer` = `NPCoreHealthFacility` |
+| `Immunization.vaccineCode` | **extensible** `NPCoreVaccineVS` — SNOMED CT descendants of `787859002` (EPI vaccines) |
+| `NPCoreLabReport` | `category` lab slice fixed `LAB`; `code` extensible LOINC `report-codes` (e.g. `11502-2`, panel `58410-2`); `result` refs LabResult/LabPanel Observations; `subject`/`encounter`/`issued`/`performer` mandatory |
+| `NPCoreRadiologyReport` | `category` rad slice fixed `RAD`; `code` LOINC (e.g. `36643-5`, `24627-2`, fallback `18748-4`); `imagingStudy`, `resultsInterpreter`, `conclusion`, `presentedForm` |
+| Vital signs | `NPCoreVitalSignsPanel` fixes LOINC `85353-1` and `hasMember` 1..*; specific BP/weight/height/HR/SpO2/temperature profiles; `NPCoreBodyHeightObservation` fixes `8302-2` (cm or `[in_i]`), `NPCoreHeartRateObservation` fixes `8867-4` (`/min`) |
+| Medications | `NepalDrugVS` preferred binding (`http://fhir.digitalhealth.gov.np/core/CodeSystem/nepal-drug`, interim DDA placeholder — authoritative national coding out of scope in v1.0.0); other systems (e.g. SNOMED) allowed where no suitable concept; `MedicationRequest.medicationReference` restricted to `NPCoreMedication` |
+| Nepal-local CodeSystems | FacilityAuthority, FacilityAuthorityLevel, FacilityOwnership, HealthFacilityType, NepalAdministrativeLocation, NepalCasteEthnicity, NepalDrug, NPCoreIdentifierTypeCS; ValueSets listed on the IG terminology page incl. ClinicalDocumentTypeVS, ICD11VS, NPCoreProcedureVS, NPCoreVaccineVS, NepalDrugVS |
+| Legacy local codes | `urn:clinical-curator:imaging` / ambulance service codes are replaced or mapped via `ConceptMap` to NP Core/SNOMED bindings during Phase 6; never emitted where NP Core requires a binding |
+
+```text
+                    ┌─────────────── Expo app (PHR · EMR · Ops) ───────────────┐
+                    │  PHR (native + PWA)   EMR (web PWA, tablet)   Ops (web) │
+                    └───────────────┬──────────────────────────────┬────────────┘
+                                    │ OAuth2 / SMART tokens        │ Ops API
+                          ┌─────────▼──────────┐        ┌──────────▼───────────┐
+                          │  services/platform │◄──────►│  platform DB         │
+                          │  gateway · tenancy │        │  (no PHI)            │
+                          │  interop · devices │        └──────────────────────┘
+                          │  directory · sync  │        ┌──────────────────────┐
+                          │  worker (BullMQ)   │◄──────►│  Valkey (queues/cache)│
+                          └───┬────────────┬───┘        └──────────────────────┘
+              tenant FHIR API │            │ outbound connectors (FHIR/SMART,
+                              ▼            ▼ HL7v2 MLLP, C-CDA, CSV, DICOMweb, devices)
+              ┌────────────────────────┐   ┌──────────────────────────────────────┐
+              │ Medplum Project        │   │ External vendor EHR / lab / device   │
+              │ (one per organization) │   │ cloud (any FHIR-capable or adapter)  │
+              │ FHIR R4 · AccessPolicy │   └──────────────────────────────────────┘
+              │ Bots · Subscriptions   │
+              └────────────────────────┘
+              ┌────────────────────────┐
+              │ PHR Medplum Project    │  own-compartment patient data, links,
+              │ (per region)           │  device observations, imported mirrors
+              └────────────────────────┘
+```
+
+### 11.3 Tenancy, identity and provisioning
+
+- **Tenant resolution:** `{slug}.clinicalcurator.app` / custom domain or `/t/{slug}` →
+  gateway looks up `tenant` in platform DB → project id + region + feature flags. Unknown
+  host/tenant is rejected before touching Medplum. The demo stack runs as tenant `demo`.
+- **Legal org vs facility:** one tenant = one legal care organization. Inside its Medplum
+  project: `Organization` (health system) → `Organization`/`OrganizationAffiliation`
+  (facilities) → `Location` (buildings/wards/rooms) and `HealthcareService` (services,
+  booking flags, emergency capability). Multi-facility staff use `PractitionerRole` per
+  facility; access is still narrowed by the gateway to care-team/consent.
+- **PHR identity:** one login against the PHR project. “Connect hospital” links a patient
+  to a tenant (OAuth consent) or external vendor (SMART patient access). No PHI is copied
+  into the platform DB; connector links store only opaque references + encrypted tokens.
+- **Platform DB tables (no PHI):** `tenant`, `tenant_domain`, `tenant_client`,
+  `tenant_feature`, `connection` (type/endpoint/credential_ref/mapping/cursor/status),
+  `phr_link` (patient ref ↔ source, scopes, grant ref, sync cursor), `device_enrollment`,
+  `directory_index` (public facility/service/geo data synced from FHIR),
+  `job_run`/`dlq`, `oauth_client` (SMART apps), `audit_index` (references only, not PHI).
+- **Provisioning:** `pnpm --filter platform provision-tenant` (and an Ops UI wizard) is
+  idempotent: create Project + features → AccessPolicies → ClientApplications (web/mobile/
+  backend) → terminology/conformance profiles → tenant admin invite → default facility →
+  webhooks/connectors → seed demo data only when requested. Re-running never duplicates.
+  Deactivation suspends client apps; deletion follows retention/legal-hold policy.
+- **Isolation tests (CI gate):** token from tenant A must receive 403/404 for every read,
+  search, history and `$export` against tenant B; PHR patient token must never read another
+  patient's compartment; platform DB must contain no clinical resource content.
+
+### 11.4 Interoperability engine — connect any vendor
+
+`services/platform/interop` is a connector host: config in platform DB, secrets encrypted
+(envelope/AES-GCM via `SECRETS_KEY` or Docker secret), per-connection BullMQ schedules,
+idempotency keys, retry/backoff, dead-letter queue with replay in Ops.
+
+| Connector | Direction | Standard / transport | Mapping to FHIR |
+|---|---|---|---|
+| **FHIR R4 patient access (PHR)** | pull/push | SMART App Launch (`/.well-known/smart-configuration`, OAuth2 auth code + PKCE, `offline_access`), `Patient/$everything` and/or per-resource search with `_lastUpdated` / `_since`; webhook `Subscription` if offered | Mirror resources into PHR project: subject = PHR Patient, keep source `identifier`, `Provenance` (agent = source org, activity = import), `meta.tag` = source; dedup by source id/hash |
+| **FHIR R4 backend services** | both | OAuth2 client credentials / SMART backend services; system/group scopes | Direct FHIR transaction; provider drives sync from tenant |
+| **Bulk Data** | both | `$export` (system/group/patient) → NDJSON → async job | Import/export through worker; PHI stays inside region |
+| **HL7 v2 MLLP** | both | ADT^A01/A04/A08, SIU^S12–S26, ORM^O01, ORU^R01, MDM^T02; ACK/NAK, retries | ADT → Patient/Encounter/Location/Organization; SIU → Appointment/Slot/Schedule; ORM → ServiceRequest; ORU → DiagnosticReport/Observation/Specimen; MDM → DocumentReference/Binary |
+| **C-CDA** | both | XML documents (CDA R2) | Patient/Condition/Medication*/AllergyIntolerance/Immunization/Observation/Procedure/DocumentReference |
+| **CSV / PDF lab & records** | inbound | Admin upload + parser; optional OCR/AI extraction | Rows → Observation/DiagnosticReport; PDF → Binary + DocumentReference; AI outputs are drafts with human confirmation |
+| **DICOMweb / image links** | links | `ImagingStudy` + `DocumentReference` with endpoint URLs; not a PACS replacement | Store studies/references, no pixel storage unless needed |
+| **Outbound FHIR / webhooks** | both | Tenant FHIR API via gateway, `Subscription` rest-hook with HMAC signing, IPS `Composition`/`$document` | External apps/vendors subscribe to changes; delivery logs in Ops |
+| **Terminology** | both | `$lookup`, `$expand`, `$translate`, `$validate-code` against configured tx server + NP Core ValueSets/CodeSystems (ICD-11, SNOMED CT, LOINC, Nepal Drug, Nepal-local systems) | UI pickers and ingestion validation; vendor/legacy codes (RxNorm/CVX/local) mapped via `ConceptMap` to NP Core-bound concepts; source codes kept in `coding` only where binding strength permits |
+
+**NP Core gate on every connector:** imported or exported clinical resources SHALL validate
+against the NP Core StructureDefinitions (with `meta.profile` set); required bindings that
+cannot be translated are quarantined with an `OperationOutcome`/DLQ entry, never written as
+`NPCore*`-profiled resources. Identifiers are normalized to the NP Core NamingSystem URIs
+(health ID mandatory for `NPCorePatient` exchange; NHFR code for facilities; council/NHWR
+for practitioners; encounter identifier under the facility NHFR namespace). Dates captured
+in Bikram Sambat are converted to Gregorian with the `np-core-bikram-sambat-date` extension.
+
+**PHR “Connect your hospital” flow:** search organization → discovery → redirect login →
+consent scopes → pick patient → backfill sync → review imported records (source badges,
+conflicts highlighted) → incremental sync → unlink/revoke. If a vendor does not expose any
+standard API, fall back to C-CDA/PDF upload or a configured HL7 feed — there is no magic
+connector; Ops publishes the compatibility matrix and “request a connector” flow.
+
+**Connector acceptance:** a simulated external vendor FHIR server (HAPI test container or
+mock in Docker) plus HL7v2/C-CDA fixtures run in CI; every connector must prove idempotent
+re-sync, cursor resume, dead-letter replay and tenant isolation.
+
+### 11.5 Device vitals & personal health data
+
+| Source | Capture | Notes |
+|---|---|---|
+| Smartphone | Manual vitals, HealthKit (iOS), Health Connect (Android) | Native modules via Expo config plugins; dev build/EAS required |
+| Wearables | Watches via HealthKit/Health Connect | Steps, HR, SpO2, sleep, ECG where exposed; map only validated metrics |
+| Medical equipment | BLE GATT profiles (BP `0x1810`, HR `0x180D`, thermometer `0x1809`, pulse oximeter `0x1822`, glucose `0x1808`, weight scale `0x181D`), IEEE 11073 where applicable | Device pairing + enrollment screen; raw payloads never leave device unnormalized |
+| Vendor device clouds | Connection adapter (FHIR/device API) | Through interop framework; per-vendor mapping |
+| Labs/records | Imported `Observation`/`DiagnosticReport` | Read-only mirrors with provenance |
+
+**Canonical mapping (NP Core profiles + LOINC/UCUM):** each reading is written to its NP
+Core profile with the profile canonical in `meta.profile` — BP `NPCoreBloodPressureObservation`,
+heart rate `NPCoreHeartRateObservation` (LOINC `8867-4`, `/min`), SpO2
+`NPCoreOxygenSaturationObservation`, temperature `NPCoreBodyTemperatureObservation`, weight
+`NPCoreBodyWeightObservation`, height `NPCoreBodyHeightObservation` (LOINC `8302-2`, cm or
+`[in_i]`), grouped by `NPCoreVitalSignsPanel` (LOINC `85353-1`, `hasMember` 1..*; vital
+signs NP Core does not yet profile, e.g. respiratory rate/BMI, use base FHIR vital-signs
+profiles as the IG allows). Blood glucose and other lab analytes use
+`NPCoreLabResultObservation`/`NPCoreLabPanelObservation` inside `NPCoreLabReport`, not vital
+signs. Device metadata uses `NPCoreDevice` (patient/owner/location constrained); every
+reading carries `status=final`, category per profile, `subject=NPCorePatient`,
+`effectiveDateTime` with Asia/Kathmandu offset, `valueQuantity` in UCUM, `device` reference,
+`performer=[Patient, Device]`, `identifier` (device id + reading timestamp) for idempotent
+conditional create, and `Provenance`. Panels use `component`/`hasMember`, never invented
+flat codes; NP Core constraints override any base-profile defaults. Range sanity checks +
+unit normalization happen server-side; anomalies flagged for review, not silently dropped.
+The NP Core StructureDefinitions are the source of truth for fixed codes/cardinalities —
+verify against the imported package, do not hard-code from memory.
+
+**Ingest pipeline:** device/app → `POST /devices/ingest` (device enrollment token, per-device
+scopes) → validate → dedup → store in PHR project → queue share push for active consents →
+return per-entry `OperationOutcome`. Offline: `expo-sqlite` outbox with retry/backoff and
+`If-Match` conflict rules. Sharing: per-category/per-observation `Consent` grant to a
+practitioner/tenant; EMR shows device badge + provenance; revocation enforced by gateway.
+
+### 11.6 Scheduling, emergency, labs, telemedicine
+
+- **Scheduling/booking:** `HealthcareService` + `PractitionerRole` + `Schedule` + `Slot` +
+  `Appointment`/`AppointmentResponse`, atomic booking via `book-slot`-style transaction
+  (If-Match) in each tenant. Gateway/directory aggregates **public bookable services across
+  connected tenants** and external FHIR scheduling endpoints; PHR searches by specialty/
+  location/date/telehealth, books, pays via existing Khalti/eSewa bots (PaymentNotice/
+  PaymentReconciliation), reschedules (book new + cancel old), waitlist (`Communication`),
+  reminders and cancellation notices via `Communication` + `notify` bot. External vendors
+  that support FHIR scheduling use their `Slot`/`Appointment`; others get a deep link and
+  are marked "call to book".
+- **Emergency:** offline emergency card (health ID, allergies, meds, conditions, contacts)
+  + one-tap SOS with location → `NPCoreServiceRequest`/`NPCoreProcedure` with SNOMED codes
+  from `NPCoreProcedureVS` (legacy local service codes mapped via `ConceptMap`) /
+  `CommunicationRequest` → `Task` to dispatch console; nearest facilities from
+  `directory_index` (`NPCoreHealthFacility`/`NPCoreLocation`/`NPCoreHealthcareService`
+  synced, geo via `Location.position`/geolocation extension); live status via
+  `Subscription`. ER pre-arrival summary = IPS `Composition`/`$document` using NP Core
+  profiles. Break-glass: ER clinician requests time-boxed access with reason → gateway
+  grants scoped read, writes `AuditEvent`, notifies patient/facility admin, auto-expires.
+- **Labs/diagnostics loop:** order (`NPCoreServiceRequest`) → outbound ORM/FHIR → specimen/
+  report inbound (ORU/FHIR) → `NPCoreSpecimen` + `NPCoreLabReport` (category `lab`)
+  referencing `NPCoreLabResultObservation`/`NPCoreLabPanelObservation`, or
+  `NPCoreRadiologyReport` (category `rad`, `ImagingStudy` link) → clinician review/release
+  → PHR receives via link/import. PDF upload → `NPCoreClinicalDocumentReference` +
+  `Binary`, optional extraction draft with confirmation. Imaging → `ImagingStudy`
+  links/DICOMweb.
+- **Telemedicine:** `Encounter.class=VR`; scheduling already supports virtual slots; add
+  external video provider (LiveKit/Jitsi/Daily) behind a `VirtualVisit` interface with
+  room tokens issued server-side; no PHI in URLs.
+
+### 11.7 EMR feature completion (clinics & hospitals)
+
+| Module | FHIR resources (NP Core profiles) | Scope |
+|---|---|---|
+| Registration & MPI | `NPCorePatient`, `NPCoreRelatedPerson`, `NPCoreHealthFacility`, `Coverage`, `Consent` | Search/dedupe (`Patient/$match`), mandatory Nepal Health ID + national ID/insurance/passport/SSF identifiers, family/caregiver proxy, facility NHFR code, verification |
+| Appointments & queue | Schedule, Slot, Appointment, AppointmentResponse, `Communication` | OPD/IPD/telehealth scheduling, check-in queue, waitlist, no-shows, calendar view |
+| Clinical chart & notes | `NPCoreEncounter`, `Composition`, `NPCoreClinicalDocumentReference`, `Provenance`, `NPCoreCondition` (ICD-11), `NPCoreObservation`, `NPCoreAllergyIntolerance`, `NPCoreImmunization`, `NPCoreProcedure` (SNOMED), FamilyMemberHistory, `NPCoreMedicationStatement` | Problem list, history, SOAP with evidence links, sign/lock + addendum, versioning, attachments, encounter identifier under facility NHFR namespace |
+| CPOE & orders | `NPCoreServiceRequest`, `NPCoreReferralRequest` (SNOMED `3457005`), `NPCoreMedicationRequest`, `NPCoreMedicationDispense`, ServiceRequest | Labs, imaging, meds, referrals, bundles/sets, order sets, cancellation, results inbox |
+| Pharmacy / MAR | `NPCoreMedicationRequest`, `NPCoreMedicationDispense`, `NPCoreMedicationAdministration`, `NPCoreMedication`, `NPCoreMedicationStatement` | Dispense, stock link, administration record, interactions/allergy checks (labelled heuristics), Nepal Drug preferred + ConceptMap |
+| ADT / inpatient | `NPCoreEncounter`, `NPCoreLocation`, CareTeam, Task | Admission/transfer/discharge, ward/bed board, handover, nursing tasks, length of stay |
+| Emergency | `NPCoreEncounter`, `NPCoreServiceRequest`, `NPCoreProcedure`, Task, `NPCoreLocation`, `NPCoreHealthFacility`, Composition | Triage, ED board, ambulance dispatch, pre-arrival summary, break-glass |
+| Billing & insurance | Coverage, Claim, ClaimResponse, PaymentNotice, PaymentReconciliation, Invoice | Claims/insurance (Nepal HIB/local insurers), self-pay, payments, receipts; HIB identifier on Patient |
+| Labs & radiology | `NPCoreServiceRequest`, `NPCoreSpecimen`, `NPCoreLabReport`, `NPCoreLabResultObservation`, `NPCoreLabPanelObservation`, `NPCoreRadiologyReport`, `NPCoreObservation`, `ImagingStudy`, `NPCoreClinicalDocumentReference` | Order → results worklists, release gating, external lab connectors, LOINC reports |
+| Programs & public health | `NPCoreCarePlan`-compatible CarePlan, Goal, `NPCoreObservation`, `NPCoreImmunization`, Questionnaire/QuestionnaireResponse | NCD tracking, EPI/MCH schedules (SNOMED vaccine VS), screening programs, reports |
+| Analytics & ops | MeasureReport, AuditEvent, Task, Communication | Dashboards, audit, verification queues, operational reports (no PHI in platform DB) |
+
+Nepal specifics (NP Core): mandatory Health ID (`NPCorePatient`); NHFR code on every
+`NPCoreHealthFacility`; all six practitioner registries (NHWR, NMC, NNC, NAMC, NHPC, NPC)
+with `np-prac-1`; federal address extensions (`NepalProvinceVS` 7 / `NepalDistrictVS` 77 /
+`NepalLocalLevelVS` 753, country `NP`); optional sensitive caste/ethnicity extension with
+lawful-basis controls; `BikramSambatDate` extension with Gregorian values of record;
+ICD-11 conditions, SNOMED procedures/referrals/vaccines, LOINC labs/observations, Nepal Drug
+interim medication coding; Nepali/English UI, AD/BS display, low-bandwidth/offline-first
+states, SMS/IVR fallback.
+
+### 11.8 Security, consent, compliance
+
+- **Authn:** Medplum OAuth2/SMART per tenant; short-lived access tokens + refresh; MFA/
+  passkeys for staff; PHR device/session management; optional Keycloak federation for
+  hospital SSO.
+- **Authz layers:** (1) Medplum AccessPolicy baseline (compartment/role), (2) gateway ABAC:
+  care-team membership, active `Consent` (purpose/period/categories/actors), `RelatedPerson`
+  proxy, SMART scopes, tenant + facility scoping, break-glass grants, (3) bot service
+  identity least privilege. Practitioner is **not** project-wide; unscoped searches are
+  rewritten/denied unless the actor has a relationship. Denials are `403`/`404`
+  `OperationOutcome` without leaking existence.
+- **Audit:** gateway and bots write `AuditEvent` (who/what/when/where/purpose/outcome,
+  entity references); break-glass and consent changes raise alerts (`Communication`/
+  notification) and appear in Ops audit search. Never log PHI or tokens.
+- **NP Core safeguards:** special-category data — optional `NPCoreCasteEthnicity` only
+  with a lawful basis, self-identified capture, field-level access control and audit;
+  strict Health ID/managed identifiers and facility namespacing; Gregorian dates of record
+  with validated BS conversion; all exchanged resources validated against the official
+  NP Core package; expose `CapabilityStatement` conformance honestly (only claim profiles
+  actually supported).
+- **Data protection:** TLS everywhere, disk encryption, secrets manager/env+encrypted
+  credential store, tenant-scoped service accounts, least-privilege DB roles, rate limits,
+  request size caps, CORS allowlist, dependency/security scanning, backups + tested restore,
+  retention/legal hold, documented DPIA and Nepal Privacy Act 2075 alignment. Security
+  review + penetration test gate before pilot.
+
+### 11.9 App surfaces, navigation and design
+
+| Surface | Stack / build | Primary devices | Layout | Phase |
+|---|---|---|---|---|
+| PHR | Expo universal; iOS/Android native + web PWA | Phone first, web secondary | Bottom tabs: Home, Records, Connect, Services, Emergency; blue consumer bento, large type, offline cards | 9–11 |
+| EMR | Same Expo app, web export primarily + tablet | Desktop browser, tablet | Dense sidebar workspace: Worklist, Schedule, Patients, Encounters, Orders, Results, Inbox; patient context bar; keyboard shortcuts; print/report | 10–13 |
+| Ops | Same Expo app, web export | Desktop | Dark sidebar: Overview, Tenants, Users, Verification, Facilities, Interop, Devices, Audit, Analytics, Conformance | 7–9 |
+| Dispatch / ER board | EMR/Ops route (tablet/web) | Tablet + desktop | Live `Task`/`ServiceRequest`/`Location` board, subscriptions | 11 |
+| Kiosk / check-in | Web route (later) | Tablet | Patient check-in / queue ticket | 13 |
+
+- **No separate desktop app**; installable PWA covers desktops. PHR is the only build that
+  requires native device permissions (HealthKit/Health Connect/BLE/notifications/background
+  sync); EMR/Ops can ship as web first, tablet build only if offline ward use requires it.
+- **Route structure now:** split `src/app/(app)` into `(phr)`, `(emr)`, `(ops)` groups with
+  role guard + shared `ui/`, `theme/`, `fhir/`. Keep the existing screens and move them in
+  place; no big-bang rewrite.
+- **Design changes:** update tokens to surface-scoped accent (`#004AC6` blue, slate
+  neutrals, status colors kept semantic, dark-surface for AI/AI-draft only); EMR gets dense
+  tables, sticky patient header, command palette, explicit dirty/signed states, confirm on
+  irreversible clinical actions, no color-only status; PHR gets plain-language FHIR labels,
+  source badges, progressive disclosure, one primary action per card. Accessibility:
+  WCAG 2.2 AA, visible focus, 44px targets, screen-reader labels, reduced motion, i18n
+  (`ne`/`en`) with ICU messages and date/BS display.
+
+### 11.10 Target repo layout
+
+```text
+apps/clinical_app/          one Expo app: src/app/(phr|emr|ops), features, fhir, ui, theme
+services/platform/          Fastify modular monolith (gateway, tenancy, interop, devices,
+                            directory, emergency, sync) + worker command + Drizzle migrations
+medplum/                    setup, bots, access-policies, seed, profiles/ (v2 conformance),
+                            terminology/ (ValueSets, ConceptMaps, sample systems)
+docker-compose.yml          postgres, valkey, medplum-server/app, platform, platform-worker,
+                            setup, web, caddy; optional profiles: inferno, fake-vendor
+```
+
+### 11.11 Phases — checklist (v2)
+
+Legend: ⬜ todo · 🟡 partial · ✅ done. Every phase ends with `make check`, stack rebuild,
+feature demo at 390px/1280px, README tick, commit.
+
+#### Phase 6 — NP Core IG v1.0.0 conformance & terminology (before platform split)
+- ✅ T6.1 Import the official **NP Core IG v1.0.0** package (`np.core#1.0.0`, R4; plus
+  dependencies `hl7.fhir.uv.extensions.r4`, `hl7.terminology.r4`) into
+  `medplum/profiles/np-core/` — no hand-authored copies. Load StructureDefinitions,
+  extensions, NamingSystems, CodeSystems, ValueSets and CapabilityStatements in setup;
+  pin the package version. (Setup normalizes slice patterns in memory for Medplum's
+  validator and imports 55 SDs, 9 CSs, 15 VSs, 13 NamingSystems, 3 CapabilityStatements;
+  verified live with `make reset`.)
+- 🟡 T6.2 Actor & validation conformance: official StructureDefinitions are loaded and
+  Medplum validates NP Core-profiled resources on write; seeds (151 resources/108 profile
+  claims) validated live. Remaining: publish tenant CapabilityStatements that `instantiates`
+  NP Core actor CS + `supportedProfile`; ensure all app write paths carry `meta.profile`.
+- 🟡 T6.3 Terminology: NP Core local CodeSystems/ValueSets loaded; seeds and forms use
+  ICD-11 `Condition.code`, SNOMED procedures/vaccines, LOINC labs/reports, and Nepal Drug
+  for metformin/amlodipine/salbutamol; imaging orders moved to SNOMED. Remaining:
+  ConceptMaps for ambulance/local code, SNOMED/LOINC licensing record, `$expand`/
+  `$validate-code` pickers.
+- 🟡 T6.4 Identifiers, extensions & dates: Patient Health ID 1..1, council identifiers
+  (NMC/NNC/NAMC/NHPC/NPC/NHWR selector), NHFR facility identifier + 5 type slices,
+  Encounter NHFR-namespaced identifier, address country `NP` in seeds and forms.
+  Remaining: coded province/district/localLevel address pickers, BS date extension +
+  converter tests, optional caste/ethnicity safeguards UI.
+- 🟡 T6.5 Conformance report: offline seed checker (`np-core-check.ts`), live Medplum
+  validation, setup-written `/config/np-core-conformance.json`, platform
+  `/api/conformance`, and Ops **NP Core conformance** dashboard implemented (verified live
+  200 JSON report); remaining: HL7 FHIR validator fixture suite per profile/invariant,
+  SMART metadata/$everything/$export automated checks.
+- ⬜ T6.6 Fix known gaps: pagination defaults, `If-Match` verification, unverified
+  subscriptions/bots list from §10a (mark verified or fix).
+
+#### Phase 7 — Platform spine & multi-tenancy
+- 🟡 T7.1 `services/platform` created: Fastify + Postgres modular service (`tenancy`,
+  `gateway`, `devices`, `directory`, `emergency`, `interop connections` metadata) plus
+  `platform-worker` using a Postgres job queue (not Valkey/BullMQ yet); Dockerfile,
+  compose services, `/health` + `/platform/health`, unit tests (10 passing).
+- 🟡 T7.2 Platform tables created: tenant/domain/connection/phr_link/
+  device_enrollment/directory_entry/audit_index/job; no PHI. Remaining: tenant_client/
+  feature/oauth_client tables, token/credential encryption.
+- 🟡 T7.3 Tenant registry + `provision-tenant` CLI + idempotent demo tenant bootstrap
+  from runtime config (projectId). Remaining: full per-tenant Medplum project
+  provisioning (policies/clients/invite/facility) and per-domain runtime config.
+- ✅ T7.4 Gateway tenant routing + Caddy: `/fhir/R4/*`, `/t/:slug/fhir/R4/*`, `/api/*`,
+  `/devices/*`, `/t/*`, `/platform/*` plus Medplum auth/OAuth/storage proxy; directory
+  sync verified with admin token (22 entries); device-enroll/enrollments/ingest validation
+  + emergency SOS + gateway + admin-protected interop connections tested live; Ops
+  Interop & connectors screen and PHR Connected devices screen added.
+- 🟡 T7.5 App surfaces split and branded: PHR / EMR / Ops role shells with dedicated
+  navigation, plus a module hub; new EMR screens: front-desk Queue, Results inbox with
+  release-to-patient Communication, Ward & ADT admit/discharge, Emergency dispatch board;
+  PHR Hospitals screen reads platform directory. Remaining: separate installable app
+  packages/workspaces, tenant-branded login, Ops tenant switcher/create-tenant UI.
+- 🟡 T7.6 Unit tests for device bundle validation + tenant helpers in `make check`;
+  remaining: cross-tenant isolation CI suite, no-PHI-in-platform-DB/logs assertions,
+  clean `make reset` verification automated in CI.
+
+#### Phase 8 — Authorization gateway (consent, care team, break-glass)
+- 🟡 T8.1 Gateway request pipeline: `/auth/me` login-details introspection, actor/profile
+  + project-admin resolution, tenant routing, FHIR/standard `OperationOutcome` pass-through
+  and `/auth/*`, `/oauth2/*`, `/storage/*` proxying; audit decisions in
+  `platform_audit_index`. Remaining: SMART scope validation, facility checks, caching
+  hardening.
+- 🟡 T8.2 Care-team + Consent ABAC: pure decision engine computes accessible patient ids
+  from Encounter/Appointment/CareTeam + active Consent; gateway records allow/deny in
+  `audit` mode and, with `GATEWAY_POLICY_MODE=enforce`, denies out-of-scope Patient reads
+  and filters Patient search bundles; break-glass via `X-Access-Purpose: emergency` +
+  `X-Break-Glass-Reason`; 17 platform tests. Remaining: enforce for all patient-scoped
+  resource types, RelatedPerson proxy, remove §10a-30 practitioner leak at Medplum
+  AccessPolicy layer, live practitioner-mode E2E.
+- 🟡 T8.3 Break-glass: emergency purpose + reason allows Patient read with audited
+  `break-glass` outcome. Remaining: time-boxed grant, Medplum AuditEvent resource,
+  patient/admin notification, expiry, Ops audit UI, E2E.
+- 🟡 T8.4 Auth/OAuth/storage endpoints and FHIR API are exposed through the tenant-aware
+  gateway/Caddy; app still uses direct Medplum URL by default (websocket subscriptions).
+  Remaining: route app client through gateway once websocket/subscription proxy is added
+  and verify all P1–P11/C1–C10/A1–A5 flows + SMART discovery.
+
+#### Phase 9 — Interop engine & PHR external connections
+- 🟡 T9.1 Connector framework: `platform_connection` + admin-protected connections API,
+  Ops Interop & connectors screen, Postgres job queue + worker, PHR link table; remaining:
+  credential encryption, cursor/idempotency, retry/DLQ/replay, metrics.
+- 🟡 T9.2 Generic FHIR R4 connector: working vendor-agnostic `POST /api/interop/fhir/import`
+  (caller-supplied one-time token, external `Patient/$everything`, 3MB bundle attachment as
+  `DocumentReference`, PHR link + audit; verified live with 30 resources from Medplum itself).
+  Discrete mapping now copies LOINC-compatible external Observations into NP Core vitals/lab
+  profiles owned by the PHR patient (5/5 mapped live, source tag + import note; 4 mapping
+  tests). Remaining: SMART discovery + OAuth2 auth code/PKCE/refresh flow, map
+  Condition/Medication/Allergy/Immunization with ConceptMaps, dedup/Provenance, incremental
+  sync, source badges.
+- 🟡 T9.3 PHR Connect health records UX (`/connect`) implemented for token-based FHIR
+  import with result counts and one-time token handling; remaining: OAuth popup callback,
+  import review, incremental sync, unlink/revoke, simulated external FHIR test container,
+  compatibility matrix.
+- ⬜ T9.4 Inbound adapters: HL7v2 MLLP (ADT/SIU/ORM/ORU/MDM) + C-CDA + CSV/PDF upload with
+  fixtures, ACK/NAK, DLQ; outbound webhooks + Bulk Data export.
+- ⬜ T9.5 Terminology service proxy + pickers/validation in forms; ConceptMaps for external
+  vendor codes.
+
+#### Phase 10 — Devices & vitals
+- ⬜ T10.1 Device enrollment + ingest endpoint/bot: auth, validation, LOINC/UCUM mapping,
+  idempotent conditional create, `Provenance`, per-entry `OperationOutcome`, share push.
+- ⬜ T10.2 PHR native capture: HealthKit + Health Connect + BLE profiles + manual entry;
+  permissions/background sync; `expo-sqlite` outbox; dev build/EAS profile.
+- ⬜ T10.3 PHR Devices UI: sources, last sync, permissions, sync errors, revoke; EMR chart
+  device badge + provenance; sharing consent per category; sync reliability tests.
+- ⬜ T10.4 Vendor device-cloud connector (one reference device) through interop framework.
+
+#### Phase 11 — Emergency & network scheduling
+- ⬜ T11.1 Directory read-model sync (Organization/Location/HealthcareService) + geo
+  search; PHR nearby care/ER/ambulance UI.
+- ⬜ T11.2 Emergency card offline + SOS → ServiceRequest/Task → EMR/Ops dispatch board
+  with live Subscription updates; ER pre-arrival IPS summary; break-glass handoff.
+- ⬜ T11.3 Cross-tenant public scheduling search + booking orchestrator (idempotency,
+  payment via existing bots, reschedule, waitlist, reminders); external FHIR scheduling
+  connectors; telemedicine provider interface.
+
+#### Phase 12 — Labs, diagnostics & documents
+- ⬜ T12.1 Order→result loop with external lab connector (ORM/ORU fixtures), release
+  gating, results inbox, critical-result notifications.
+- ⬜ T12.2 PHR lab import/upload: FHIR mirror, PDF `DocumentReference`+`Binary`, optional
+  OCR draft with confirmation, trend charts.
+- ⬜ T12.3 ImagingStudy/DICOMweb links + document sharing; IPS export (`Composition`/
+  `$document` or documented equivalent).
+
+#### Phase 13 — EMR completion for clinics & hospitals
+- 🟡 T13.1 Registration/MPI: NP Core Patient creation requires Health ID + country NP, admin
+  patient list, chart tabs; remaining `Patient/$match` dedupe + caregiver proxy UI.
+- 🟡 T13.2 OPD queue/check-in + Ward & ADT board (admit inpatient/emergency, location
+  assignment, discharge) implemented; remaining bed inventory, transfers, handover tasks.
+- 🟡 T13.3 CPOE lab/imaging/prescription + MedicationDispense flow, Results inbox with
+  release-to-patient Communication, Pharmacy & MAR screen (dispense + administration),
+  patient chart actions for vitals/ICD-11 problem/immunization implemented; remaining
+  order sets, results detail view, full MAR scheduling.
+- 🟡 T13.4 Billing & insurance screen (coverage list, claim creation in NPR, claims list)
+  implemented; NCD program exists; remaining payments UI wiring, immunization program
+  reports, full analytics.
+- 🟡 T13.5 Role-split PHR/EMR/Ops/Practitioner surfaces with branded navigation + module
+  hub; multi-app builds from the shared codebase via `app.config.ts` + `eas.json` profiles
+  (`phr`, `emr`, `practitioner`, `ops` with distinct name/slug/scheme and role gating;
+  `EXPO_PUBLIC_APP_SURFACE` supported by Docker build arg, default `all`). Verified Expo
+  config output for PHR/EMR variants. Remaining: workspace package extraction, dense
+  desktop designs, keyboard shortcuts/command palette, accessibility audit, i18n.
+
+#### Phase 14 — Production launch
+- ⬜ T14.1 Production compose/Caddy TLS, no exposed DB/Redis, resource limits, backup +
+  tested restore, monitoring/alerting/healthchecks, log redaction audit.
+- ⬜ T14.2 Security review + penetration test, AccessPolicy/gateway matrix, secrets
+  rotation, rate limits, DPIA/retention docs; Inferno/conformance report published.
+- ⬜ T14.3 Optional SSO module (Keycloak federation) and pilot deployment runbook;
+  EAS store builds (PHR) + PWA deploy; user guides for patient/practitioner/admin;
+  final clean rebuild + full demo script.
+
+### 11.12 Risks and resolved defaults
+
+| Risk | Default decision |
+|---|---|
+| Vendor exposes no FHIR API | C-CDA/PDF upload or configured HL7v2 feed; publish compatibility matrix; never fake integration |
+| Consent/ABAC not expressible in Medplum AccessPolicy | Gateway is mandatory enforcement point; Medplum policy stays baseline; test matrix in CI |
+| HL7v2 version/segment variability | Per-connection mapping profiles + fixtures; quarantine to DLQ, never partial writes silently |
+| NP Core IG version updates | Pin `np.core#1.0.0`, import official packages, re-run validator on upgrade; custom profiles only layer on top of NP Core |
+| Health ID unavailable at registration | Keep local draft without `meta.profile`; emergency registration queues Health ID lookup/assignment; never invent identifier values |
+| SNOMED/ICD-11/LOINC licensing | NP Core requires ICD-11 on conditions, SNOMED CT on procedures/vaccines, LOINC on labs; confirm MoHFS/Nepal licenses in Phase 6, cache terminology, use `ConceptMap` only where binding permits |
+| Nepal Drug placeholder | DDA authoritative code system pending; bind `NepalDrugVS` (preferred), keep source drug codes for migration via ConceptMap |
+| Caste/ethnicity sensitivity | Optional extension only with lawful basis, self-identified, restricted role access + audit; never required for conformance |
+| Bikram Sambat conversion errors | Gregorian value of record + deterministic BS↔AD converter tests; preserve BS only when genuinely captured and precision-matched; validate Asia/Kathmandu dates |
+| HealthKit/Health Connect background limits | Foreground sync + periodic background where OS allows; explicit "last synced" UI; manual sync button |
+| Device spoofing/duplicate readings | Enrollment tokens, per-device scopes, server validation, idempotency identifiers, audit |
+| Break-glass abuse | Mandatory reason, time-box, audit, alerts, review queue; report in Ops |
+| Multi-tenant complexity | Project boundary + gateway tests; provision via one idempotent command; no manual project edits |
+| PHI leakage | No PHI in platform DB/queues/logs; log redaction tests; regional deployment |
+| Legacy data migration | Per-tenant import adapters (FHIR/CSV/HL7/C-CDA) into project with `Provenance`; dry-run + reconciliation reports |
+
+---
+
+## 12. References
 - Medplum docs: https://www.medplum.com/docs — full stack in Docker:
   https://www.medplum.com/docs/self-hosting/running-full-medplum-stack-in-docker —
   VM context Bots: https://www.medplum.com/docs/bots/vm-context-bots
@@ -532,3 +1119,19 @@ Schedule { actor:[Practitioner], planningHorizon } → Bot 'generate-slots' crea
   https://github.com/medplum/medplum-react-native-example
 - FHIR R4: https://hl7.org/fhir/R4/
 - Expo SDK 58: https://docs.expo.dev/versions/v58.0.0/
+- SMART App Launch: https://hl7.org/fhir/smart-app-launch/
+- FHIR Bulk Data Access: https://hl7.org/fhir/uv/bulkdata/
+- HL7 v2 to FHIR: https://hl7.org/fhir/uv/v2mappings/
+- C-CDA: https://www.hl7.org/implement/standards/product_brief.cfm?product_id=492
+- International Patient Summary (IPS): https://hl7.org/fhir/uv/ips/
+- HealthKit: https://developer.apple.com/documentation/healthkit
+- Android Health Connect: https://developer.android.com/health-and-fitness/guides/health-connect
+- **Nepal Core FHIR IG v1.0.0 (MoHFS):** https://fhir.digitalhealth.gov.np/core/en/ —
+  profiles, conformance, actors & obligations, terminology, identifiers, artifacts:
+  https://fhir.digitalhealth.gov.np/core/en/profiles.html ,
+  https://fhir.digitalhealth.gov.np/core/en/conformance.html ,
+  https://fhir.digitalhealth.gov.np/core/en/actors-and-obligations.html ,
+  https://fhir.digitalhealth.gov.np/core/en/terminology.html ,
+  https://fhir.digitalhealth.gov.np/core/en/identifiers.html ,
+  https://fhir.digitalhealth.gov.np/core/en/artifacts.html ; package `np.core#1.0.0`
+  (R4/R4B) on Simplifier: https://simplifier.net/packages/np.core/1.0.0

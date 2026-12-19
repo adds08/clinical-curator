@@ -12,6 +12,7 @@ import {
   View,
 } from 'react-native';
 
+import { surfaceLabel } from '@/app-surface';
 import { DemoQuickLogin } from '@/auth/demo-quick-login';
 import { useAuth } from '@/auth/auth-context';
 import { shadow, Tk, TkText } from '@/theme/tokens';
@@ -43,7 +44,7 @@ export default function LoginScreen() {
         <View style={styles.logo}>
           <Ionicons name="pulse" size={18} color={Tk.onAccent} />
         </View>
-        <Text style={TkText.subtitle}>Clinical Curator</Text>
+        <Text style={TkText.subtitle}>{surfaceLabel()}</Text>
       </View>
       <View style={{ gap: Tk.s8 }}>
         <Text style={compact ? TkText.displayCompact : TkText.display}>Welcome back</Text>

@@ -4,6 +4,13 @@ import { useMedplum } from '@medplum/react-hooks';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import {
+  healthFacilityTypes,
+  nepalAddress,
+  nhfrIdentifier,
+  npMeta,
+  type FacilityClassification,
+} from '@/fhir/np-core';
 import { useFhirList } from '@/fhir/use-list';
 import { Tk, TkText } from '@/theme/tokens';
 import { Chips, Field, Row } from '@/ui/form';
@@ -15,7 +22,32 @@ const ORG_TYPES = [
   { key: 'pharmacy', label: 'Pharmacy' },
 ] as const;
 type OrgType = (typeof ORG_TYPES)[number]['key'];
-const ORG_SYSTEM = 'urn:clinical-curator:organization-type';
+
+const AUTHORITIES = [
+  { key: '1', label: 'Government' },
+  { key: '2', label: 'Non-Government' },
+];
+const LEVELS = [
+  { key: 'federal', label: 'Federal' },
+  { key: 'provincial', label: 'Provincial' },
+  { key: 'local', label: 'Local' },
+];
+const OWNERSHIPS = [
+  { key: '5', label: 'MoHFS' },
+  { key: '2', label: 'MoE' },
+  { key: '14', label: 'Private' },
+  { key: '8', label: 'Trust' },
+  { key: '11', label: 'NGO/INGO' },
+  { key: '19', label: 'Local Govt' },
+];
+const FACILITY_TYPES = [
+  { key: '3', label: 'General Hospital' },
+  { key: '5', label: 'Specialist Hospital' },
+  { key: '7', label: 'Teaching Hospital' },
+  { key: '18', label: 'Health Clinic' },
+  { key: '19', label: 'Specialist Clinic' },
+  { key: '20', label: 'Poly Clinic' },
+];
 
 /** A2 facilities: Organization (+ Locations and HealthcareServices) CRUD. */
 export function FacilitiesPanel() {
@@ -24,13 +56,29 @@ export function FacilitiesPanel() {
   const [name, setName] = useState('');
   const [city, setCity] = useState('');
   const [type, setType] = useState<OrgType>('clinic');
+  const [nhfr, setNhfr] = useState('');
+  const [authority, setAuthority] = useState<FacilityClassification['authority']>('2');
+  const [level, setLevel] = useState<FacilityClassification['authorityLevel']>('federal');
+  const [ownership, setOwnership] = useState('14');
+  const [facilityType, setFacilityType] = useState('18');
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string>();
   const [selected, setSelected] = useState<string>();
+  const isFacility = type === 'hospital' || type === 'clinic';
+
+  const pickType = (next: OrgType) => {
+    setType(next);
+    if (next === 'hospital') setFacilityType('3');
+    if (next === 'clinic') setFacilityType('18');
+  };
 
   const addOrg = async () => {
     if (!name.trim()) {
       setFailure('Organisation name is required.');
+      return;
+    }
+    if (isFacility && !nhfr.trim()) {
+      setFailure('NHFR code is required for a registered health facility.');
       return;
     }
     setBusy(true);
@@ -38,13 +86,18 @@ export function FacilitiesPanel() {
     try {
       const created = await medplum.createResource<Organization>({
         resourceType: 'Organization',
+        meta: npMeta(isFacility ? 'healthFacility' : 'organization'),
+        identifier: isFacility ? [nhfrIdentifier(nhfr.trim())] : undefined,
         active: true,
         name: name.trim(),
-        type: [{ coding: [{ system: ORG_SYSTEM, code: type, display: type }], text: type }],
-        address: city.trim() ? [{ city: city.trim() }] : undefined,
+        type: isFacility
+          ? healthFacilityTypes({ authority, authorityLevel: level, ownership, facilityType })
+          : [{ coding: [{ system: 'http://terminology.hl7.org/CodeSystem/organization-type', code: 'prov', display: 'Healthcare Provider' }], text: 'Pharmacy' }],
+        address: city.trim() ? [nepalAddress({ city: city.trim() })] : undefined,
       });
       setName('');
       setCity('');
+      setNhfr('');
       setSelected(created.id);
       orgs.reload();
     } catch (e) {
@@ -72,7 +125,24 @@ export function FacilitiesPanel() {
         <SectionHeader title="Add organisation" />
         <Field label="Name" value={name} onChangeText={setName} placeholder="Nepal Medical College" />
         <Field label="City" value={city} onChangeText={setCity} placeholder="Kathmandu" />
-        <Chips options={ORG_TYPES.map((t) => ({ key: t.key, label: t.label }))} value={type} onChange={setType} />
+        <Chips options={ORG_TYPES.map((t) => ({ key: t.key, label: t.label }))} value={type} onChange={pickType} />
+        {isFacility && (
+          <>
+            <Field label="NHFR code" value={nhfr} onChangeText={setNhfr} placeholder="1-1-001-0001" keyboardType="numbers-and-punctuation" />
+            <Text style={TkText.label}>Authority</Text>
+            <Chips options={AUTHORITIES} value={authority} onChange={(k) => setAuthority(k === '1' ? '1' : '2')} />
+            <Text style={TkText.label}>Authority level</Text>
+            <Chips
+              options={LEVELS}
+              value={level}
+              onChange={(k) => setLevel(k === 'federal' || k === 'provincial' ? k : 'local')}
+            />
+            <Text style={TkText.label}>Ownership</Text>
+            <Chips options={OWNERSHIPS} value={ownership} onChange={setOwnership} />
+            <Text style={TkText.label}>Facility type</Text>
+            <Chips options={FACILITY_TYPES} value={facilityType} onChange={setFacilityType} />
+          </>
+        )}
         {failure && <Text style={[TkText.meta, { color: Tk.critical }]}>{failure}</Text>}
         <PillButton label="Add organisation" tone="accent" icon="add" loading={busy} onPress={addOrg} />
       </Card>
@@ -130,9 +200,11 @@ function OrgDetail({ orgId }: { orgId: string }) {
       if (!locName.trim()) return;
       await medplum.createResource<Location>({
         resourceType: 'Location',
+        meta: npMeta('location'),
         status: 'active',
         name: locName.trim(),
         description: locAddr.trim() || undefined,
+        address: locAddr.trim() ? nepalAddress({ line: locAddr.trim() }) : undefined,
         managingOrganization: { reference: `Organization/${orgId}` },
       });
       setLocName('');
@@ -145,6 +217,7 @@ function OrgDetail({ orgId }: { orgId: string }) {
       if (!svcName.trim()) return;
       await medplum.createResource<HealthcareService>({
         resourceType: 'HealthcareService',
+        meta: npMeta('healthcareService'),
         active: true,
         name: svcName.trim(),
         providedBy: { reference: `Organization/${orgId}` },

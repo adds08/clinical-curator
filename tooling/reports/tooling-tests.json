@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "kind": "test-run",
+  "label": "tooling",
+  "generatedAt": "2026-12-16T23:07:03.374Z",
+  "node": "v26.14.0",
+  "platform": "win32",
+  "cwd": "D:\\Development\\Work Projects\\clinical-curator",
+  "targets": [
+    "tooling"
+  ],
+  "files": [
+    "tooling/d01.test.mjs",
+    "tooling/d03.test.mjs",
+    "tooling/d04.test.mjs",
+    "tooling/design-tokens.test.mjs",
+    "tooling/f04.test.mjs",
+    "tooling/plan-next.test.mjs",
+    "tooling/run-tests.test.mjs",
+    "tooling/test-stack.test.mjs"
+  ],
+  "fileCount": 8,
+  "exitCode": 0,
+  "durationMs": 1938
+}

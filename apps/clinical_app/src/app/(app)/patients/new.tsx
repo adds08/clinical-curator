@@ -4,6 +4,7 @@ import { useMedplum } from '@medplum/react-hooks';
 import { useState } from 'react';
 import { Text } from 'react-native';
 
+import { healthIdIdentifier, nepalAddress, npMeta } from '@/fhir/np-core';
 import { Tk, TkText } from '@/theme/tokens';
 import { Chips, Field, PageHeader } from '@/ui/form';
 import { Card, PillButton, Screen, SectionHeader } from '@/ui/kit';
@@ -22,6 +23,7 @@ export default function NewPatientScreen() {
   const medplum = useMedplum();
   const [family, setFamily] = useState('');
   const [given, setGiven] = useState('');
+  const [healthId, setHealthId] = useState('');
   const [birthDate, setBirthDate] = useState('');
   const [gender, setGender] = useState<Gender>('unknown');
   const [phone, setPhone] = useState('');
@@ -30,8 +32,12 @@ export default function NewPatientScreen() {
   const [failure, setFailure] = useState<string>();
 
   const save = async () => {
-    if (!family.trim()) {
-      setFailure('Family name is required.');
+    if (!family.trim() && !given.trim()) {
+      setFailure('Family name or given name is required.');
+      return;
+    }
+    if (!healthId.trim()) {
+      setFailure('Nepal Health ID is required for an NP Core Patient.');
       return;
     }
     setBusy(true);
@@ -39,11 +45,13 @@ export default function NewPatientScreen() {
     try {
       const patient: Patient = {
         resourceType: 'Patient',
-        name: [{ family: family.trim(), given: given.trim() ? [given.trim()] : undefined }],
+        meta: npMeta('patient'),
+        identifier: [healthIdIdentifier(healthId.trim())],
+        name: [{ use: 'official', family: family.trim() || undefined, given: given.trim() ? [given.trim()] : undefined }],
         gender,
         birthDate: /^\d{4}-\d{2}-\d{2}$/.test(birthDate) ? birthDate : undefined,
         telecom: phone.trim() ? [{ system: 'phone', value: phone.trim() }] : undefined,
-        address: city.trim() ? [{ city: city.trim() }] : undefined,
+        address: city.trim() ? [nepalAddress({ city: city.trim() })] : undefined,
       };
       await medplum.createResource(patient);
       router.back();
@@ -61,6 +69,7 @@ export default function NewPatientScreen() {
         <SectionHeader title="Identity" />
         <Field label="Family name" value={family} onChangeText={setFamily} placeholder="Sharma" />
         <Field label="Given name" value={given} onChangeText={setGiven} placeholder="Anjali" />
+        <Field label="Nepal Health ID" value={healthId} onChangeText={setHealthId} placeholder="10000000001" keyboardType="number-pad" />
         <Text style={TkText.label}>Gender</Text>
         <Chips options={GENDERS.map((g) => ({ key: g.key, label: g.label }))} value={gender} onChange={setGender} />
         <Field label="Date of birth" value={birthDate} onChangeText={setBirthDate} placeholder="YYYY-MM-DD" keyboardType="numbers-and-punctuation" />

@@ -5,6 +5,7 @@ import { go } from '@/ui/nav';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { allowedRolesLabel, isRoleAllowed, surfaceLabel } from '@/app-surface';
 import { useAuth } from '@/auth/auth-context';
 import { AdminHome } from '@/features/admin/admin-home';
 import { PractitionerHome } from '@/features/practitioner/practitioner-home';
@@ -35,7 +36,19 @@ import {
 
 /** Root of the signed-in area: shows the home screen that matches the session role. */
 export default function Home() {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
+  if (!isRoleAllowed(user?.role)) {
+    return (
+      <Screen>
+        <EmptyState
+          icon="lock-closed-outline"
+          title={`${surfaceLabel()} is for ${allowedRolesLabel()} accounts`}
+          body="This build is a separate product app. Sign in with an account for this app, or use the matching app."
+        />
+        <PillButton label="Sign out" tone="light" onPress={() => void signOut()} />
+      </Screen>
+    );
+  }
   if (user?.role === 'admin') return <AdminHome />;
   if (user?.role === 'practitioner') return <PractitionerHome />;
   return <PatientHome />;

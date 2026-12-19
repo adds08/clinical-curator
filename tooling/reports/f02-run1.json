@@ -1,0 +1,160 @@
+{
+  "project": "cctest-mxqoa2lj-f95f6a",
+  "startedAt": "2026-12-16T21:58:48.708Z",
+  "runner": {
+    "os": "win32 10.0.26300",
+    "cpuModel": "12th Gen Intel(R) Core(TM) i5-1240P",
+    "cpuCount": 16,
+    "totalMemBytes": 16364466176,
+    "freeMemBytesAtStart": 1352511488,
+    "node": "v26.14.0",
+    "docker": "29.8.0",
+    "compose": "5.5.1"
+  },
+  "ports": {
+    "web": 58312,
+    "medplum": 58313,
+    "medplumApp": 58314,
+    "postgres": 58315,
+    "redis": 58316,
+    "platform": 58317
+  },
+  "steps": {
+    "composeUp": {
+      "ms": 379209,
+      "exitCode": 0
+    },
+    "setup": {
+      "ms": 483,
+      "exitCode": 0
+    },
+    "fhirRoundTrip": {
+      "ms": 1138,
+      "ok": true,
+      "resourceType": "Patient",
+      "createdId": "f3d68956-e621-4e7d-bce9-a77ea4154223",
+      "searchMatches": 1,
+      "identifierSystem": "urn:clinical-curator:test-harness"
+    }
+  },
+  "ready": true,
+  "cleanup": {
+    "ok": true,
+    "exitCode": 0,
+    "remainingContainers": [],
+    "remainingVolumes": []
+  },
+  "images": [
+    "valkey/valkey:8.1.11",
+    "postgres:16.16",
+    "clinical-curator-web:cctest-mxqoa2lj-f95f6a",
+    "clinical-curator-platform:cctest-mxqoa2lj-f95f6a",
+    "clinical-curator-platform:cctest-mxqoa2lj-f95f6a",
+    "medplum/medplum-app:5.2.19",
+    "clinical-curator-setup:cctest-mxqoa2lj-f95f6a",
+    "node:22.24.0-alpine",
+    "medplum/medplum-server:5.2.19"
+  ],
+  "runtimeConfig": {
+    "clientId": "9dbd3bfa-d60a-445f-b940-7dcdf99516e6",
+    "projectId": "66ffaa97-8e08-41e0-a2a4-1261e869268b"
+  },
+  "services": [
+    {
+      "service": "medplum-app",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "medplum-server",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "platform",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "platform-worker",
+      "state": "running",
+      "health": ""
+    },
+    {
+      "service": "postgres",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "redis",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "web",
+      "state": "running",
+      "health": "starting"
+    }
+  ],
+  "resourceSnapshot": [
+    {
+      "name": "cctest-mxqoa2lj-f95f6a-platform-worker-1",
+      "cpu": "0.00%",
+      "mem": "14.4MiB / 7.379GiB",
+      "memPerc": "0.19%"
+    },
+    {
+      "name": "cctest-mxqoa2lj-f95f6a-web-1",
+      "cpu": "0.00%",
+      "mem": "13.77MiB / 7.379GiB",
+      "memPerc": "0.18%"
+    },
+    {
+      "name": "cctest-mxqoa2lj-f95f6a-platform-1",
+      "cpu": "0.36%",
+      "mem": "24.08MiB / 7.379GiB",
+      "memPerc": "0.32%"
+    },
+    {
+      "name": "cctest-mxqoa2lj-f95f6a-medplum-app-1",
+      "cpu": "5.03%",
+      "mem": "13.75MiB / 7.379GiB",
+      "memPerc": "0.18%"
+    },
+    {
+      "name": "cctest-mxqoa2lj-f95f6a-medplum-server-1",
+      "cpu": "0.25%",
+      "mem": "473.2MiB / 7.379GiB",
+      "memPerc": "6.26%"
+    },
+    {
+      "name": "cctest-mxqoa2lj-f95f6a-postgres-1",
+      "cpu": "0.89%",
+      "mem": "212.9MiB / 7.379GiB",
+      "memPerc": "2.82%"
+    },
+    {
+      "name": "cctest-mxqoa2lj-f95f6a-redis-1",
+      "cpu": "4.00%",
+      "mem": "42.57MiB / 7.379GiB",
+      "memPerc": "0.56%"
+    }
+  ],
+  "durationMs": 384637,
+  "protectedVolumesBefore": [
+    "cc_pubcache",
+    "clinical-curator_cc_medplum_binary",
+    "clinical-curator_cc_postgres_data",
+    "clinical-curator_cc_web_config",
+    "clinical-curator_clinical_curator_data"
+  ],
+  "protectedVolumesAfter": [
+    "cc_pubcache",
+    "clinical-curator_cc_medplum_binary",
+    "clinical-curator_cc_postgres_data",
+    "clinical-curator_cc_web_config",
+    "clinical-curator_clinical_curator_data"
+  ],
+  "existingDataPreserved": true,
+  "finishedAt": "2026-12-16T22:05:20.977Z"
+}

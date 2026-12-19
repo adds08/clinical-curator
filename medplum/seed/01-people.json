@@ -9,13 +9,69 @@
           {
             "system": "urn:clinical-curator:seed",
             "value": "org-bir-hospital"
+          },
+          {
+            "use": "official",
+            "type": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                  "code": "FI",
+                  "display": "Facility ID"
+                }
+              ]
+            },
+            "system": "http://nhfr.digitalhealth.gov.np",
+            "value": "DEMO-NHFR-0001"
           }
         ],
         "active": true,
         "name": "Bir Hospital",
         "type": [
           {
-            "text": "Hospital"
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/organization-type",
+                "code": "prov",
+                "display": "Healthcare Provider"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/facility-authority",
+                "code": "1",
+                "display": "Government"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/facility-authority-level",
+                "code": "federal",
+                "display": "Federal"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/facility-ownership",
+                "code": "5",
+                "display": "Ministry of Health and Food Safety"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/health-facility-type",
+                "code": "3",
+                "display": "General Hospital"
+              }
+            ]
           }
         ],
         "telecom": [
@@ -32,7 +88,12 @@
             "city": "Kathmandu",
             "country": "NP"
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-health-facility"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -48,13 +109,69 @@
           {
             "system": "urn:clinical-curator:seed",
             "value": "org-tuth"
+          },
+          {
+            "use": "official",
+            "type": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                  "code": "FI",
+                  "display": "Facility ID"
+                }
+              ]
+            },
+            "system": "http://nhfr.digitalhealth.gov.np",
+            "value": "DEMO-NHFR-0002"
           }
         ],
         "active": true,
         "name": "Tribhuvan University Teaching Hospital",
         "type": [
           {
-            "text": "Hospital"
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/organization-type",
+                "code": "prov",
+                "display": "Healthcare Provider"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/facility-authority",
+                "code": "1",
+                "display": "Government"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/facility-authority-level",
+                "code": "federal",
+                "display": "Federal"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/facility-ownership",
+                "code": "2",
+                "display": "Ministry of Education"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/health-facility-type",
+                "code": "7",
+                "display": "Academy of Health Science/ Teaching hospital/ Institute of Health Sciences"
+              }
+            ]
           }
         ],
         "telecom": [
@@ -71,7 +188,12 @@
             "city": "Kathmandu",
             "country": "NP"
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-health-facility"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -87,13 +209,69 @@
           {
             "system": "urn:clinical-curator:seed",
             "value": "org-patan-hospital"
+          },
+          {
+            "use": "official",
+            "type": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                  "code": "FI",
+                  "display": "Facility ID"
+                }
+              ]
+            },
+            "system": "http://nhfr.digitalhealth.gov.np",
+            "value": "DEMO-NHFR-0003"
           }
         ],
         "active": true,
         "name": "Patan Hospital",
         "type": [
           {
-            "text": "Hospital"
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/organization-type",
+                "code": "prov",
+                "display": "Healthcare Provider"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/facility-authority",
+                "code": "1",
+                "display": "Government"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/facility-authority-level",
+                "code": "federal",
+                "display": "Federal"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/facility-ownership",
+                "code": "5",
+                "display": "Ministry of Health and Food Safety"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/health-facility-type",
+                "code": "3",
+                "display": "General Hospital"
+              }
+            ]
           }
         ],
         "telecom": [
@@ -110,7 +288,12 @@
             "city": "Lalitpur",
             "country": "NP"
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-health-facility"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -126,13 +309,69 @@
           {
             "system": "urn:clinical-curator:seed",
             "value": "org-grande-hospital"
+          },
+          {
+            "use": "official",
+            "type": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                  "code": "FI",
+                  "display": "Facility ID"
+                }
+              ]
+            },
+            "system": "http://nhfr.digitalhealth.gov.np",
+            "value": "DEMO-NHFR-0004"
           }
         ],
         "active": true,
         "name": "Grande International Hospital",
         "type": [
           {
-            "text": "Hospital"
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/organization-type",
+                "code": "prov",
+                "display": "Healthcare Provider"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/facility-authority",
+                "code": "2",
+                "display": "Non-Government"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/facility-authority-level",
+                "code": "federal",
+                "display": "Federal"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/facility-ownership",
+                "code": "14",
+                "display": "Private Enterprise"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/health-facility-type",
+                "code": "3",
+                "display": "General Hospital"
+              }
+            ]
           }
         ],
         "telecom": [
@@ -149,7 +388,12 @@
             "city": "Kathmandu",
             "country": "NP"
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-health-facility"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -165,13 +409,69 @@
           {
             "system": "urn:clinical-curator:seed",
             "value": "org-norvic"
+          },
+          {
+            "use": "official",
+            "type": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                  "code": "FI",
+                  "display": "Facility ID"
+                }
+              ]
+            },
+            "system": "http://nhfr.digitalhealth.gov.np",
+            "value": "DEMO-NHFR-0005"
           }
         ],
         "active": true,
         "name": "Norvic International Hospital",
         "type": [
           {
-            "text": "Hospital"
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/organization-type",
+                "code": "prov",
+                "display": "Healthcare Provider"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/facility-authority",
+                "code": "2",
+                "display": "Non-Government"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/facility-authority-level",
+                "code": "federal",
+                "display": "Federal"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/facility-ownership",
+                "code": "14",
+                "display": "Private Enterprise"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/health-facility-type",
+                "code": "3",
+                "display": "General Hospital"
+              }
+            ]
           }
         ],
         "telecom": [
@@ -188,7 +488,12 @@
             "city": "Kathmandu",
             "country": "NP"
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-health-facility"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -204,13 +509,69 @@
           {
             "system": "urn:clinical-curator:seed",
             "value": "org-nepal-mediciti"
+          },
+          {
+            "use": "official",
+            "type": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                  "code": "FI",
+                  "display": "Facility ID"
+                }
+              ]
+            },
+            "system": "http://nhfr.digitalhealth.gov.np",
+            "value": "DEMO-NHFR-0006"
           }
         ],
         "active": true,
         "name": "Nepal Mediciti",
         "type": [
           {
-            "text": "Hospital"
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/organization-type",
+                "code": "prov",
+                "display": "Healthcare Provider"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/facility-authority",
+                "code": "2",
+                "display": "Non-Government"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/facility-authority-level",
+                "code": "federal",
+                "display": "Federal"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/facility-ownership",
+                "code": "14",
+                "display": "Private Enterprise"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/health-facility-type",
+                "code": "5",
+                "display": "Specialist Hospital"
+              }
+            ]
           }
         ],
         "telecom": [
@@ -227,7 +588,12 @@
             "city": "Lalitpur",
             "country": "NP"
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-health-facility"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -266,7 +632,12 @@
             "city": "Kathmandu",
             "country": "NP"
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-organization"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -305,7 +676,12 @@
             "city": "Kathmandu",
             "country": "NP"
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-organization"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -344,7 +720,12 @@
             "city": "Kathmandu",
             "country": "NP"
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-organization"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -383,7 +764,12 @@
             "city": "Kathmandu",
             "country": "NP"
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-organization"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -422,7 +808,12 @@
             "city": "Kathmandu",
             "country": "NP"
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-organization"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -448,6 +839,11 @@
         },
         "managingOrganization": {
           "reference": "urn:uuid:{{ID:org-bir-hospital}}"
+        },
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-location"
+          ]
         }
       },
       "request": {
@@ -474,6 +870,11 @@
         },
         "managingOrganization": {
           "reference": "urn:uuid:{{ID:org-bir-hospital}}"
+        },
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-location"
+          ]
         }
       },
       "request": {
@@ -500,6 +901,11 @@
         },
         "managingOrganization": {
           "reference": "urn:uuid:{{ID:org-bir-hospital}}"
+        },
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-location"
+          ]
         }
       },
       "request": {
@@ -526,6 +932,11 @@
         },
         "managingOrganization": {
           "reference": "urn:uuid:{{ID:org-patan-hospital}}"
+        },
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-location"
+          ]
         }
       },
       "request": {
@@ -552,6 +963,11 @@
         },
         "managingOrganization": {
           "reference": "urn:uuid:{{ID:org-patan-hospital}}"
+        },
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-location"
+          ]
         }
       },
       "request": {
@@ -578,6 +994,11 @@
         },
         "managingOrganization": {
           "reference": "urn:uuid:{{ID:org-grande-hospital}}"
+        },
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-location"
+          ]
         }
       },
       "request": {
@@ -611,7 +1032,12 @@
             "reference": "urn:uuid:{{ID:loc-bir-er}}"
           }
         ],
-        "comment": "24/7 emergency care"
+        "comment": "24/7 emergency care",
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-healthcareservice"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -644,7 +1070,12 @@
             "reference": "urn:uuid:{{ID:loc-bir-opd}}"
           }
         ],
-        "comment": "Sun-Fri 09:00-16:00"
+        "comment": "Sun-Fri 09:00-16:00",
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-healthcareservice"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -677,7 +1108,12 @@
             "reference": "urn:uuid:{{ID:loc-patan-lab}}"
           }
         ],
-        "comment": "Sun-Fri 07:00-18:00, Sat 07:00-12:00"
+        "comment": "Sun-Fri 07:00-18:00, Sat 07:00-12:00",
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-healthcareservice"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -710,7 +1146,12 @@
             "reference": "urn:uuid:{{ID:loc-grande-radiology}}"
           }
         ],
-        "comment": "CT, MRI, X-Ray, Ultrasound — 24/7"
+        "comment": "CT, MRI, X-Ray, Ultrasound — 24/7",
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-healthcareservice"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -724,11 +1165,22 @@
         "resourceType": "Practitioner",
         "identifier": [
           {
+            "use": "official",
             "system": "urn:clinical-curator:seed",
             "value": "practitioner-arpan"
           },
           {
-            "system": "urn:clinical-curator:nmc",
+            "use": "official",
+            "type": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                  "code": "MD",
+                  "display": "Medical License number"
+                }
+              ]
+            },
+            "system": "http://nmc.org.np",
             "value": "NMC-12345"
           }
         ],
@@ -757,7 +1209,12 @@
               "text": "Cardiology"
             }
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-practitioner"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -771,11 +1228,22 @@
         "resourceType": "Practitioner",
         "identifier": [
           {
+            "use": "official",
             "system": "urn:clinical-curator:seed",
             "value": "practitioner-elena"
           },
           {
-            "system": "urn:clinical-curator:nmc",
+            "use": "official",
+            "type": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                  "code": "MD",
+                  "display": "Medical License number"
+                }
+              ]
+            },
+            "system": "http://nmc.org.np",
             "value": "NMC-67890"
           }
         ],
@@ -803,7 +1271,12 @@
               "text": "Internal Medicine"
             }
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-practitioner"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -817,11 +1290,22 @@
         "resourceType": "Practitioner",
         "identifier": [
           {
+            "use": "official",
             "system": "urn:clinical-curator:seed",
             "value": "practitioner-anjali"
           },
           {
-            "system": "urn:clinical-curator:nmc",
+            "use": "official",
+            "type": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                  "code": "RN",
+                  "display": "Registered Nurse Number"
+                }
+              ]
+            },
+            "system": "http://nnc.org.np",
             "value": "NNC-44321"
           }
         ],
@@ -846,7 +1330,12 @@
               "text": "ICU Nursing"
             }
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-practitioner"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -860,11 +1349,22 @@
         "resourceType": "Practitioner",
         "identifier": [
           {
+            "use": "official",
             "system": "urn:clinical-curator:seed",
             "value": "practitioner-bikesh"
           },
           {
-            "system": "urn:clinical-curator:nmc",
+            "use": "official",
+            "type": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                  "code": "MD",
+                  "display": "Medical License number"
+                }
+              ]
+            },
+            "system": "http://nmc.org.np",
             "value": "NMC-99887"
           }
         ],
@@ -892,7 +1392,12 @@
               "text": "Orthopedics"
             }
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-practitioner"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -906,11 +1411,22 @@
         "resourceType": "Practitioner",
         "identifier": [
           {
+            "use": "official",
             "system": "urn:clinical-curator:seed",
             "value": "practitioner-suman"
           },
           {
-            "system": "urn:clinical-curator:nmc",
+            "use": "official",
+            "type": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                  "code": "MD",
+                  "display": "Medical License number"
+                }
+              ]
+            },
+            "system": "http://nmc.org.np",
             "value": "NMC-55431"
           }
         ],
@@ -938,7 +1454,12 @@
               "text": "Pediatrics"
             }
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-practitioner"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -952,11 +1473,22 @@
         "resourceType": "Practitioner",
         "identifier": [
           {
+            "use": "official",
             "system": "urn:clinical-curator:seed",
             "value": "practitioner-nisha"
           },
           {
-            "system": "urn:clinical-curator:nmc",
+            "use": "official",
+            "type": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                  "code": "MD",
+                  "display": "Medical License number"
+                }
+              ]
+            },
+            "system": "http://nmc.org.np",
             "value": "NMC-66789"
           }
         ],
@@ -984,7 +1516,12 @@
               "text": "OB/GYN"
             }
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-practitioner"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -998,11 +1535,22 @@
         "resourceType": "Practitioner",
         "identifier": [
           {
+            "use": "official",
             "system": "urn:clinical-curator:seed",
             "value": "practitioner-rajesh"
           },
           {
-            "system": "urn:clinical-curator:nmc",
+            "use": "official",
+            "type": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                  "code": "MD",
+                  "display": "Medical License number"
+                }
+              ]
+            },
+            "system": "http://nmc.org.np",
             "value": "NMC-77234"
           }
         ],
@@ -1030,7 +1578,12 @@
               "text": "Psychiatry"
             }
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-practitioner"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -1065,7 +1618,12 @@
               }
             ]
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-practitionerrole"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -1100,7 +1658,12 @@
               }
             ]
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-practitionerrole"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -1135,7 +1698,12 @@
               }
             ]
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-practitionerrole"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -1170,7 +1738,12 @@
               }
             ]
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-practitionerrole"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -1205,7 +1778,12 @@
               }
             ]
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-practitionerrole"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -1240,7 +1818,12 @@
               }
             ]
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-practitionerrole"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -1275,7 +1858,12 @@
               }
             ]
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-practitionerrole"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -1310,7 +1898,12 @@
               }
             ]
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-practitionerrole"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -1345,7 +1938,12 @@
               }
             ]
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-practitionerrole"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -1359,12 +1957,23 @@
         "resourceType": "Patient",
         "identifier": [
           {
+            "use": "official",
             "system": "urn:clinical-curator:seed",
             "value": "patient-arjun"
           },
           {
-            "system": "urn:clinical-curator:health-id",
-            "value": "NEP-2024-8842-19"
+            "use": "official",
+            "type": {
+              "coding": [
+                {
+                  "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/np-core-identifier-type",
+                  "code": "health-id",
+                  "display": "Nepal Health ID"
+                }
+              ]
+            },
+            "system": "http://fhir.digitalhealth.gov.np/core/NamingSystem/nepal-health-id",
+            "value": "10000000001"
           }
         ],
         "active": true,
@@ -1383,7 +1992,12 @@
             "city": "Kathmandu",
             "country": "NP"
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-patient"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -1397,12 +2011,23 @@
         "resourceType": "Patient",
         "identifier": [
           {
+            "use": "official",
             "system": "urn:clinical-curator:seed",
             "value": "patient-sunita"
           },
           {
-            "system": "urn:clinical-curator:health-id",
-            "value": "NEP-2024-7731-05"
+            "use": "official",
+            "type": {
+              "coding": [
+                {
+                  "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/np-core-identifier-type",
+                  "code": "health-id",
+                  "display": "Nepal Health ID"
+                }
+              ]
+            },
+            "system": "http://fhir.digitalhealth.gov.np/core/NamingSystem/nepal-health-id",
+            "value": "10000000002"
           }
         ],
         "active": true,
@@ -1421,7 +2046,12 @@
             "city": "Kathmandu",
             "country": "NP"
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-patient"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -1435,8 +2065,23 @@
         "resourceType": "Patient",
         "identifier": [
           {
+            "use": "official",
             "system": "urn:clinical-curator:seed",
             "value": "patient-arpan"
+          },
+          {
+            "use": "official",
+            "type": {
+              "coding": [
+                {
+                  "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/np-core-identifier-type",
+                  "code": "health-id",
+                  "display": "Nepal Health ID"
+                }
+              ]
+            },
+            "system": "http://fhir.digitalhealth.gov.np/core/NamingSystem/nepal-health-id",
+            "value": "10000000003"
           }
         ],
         "active": true,
@@ -1456,7 +2101,12 @@
             "city": "Kathmandu",
             "country": "NP"
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-patient"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -1470,8 +2120,23 @@
         "resourceType": "Patient",
         "identifier": [
           {
+            "use": "official",
             "system": "urn:clinical-curator:seed",
             "value": "patient-elena"
+          },
+          {
+            "use": "official",
+            "type": {
+              "coding": [
+                {
+                  "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/np-core-identifier-type",
+                  "code": "health-id",
+                  "display": "Nepal Health ID"
+                }
+              ]
+            },
+            "system": "http://fhir.digitalhealth.gov.np/core/NamingSystem/nepal-health-id",
+            "value": "10000000004"
           }
         ],
         "active": true,
@@ -1490,7 +2155,12 @@
             "city": "Kathmandu",
             "country": "NP"
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-patient"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -1504,8 +2174,23 @@
         "resourceType": "Patient",
         "identifier": [
           {
+            "use": "official",
             "system": "urn:clinical-curator:seed",
             "value": "patient-anjali"
+          },
+          {
+            "use": "official",
+            "type": {
+              "coding": [
+                {
+                  "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/np-core-identifier-type",
+                  "code": "health-id",
+                  "display": "Nepal Health ID"
+                }
+              ]
+            },
+            "system": "http://fhir.digitalhealth.gov.np/core/NamingSystem/nepal-health-id",
+            "value": "10000000005"
           }
         ],
         "active": true,
@@ -1524,7 +2209,12 @@
             "city": "Kathmandu",
             "country": "NP"
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-patient"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -1538,8 +2228,23 @@
         "resourceType": "Patient",
         "identifier": [
           {
+            "use": "official",
             "system": "urn:clinical-curator:seed",
             "value": "patient-bikesh"
+          },
+          {
+            "use": "official",
+            "type": {
+              "coding": [
+                {
+                  "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/np-core-identifier-type",
+                  "code": "health-id",
+                  "display": "Nepal Health ID"
+                }
+              ]
+            },
+            "system": "http://fhir.digitalhealth.gov.np/core/NamingSystem/nepal-health-id",
+            "value": "10000000006"
           }
         ],
         "active": true,
@@ -1558,7 +2263,12 @@
             "city": "Kathmandu",
             "country": "NP"
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-patient"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -1572,12 +2282,23 @@
         "resourceType": "Patient",
         "identifier": [
           {
+            "use": "official",
             "system": "urn:clinical-curator:seed",
             "value": "patient-ram"
           },
           {
-            "system": "urn:clinical-curator:health-id",
-            "value": "NEP-2024-3341-07"
+            "use": "official",
+            "type": {
+              "coding": [
+                {
+                  "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/np-core-identifier-type",
+                  "code": "health-id",
+                  "display": "Nepal Health ID"
+                }
+              ]
+            },
+            "system": "http://fhir.digitalhealth.gov.np/core/NamingSystem/nepal-health-id",
+            "value": "10000000007"
           }
         ],
         "active": true,
@@ -1597,7 +2318,12 @@
             "city": "Pokhara",
             "country": "NP"
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-patient"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -1611,12 +2337,23 @@
         "resourceType": "Patient",
         "identifier": [
           {
+            "use": "official",
             "system": "urn:clinical-curator:seed",
             "value": "patient-sita"
           },
           {
-            "system": "urn:clinical-curator:health-id",
-            "value": "NEP-2024-4452-11"
+            "use": "official",
+            "type": {
+              "coding": [
+                {
+                  "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/np-core-identifier-type",
+                  "code": "health-id",
+                  "display": "Nepal Health ID"
+                }
+              ]
+            },
+            "system": "http://fhir.digitalhealth.gov.np/core/NamingSystem/nepal-health-id",
+            "value": "10000000008"
           }
         ],
         "active": true,
@@ -1636,7 +2373,12 @@
             "city": "Bhaktapur",
             "country": "NP"
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-patient"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -1650,12 +2392,23 @@
         "resourceType": "Patient",
         "identifier": [
           {
+            "use": "official",
             "system": "urn:clinical-curator:seed",
             "value": "patient-deepak"
           },
           {
-            "system": "urn:clinical-curator:health-id",
-            "value": "NEP-2024-5563-23"
+            "use": "official",
+            "type": {
+              "coding": [
+                {
+                  "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/np-core-identifier-type",
+                  "code": "health-id",
+                  "display": "Nepal Health ID"
+                }
+              ]
+            },
+            "system": "http://fhir.digitalhealth.gov.np/core/NamingSystem/nepal-health-id",
+            "value": "10000000009"
           }
         ],
         "active": true,
@@ -1674,7 +2427,12 @@
             "city": "Kathmandu",
             "country": "NP"
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-patient"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -1688,12 +2446,23 @@
         "resourceType": "Patient",
         "identifier": [
           {
+            "use": "official",
             "system": "urn:clinical-curator:seed",
             "value": "patient-priya"
           },
           {
-            "system": "urn:clinical-curator:health-id",
-            "value": "NEP-2024-6674-35"
+            "use": "official",
+            "type": {
+              "coding": [
+                {
+                  "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/np-core-identifier-type",
+                  "code": "health-id",
+                  "display": "Nepal Health ID"
+                }
+              ]
+            },
+            "system": "http://fhir.digitalhealth.gov.np/core/NamingSystem/nepal-health-id",
+            "value": "10000000010"
           }
         ],
         "active": true,
@@ -1712,7 +2481,12 @@
             "city": "Lalitpur",
             "country": "NP"
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-patient"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -1726,12 +2500,23 @@
         "resourceType": "Patient",
         "identifier": [
           {
+            "use": "official",
             "system": "urn:clinical-curator:seed",
             "value": "patient-krishna"
           },
           {
-            "system": "urn:clinical-curator:health-id",
-            "value": "NEP-2024-7785-47"
+            "use": "official",
+            "type": {
+              "coding": [
+                {
+                  "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/np-core-identifier-type",
+                  "code": "health-id",
+                  "display": "Nepal Health ID"
+                }
+              ]
+            },
+            "system": "http://fhir.digitalhealth.gov.np/core/NamingSystem/nepal-health-id",
+            "value": "10000000011"
           }
         ],
         "active": true,
@@ -1751,7 +2536,12 @@
             "city": "Chitwan",
             "country": "NP"
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-patient"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -1765,12 +2555,23 @@
         "resourceType": "Patient",
         "identifier": [
           {
+            "use": "official",
             "system": "urn:clinical-curator:seed",
             "value": "patient-maya"
           },
           {
-            "system": "urn:clinical-curator:health-id",
-            "value": "NEP-2024-8896-59"
+            "use": "official",
+            "type": {
+              "coding": [
+                {
+                  "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/np-core-identifier-type",
+                  "code": "health-id",
+                  "display": "Nepal Health ID"
+                }
+              ]
+            },
+            "system": "http://fhir.digitalhealth.gov.np/core/NamingSystem/nepal-health-id",
+            "value": "10000000012"
           }
         ],
         "active": true,
@@ -1789,7 +2590,12 @@
             "city": "Dharan",
             "country": "NP"
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-patient"
+          ]
+        }
       },
       "request": {
         "method": "POST",

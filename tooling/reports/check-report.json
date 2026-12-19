@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "kind": "check-gate",
+  "generatedAt": "2026-12-16T23:07:02.601Z",
+  "runner": {
+    "os": "win32 10.0.26300",
+    "cpuCount": 16,
+    "totalMemBytes": 16364466176,
+    "node": "v26.14.0",
+    "npm": "11.21.3"
+  },
+  "steps": [
+    {
+      "name": "tooling-tests",
+      "command": "C:\\Users\\pramila\\AppData\\Local\\nodejs\\node.exe tooling/run-tests.mjs tooling --label tooling --report tooling/reports/tooling-tests.json",
+      "cwd": ".",
+      "exitCode": 0,
+      "ok": true,
+      "durationMs": 2137
+    },
+    {
+      "name": "token-drift-and-contrast",
+      "command": "C:\\Users\\pramila\\AppData\\Local\\nodejs\\node.exe tooling/design-tokens.mjs --check",
+      "cwd": ".",
+      "exitCode": 0,
+      "ok": true,
+      "durationMs": 160
+    },
+    {
+      "name": "app-typecheck",
+      "command": "C:\\Users\\pramila\\AppData\\Local\\nodejs\\node.exe C:\\Users\\pramila\\AppData\\Local\\nodejs\\node_modules\\npm\\bin\\npm-cli.js run typecheck",
+      "cwd": "apps/clinical_app",
+      "exitCode": 0,
+      "ok": true,
+      "durationMs": 11788
+    },
+    {
+      "name": "app-lint",
+      "command": "C:\\Users\\pramila\\AppData\\Local\\nodejs\\node.exe C:\\Users\\pramila\\AppData\\Local\\nodejs\\node_modules\\npm\\bin\\npm-cli.js run lint",
+      "cwd": "apps/clinical_app",
+      "exitCode": 0,
+      "ok": true,
+      "durationMs": 8559
+    },
+    {
+      "name": "setup-build-and-typecheck",
+      "command": "C:\\Users\\pramila\\AppData\\Local\\nodejs\\node.exe C:\\Users\\pramila\\AppData\\Local\\nodejs\\node_modules\\npm\\bin\\npm-cli.js run build",
+      "cwd": "medplum/setup",
+      "exitCode": 0,
+      "ok": true,
+      "durationMs": 7841
+    },
+    {
+      "name": "setup-tests",
+      "command": "C:\\Users\\pramila\\AppData\\Local\\nodejs\\node.exe C:\\Users\\pramila\\AppData\\Local\\nodejs\\node_modules\\npm\\bin\\npm-cli.js test -- --label setup --report ../../tooling/reports/setup-tests.json",
+      "cwd": "medplum/setup",
+      "exitCode": 0,
+      "ok": true,
+      "durationMs": 1178
+    },
+    {
+      "name": "platform-build",
+      "command": "C:\\Users\\pramila\\AppData\\Local\\nodejs\\node.exe C:\\Users\\pramila\\AppData\\Local\\nodejs\\node_modules\\npm\\bin\\npm-cli.js run build",
+      "cwd": "services/platform",
+      "exitCode": 0,
+      "ok": true,
+      "durationMs": 5262
+    },
+    {
+      "name": "platform-tests",
+      "command": "C:\\Users\\pramila\\AppData\\Local\\nodejs\\node.exe C:\\Users\\pramila\\AppData\\Local\\nodejs\\node_modules\\npm\\bin\\npm-cli.js test -- --label platform --report ../../tooling/reports/platform-tests.json",
+      "cwd": "services/platform",
+      "exitCode": 0,
+      "ok": true,
+      "durationMs": 1223
+    },
+    {
+      "name": "compose-config",
+      "command": "docker.exe compose config -q",
+      "cwd": ".",
+      "exitCode": 0,
+      "ok": true,
+      "durationMs": 453
+    }
+  ],
+  "ok": true,
+  "durationMs": 39187,
+  "totals": {
+    "steps": 9,
+    "passed": 9,
+    "failed": 0
+  }
+}

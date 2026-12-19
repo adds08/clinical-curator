@@ -7,6 +7,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useAuth } from '@/auth/auth-context';
 import { buildEncounter } from '@/fhir/encounters';
 import { formatName } from '@/fhir/format';
+import { NP_CORE_SYSTEM } from '@/fhir/np-core';
 import { useFhirList } from '@/fhir/use-list';
 import { Tk, TkText } from '@/theme/tokens';
 import { PageHeader } from '@/ui/form';
@@ -32,8 +33,22 @@ export default function NewEncounterScreen() {
     setBusyId(patientId);
     setFailure(undefined);
     try {
+      let facilityNhfr = 'DEMO-NHFR-0001';
+      let serviceProvider: { reference: string } | undefined;
+      try {
+        const roles = await medplum.searchResources('PractitionerRole', { practitioner: user.fhirRef, _count: 20 });
+        const orgRef = roles[0]?.organization?.reference;
+        if (orgRef?.startsWith('Organization/')) {
+          const org = await medplum.readResource('Organization', orgRef.slice('Organization/'.length));
+          const code = org.identifier?.find((i) => i.system === NP_CORE_SYSTEM.nhfr)?.value;
+          if (code) facilityNhfr = code;
+          serviceProvider = { reference: orgRef };
+        }
+      } catch {
+        // Facility lookup is best-effort; the encounter still records under the demo facility namespace.
+      }
       const encounter = await medplum.createResource(
-        buildEncounter({ reference: `Patient/${patientId}` }, { reference: user.fhirRef }),
+        buildEncounter({ reference: `Patient/${patientId}` }, { reference: user.fhirRef }, undefined, facilityNhfr, serviceProvider),
       );
       router.replace(`/encounters/${encounter.id}` as never);
     } catch (e) {

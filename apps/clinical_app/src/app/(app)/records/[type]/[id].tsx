@@ -66,6 +66,44 @@ function Specifics({ record }: { record: Resource }) {
           {record.period?.end && <Row label="Ended" value={record.period.end.slice(0, 16).replace('T', ' ')} />}
         </>
       );
+    case 'Observation': {
+      const value = record.valueQuantity
+        ? `${record.valueQuantity.value ?? '—'} ${record.valueQuantity.unit ?? ''}`.trim()
+        : record.component?.length
+          ? record.component.map((c) => `${c.code?.coding?.[0]?.display ?? c.code?.coding?.[0]?.code}: ${c.valueQuantity?.value ?? '—'} ${c.valueQuantity?.unit ?? ''}`).join(' · ')
+          : conceptText(record.valueCodeableConcept);
+      return (
+        <>
+          <Row label="Value" value={value} />
+          {record.category?.[0] && <Row label="Category" value={conceptText(record.category[0])} />}
+          {record.note?.[0]?.text && <Row label="Source" value={record.note[0].text} />}
+        </>
+      );
+    }
+    case 'MedicationRequest':
+      return (
+        <>
+          {record.dosageInstruction?.[0]?.text && <Row label="Dosage" value={record.dosageInstruction[0].text} />}
+          {record.requester?.display && <Row label="Prescribed by" value={record.requester.display} />}
+        </>
+      );
+    case 'AllergyIntolerance':
+      return (
+        <>
+          {record.type && <Row label="Type" value={record.type} />}
+          {record.criticality && <Row label="Criticality" value={record.criticality} />}
+          {record.reaction?.[0]?.manifestation?.[0] && <Row label="Reaction" value={conceptText(record.reaction[0].manifestation[0])} />}
+        </>
+      );
+    case 'DocumentReference':
+      return (
+        <>
+          <Row label="Type" value={conceptText(record.type)} />
+          {record.content?.[0]?.attachment?.title && <Row label="Attachment" value={record.content[0].attachment.title} />}
+          {record.content?.[0]?.attachment?.contentType && <Row label="Format" value={record.content[0].attachment.contentType} />}
+          {record.author?.[0]?.display && <Row label="Author" value={record.author[0].display} />}
+        </>
+      );
     case 'Immunization':
       return record.performer?.[0]?.actor?.display ? <Row label="Given by" value={record.performer[0].actor.display} /> : null;
     default:

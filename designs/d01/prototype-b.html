@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D01 Structure B — task-first / queue-first (selected)</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; background: #F8FAFC; color: #191C1E; }
+  header { padding: 10px 16px; background: #fff; border-bottom: 1px solid #E2E8F0; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .wrap { display: grid; gap: 20px; padding: 20px; grid-template-columns: 420px minmax(0, 1fr); align-items: start; }
+  #phr { grid-column: 1; grid-row: 1 / span 2; }
+  section[aria-label="EMR structure B"] { grid-column: 2; grid-row: 1; }
+  section[aria-label="Ops structure B"] { grid-column: 2; grid-row: 2; }
+  @media (max-width: 900px) {
+    .wrap { grid-template-columns: 1fr; }
+    #phr, section[aria-label="EMR structure B"], section[aria-label="Ops structure B"] { grid-column: auto; grid-row: auto; }
+  }
+  .frame { background: #fff; border: 2px solid #334155; border-radius: 8px; padding: 14px; }
+  .phone { max-width: 390px; margin: 0 auto; }
+  h2 { margin: 0 0 8px; font-size: 18px; }
+  .sub { color: #475569; font-size: 12px; margin-bottom: 10px; }
+  nav { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+  nav a, .btn { border: 1px solid #334155; border-radius: 6px; padding: 6px 10px; font-size: 12px; color: #191C1E; text-decoration: none; background: #fff; }
+  nav a.active { background: #EFF6FF; border-color: #004AC6; color: #004AC6; font-weight: 600; }
+  .emergency { background: #BA1A1A; color: #fff; border: 0; padding: 8px 12px; border-radius: 8px; font-weight: 700; }
+  .card { border: 1px solid #CBD5E1; border-radius: 8px; padding: 10px; margin: 8px 0; font-size: 13px; }
+  .muted { color: #475569; font-size: 11px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  td, th { border-bottom: 1px solid #E2E8F0; padding: 6px; text-align: left; }
+  .rail { background: #10213B; color: #fff; padding: 12px; border-radius: 6px; display: grid; gap: 6px; max-width: 220px; }
+  .rail a { color: #CBD5E1; text-decoration: none; font-size: 12px; padding: 5px 6px; border-radius: 4px; }
+  .rail a.active { background: #1E3A5F; color: #fff; font-weight: 600; }
+  .layout { display: grid; grid-template-columns: 220px 1fr; gap: 12px; }
+  .hidden { display: none; }
+  .pill { display: inline-block; background: #EFF6FF; color: #004AC6; border-radius: 999px; padding: 2px 8px; font-size: 11px; font-weight: 600; }
+  .primary { background: #004AC6; color: #fff; border: 0; border-radius: 8px; padding: 8px 12px; font-weight: 600; }
+  .lang { font-size: 11px; }
+  [data-ne] { display: none; }
+  body.ne [data-en] { display: none; }
+  body.ne [data-ne] { display: inline; }
+</style>
+</head>
+<body>
+<header>
+  <strong>Structure B · task-first / queue-first (selected)</strong>
+  <button class="btn" id="lang-toggle" type="button">Toggle EN / नेपाली</button>
+</header>
+<div class="wrap">
+  <section class="frame phone" aria-label="PHR structure B" id="phr">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <span class="pill">Viewing: Maya Tamang ▾</span>
+      <button class="emergency" type="button"><span data-en>Emergency</span><span data-ne>आपतकालीन</span></button>
+    </div>
+    <h2 style="margin-top:10px"><span data-en>Good morning, Maya</span><span data-ne>शुभ प्रभात, माया</span></h2>
+    <div data-screen="phr-home">
+      <div class="card">
+        <div class="muted"><span data-en>Next appointment · Tomorrow</span><span data-ne>अर्को अपोइन्टमेन्ट · भोलि</span></div>
+        <b>10:30 AM · General medicine</b>
+        <div>Central Clinic (Synthetic) · Outpatient building</div>
+        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="primary" type="button"><span data-en>View appointment</span><span data-ne>अपोइन्टमेन्ट हेर्नुहोस्</span></button>
+          <button class="btn" type="button">Directions</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="primary" type="button"><span data-en>Book appointment</span><span data-ne>अपोइन्टमेन्ट बुक गर्नुहोस्</span></button>
+        <button class="btn" type="button"><span data-en>Add reading</span><span data-ne>रीडिङ थप्नुहोस्</span></button>
+      </div>
+      <div class="card">
+        <b>Recent updates</b>
+        <div>New lab report · Central Clinic · Today</div>
+        <div>Message from clinic · Monday</div>
+      </div>
+      <nav aria-label="PHR primary navigation">
+        <a class="active" href="#phr-home" data-tab="Home">Home</a>
+        <a href="#phr-appointments" data-tab="Appointments"><span data-en>Appointments</span><span data-ne>अपोइन्टमेन्ट</span></a>
+        <a href="#phr-records" data-tab="Records"><span data-en>Records</span><span data-ne>रेकर्डहरू</span></a>
+        <a href="#phr-messages" data-tab="Messages"><span data-en>Messages</span><span data-ne>सन्देश</span></a>
+      </nav>
+    </div>
+    <div id="phr-appointments" data-screen="phr-appointments" class="hidden">
+      <div class="card"><b>Appointments</b><div>Upcoming · Past visits</div>
+        <div class="muted">Find a doctor or clinic · Lab booking · Join video visit · Reschedule · Cancel</div>
+        <button class="primary" type="button"><span data-en>Book appointment</span><span data-ne>अपोइन्टमेन्ट बुक गर्नुहोस्</span></button>
+      </div>
+      <nav><a href="#phr-home" data-tab="Home">Home</a><a class="active" href="#phr-appointments" data-tab="Appointments">Appointments</a><a href="#phr-records" data-tab="Records">Records</a><a href="#phr-messages" data-tab="Messages">Messages</a></nav>
+    </div>
+    <div id="phr-records" data-screen="phr-records" class="hidden">
+      <div class="card"><b>Records</b>
+        <div>Filters: <span class="pill">Results</span> <span class="pill">Medicines</span> <span class="pill">Visits</span> <span class="pill">Documents</span> <span class="pill">Vitals</span></div>
+        <div class="muted">Recent result · Central Clinic · Today</div>
+        <div style="margin-top:6px"><span data-en>Lab results</span><span data-ne>प्रयोगशाला परिणाम</span> · Manage access · Connect a hospital · Upload · Share records</div>
+      </div>
+      <nav><a href="#phr-home">Home</a><a href="#phr-appointments">Appointments</a><a class="active" href="#phr-records">Records</a><a href="#phr-messages">Messages</a></nav>
+    </div>
+    <div id="phr-messages" data-screen="phr-messages" class="hidden">
+      <div class="card"><b>Messages</b><div>Clinic thread · Refill request status · Referral progress</div><div class="muted">Unread labels; delivery status; ask care team.</div></div>
+      <nav><a href="#phr-home" data-tab="Home">Home</a><a href="#phr-appointments" data-tab="Appointments">Appointments</a><a href="#phr-records" data-tab="Records">Records</a><a class="active" href="#phr-messages" data-tab="Messages">Messages</a></nav>
+    </div>
+    <p class="muted">Account menu: Family members · Identity card · Payments &amp; insurance · Connected devices · Language · Notifications · Privacy. No More or Services catch-all.</p>
+  </section>
+
+  <section class="frame" aria-label="EMR structure B">
+    <h2>EMR — role work queue landing (queue-first)</h2>
+    <div class="sub">Central Clinic ▾ · Outpatient ▾ · Search patient or task · Dr. Sunita Rai (Practitioner)</div>
+    <div class="layout">
+      <aside class="rail" aria-label="Practitioner primary destinations">
+        <a class="active" href="#emr-today" data-dest="Today">Today</a>
+        <a href="#emr-schedule">Schedule</a>
+        <a href="#emr-patients">Patients</a>
+        <a href="#emr-results"><span data-en>Results</span><span data-ne>नतिजा</span> (3)</a>
+        <a href="#emr-inbox">Inbox (2)</a>
+        <div style="margin-top:8px;font-size:10px;color:#94A3B8">Workspace: Practitioner ▾</div>
+      </aside>
+      <div>
+        <div id="emr-today" data-screen="emr-today">
+          <div style="display:flex;justify-content:space-between;align-items:center"><b>Today's patients · Wed 12 May</b><button class="btn" type="button">Check in</button></div>
+          <div class="muted" style="margin:6px 0">Waiting 8 · In visit 2 · Done 11</div>
+          <table>
+            <thead><tr><th>Time</th><th>Patient / MRN</th><th>Visit</th><th>Status</th><th>Next action</th></tr></thead>
+            <tbody>
+              <tr><td>10:30</td><td>Maya Tamang / 00412</td><td>Follow-up</td><td><span class="pill">Waiting</span></td><td><a href="#emr-chart">Open chart</a></td></tr>
+              <tr><td>10:45</td><td>Arjun Poudel / 00913</td><td>New visit</td><td><span class="pill">Arrived</span></td><td><a href="#emr-chart">Open chart</a></td></tr>
+            </tbody>
+          </table>
+          <p class="muted">1 choice from landing to chart. Front desk / Nursing / Lab / Pharmacy / Cashier / Ward / Emergency get their own role landings (Arrivals, My patients, Orders, Prescriptions, Billing, Beds, Triage).</p>
+        </div>
+        <div id="emr-chart" data-screen="emr-chart" class="hidden">
+          <a href="#emr-today">← Back to Today</a>
+          <div class="card"><b>Maya Tamang</b> · MRN 00412 · DOB 1994-03-02 · <span class="pill">Verified</span> · Central Clinic · Active encounter <span class="pill">In visit</span> · Allergies: None recorded</div>
+          <div class="muted">Tabs: Summary · Visits · Results · Medicines · Orders · Documents. Keep queue position, filters and focus on return.</div>
+        </div>
+        <div id="emr-results" data-screen="emr-results" class="hidden">
+          <b>Results — unreviewed (3)</b>
+          <div class="card">Corrected HbA1c · Maya Tamang · <button class="btn" type="button">Open report</button> · 2 choices from landing (Results → report)</div>
+          <div class="muted">Review, acknowledgement and release are separate operations with accountable reviewer and timestamps.</div>
+        </div>
+        <div id="emr-inbox" data-screen="emr-inbox" class="hidden">
+          <b>Inbox</b><div class="card">Referral received · Refill request · Result critical alert</div>
+        </div>
+        <div id="emr-schedule" data-screen="emr-schedule" class="hidden"><b>Schedule</b><div class="card">Week view · availability editor · service templates · exceptions</div></div>
+        <div id="emr-patients" data-screen="emr-patients" class="hidden"><b>Patients</b><div class="card">Search by name/MRN/phone; registration; duplicate review</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="frame" aria-label="Ops structure B">
+    <h2>Ops — Work queue entry point</h2>
+    <div class="sub">Environment: Synthetic · Organization: Clinical Curator Demo Hospital ▾</div>
+    <nav aria-label="Ops navigation">
+      <a class="active" href="#ops-queue">Work queue</a>
+      <a href="#ops-people">People</a>
+      <a href="#ops-facilities">Facilities</a>
+      <a href="#ops-connections">Connections</a>
+      <a href="#ops-reports">Reports</a>
+      <a href="#ops-audit">Audit</a>
+    </nav>
+    <div id="ops-queue">
+      <div class="card"><b>Work queue</b>
+        <table>
+          <tr><th>Issue</th><th>Owner</th><th>Age</th><th>Status</th><th>Next action</th></tr>
+          <tr><td>Import failed — Synth Lab (2 pages)</td><td>Integration ops</td><td>3h</td><td><span class="pill">Needs review</span></td><td><a href="#ops-run">Open run</a></td></tr>
+          <tr><td>Practitioner verification pending</td><td>Credentialing</td><td>1d</td><td><span class="pill">Pending</span></td><td><a href="#ops-people">Verify</a></td></tr>
+        </table>
+      </div>
+    </div>
+    <div id="ops-run" class="hidden">
+      <a href="#ops-queue">← Back to Work queue</a>
+      <div class="card"><b>Import run detail</b><div class="muted">Capability · last success · failure category · affected count · runbook · permitted retry (2 choices from landing).</div></div>
+      <div class="muted">Platform operator sees Organizations, Connections, Jobs, System health, Audit. Connection failure opens run details with return path; verification under People with direct queue link.</div>
+    </div>
+    <div id="ops-people" class="hidden"><b>People</b><div class="card">Staff &amp; roles · Verification queue (direct link) · Invitations</div></div>
+    <div id="ops-facilities" class="hidden"><b>Facilities</b><div class="card">Branch tree · locations · services · directory publication</div></div>
+    <div id="ops-connections" class="hidden"><b>Connections</b><div class="card">Connector capabilities · conformance failures · disabled state reasons</div></div>
+    <div id="ops-reports" class="hidden"><b>Reports</b><div class="card">Governed exports · analytics</div></div>
+    <div id="ops-audit" class="hidden"><b>Audit</b><div class="card">Read-only audit timeline</div></div>
+  </section>
+</div>
+<script>
+  document.getElementById('lang-toggle').addEventListener('click', () => document.body.classList.toggle('ne'));
+  document.querySelectorAll('a[href^="#"]').forEach((link) => {
+    link.addEventListener('click', () => {
+      const target = document.querySelector(link.getAttribute('href'));
+      if (!target) return;
+      const scope = target.closest('section');
+      scope.querySelectorAll('[data-screen]').forEach((panel) => panel.classList.toggle('hidden', panel !== target));
+      scope.querySelectorAll('nav a, .rail a').forEach((a) => a.classList.toggle('active', a === link));
+    });
+  });
+</script>
+</body>
+</html>

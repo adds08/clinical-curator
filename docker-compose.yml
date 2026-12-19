@@ -78,6 +78,9 @@ services:
       MEDPLUM_BASE_URL: ${MEDPLUM_BASE_URL:-http://localhost:8103/}
       MEDPLUM_APP_BASE_URL: ${MEDPLUM_APP_BASE_URL:-http://localhost:3000/}
       MEDPLUM_STORAGE_BASE_URL: ${MEDPLUM_BASE_URL:-http://localhost:8103/}storage/
+      # Internal base URL used by vmcontext Bots for self-requests; keeps Bots
+      # working when the public MEDPLUM_BASE_URL uses a host-mapped test port.
+      MEDPLUM_VM_CONTEXT_BASE_URL: ${MEDPLUM_VM_CONTEXT_BASE_URL:-http://medplum-server:8103/}
 
       MEDPLUM_DATABASE_HOST: postgres
       MEDPLUM_DATABASE_PORT: 5432
@@ -142,6 +145,64 @@ services:
       retries: 10
       start_period: 30s
 
+  # Multi-tenant platform service: tenant registry, FHIR gateway, directory,
+  # device ingest, emergency SOS, interop connections. Owns `platform_*` tables
+  # in the same Postgres (no PHI in platform tables). Listens on :4000.
+  platform:
+    build:
+      context: ./services/platform
+      dockerfile: Dockerfile
+    image: clinical-curator-platform:${STACK_TAG:-local}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      setup:
+        condition: service_completed_successfully
+    ports:
+      - '${PLATFORM_PORT:-4000}:4000'
+    environment:
+      PLATFORM_PORT: 4000
+      PLATFORM_DATABASE_URL: postgres://${POSTGRES_USER:-medplum}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-medplum}
+      MEDPLUM_BASE_URL: http://medplum-server:8103/
+      PLATFORM_ADMIN_KEY: ${PLATFORM_ADMIN_KEY:-local-demo-platform-key}
+      CONFIG_PATH: /config/config.json
+      NP_CORE_CONFORMANCE_PATH: /config/np-core-conformance.json
+      DEFAULT_TENANT_SLUG: demo
+      DEFAULT_TENANT_NAME: Clinical Curator Demo Hospital
+      GATEWAY_POLICY_MODE: ${GATEWAY_POLICY_MODE:-audit}
+    volumes:
+      - cc_web_config:/config:ro
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          'fetch("http://localhost:4000/health").then(r => r.json()).then(d => { if (!d.ok) process.exit(1); }).catch(() => process.exit(1))',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  platform-worker:
+    image: clinical-curator-platform:${STACK_TAG:-local}
+    restart: unless-stopped
+    command: ['node', 'dist/worker.js']
+    depends_on:
+      platform:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    environment:
+      PLATFORM_DATABASE_URL: postgres://${POSTGRES_USER:-medplum}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-medplum}
+      MEDPLUM_BASE_URL: http://medplum-server:8103/
+      PLATFORM_ADMIN_KEY: ${PLATFORM_ADMIN_KEY:-local-demo-platform-key}
+      CONFIG_PATH: /config/config.json
+    volumes:
+      - cc_web_config:/config:ro
+
   # One-shot: the medplum-server runs as uid 1000 but Docker creates named
   # volume mount points as root; Binary storage (bot code, uploads) needs it
   # writable. Idempotent; exits 0.
@@ -168,7 +229,7 @@ services:
     build:
       context: ./medplum
       dockerfile: setup/Dockerfile
-    image: clinical-curator-setup:local
+    image: clinical-curator-setup:${STACK_TAG:-local}
     restart: 'no'
     depends_on:
       medplum-server:
@@ -206,13 +267,17 @@ services:
         EXPO_PUBLIC_CLIENT_ID: ${EXPO_PUBLIC_CLIENT_ID:-}
         # 1 shows one-tap demo account buttons on the login screen (test stacks only).
         EXPO_PUBLIC_DEMO_ACCOUNTS: ${EXPO_PUBLIC_DEMO_ACCOUNTS:-0}
-    image: clinical-curator-web:local
+        # all = unified web demo; phr|emr|practitioner|ops = separate product app builds.
+        EXPO_PUBLIC_APP_SURFACE: ${EXPO_PUBLIC_APP_SURFACE:-all}
+    image: clinical-curator-web:${STACK_TAG:-local}
     restart: unless-stopped
     depends_on:
       medplum-server:
         condition: service_healthy
       setup:
         condition: service_completed_successfully
+      platform:
+        condition: service_healthy
     ports:
       - '${WEB_PORT:-8080}:80'
     volumes:

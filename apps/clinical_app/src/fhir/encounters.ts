@@ -1,20 +1,31 @@
 import { normalizeErrorString } from '@medplum/core';
 import type { MedplumClient } from '@medplum/core';
-import type { CodeableConcept, Consent, Encounter, Patient, Practitioner, Reference } from '@medplum/fhirtypes';
+import type { CodeableConcept, Consent, Encounter, Organization, Patient, Practitioner, Reference } from '@medplum/fhirtypes';
+
+import { encounterIdentifier, npMeta } from './np-core';
 
 const ACT_CODE = 'http://terminology.hl7.org/CodeSystem/v3-ActCode';
 /** Local purpose code marking a consent that permits recording the encounter. */
 export const RECORDING_PURPOSE = 'urn:clinical-curator:consent-purpose';
 
-export function buildEncounter(patientRef: Reference<Patient>, practitionerRef: Reference<Practitioner>, reason?: string): Encounter {
+export function buildEncounter(
+  patientRef: Reference<Patient>,
+  practitionerRef: Reference<Practitioner>,
+  reason?: string,
+  facilityNhfr = 'DEMO-NHFR-0001',
+  serviceProvider?: Reference<Organization>,
+): Encounter {
   const now = new Date().toISOString();
   return {
     resourceType: 'Encounter',
+    meta: npMeta('encounter'),
+    identifier: [encounterIdentifier(facilityNhfr, `ENC-${Date.now()}`)],
     status: 'in-progress',
     class: { system: ACT_CODE, code: 'AMB', display: 'ambulatory' },
     type: [{ text: 'Clinical encounter' }],
     subject: patientRef,
     participant: [{ individual: practitionerRef }],
+    serviceProvider,
     reasonCode: reason ? [{ text: reason }] : undefined,
     period: { start: now },
   };

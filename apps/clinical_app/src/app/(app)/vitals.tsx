@@ -14,7 +14,7 @@ import { Card, EmptyState, ErrorState, LoadingState, PillButton, Screen, Section
 export default function VitalsScreen() {
   const medplum = useMedplum();
   const profile = useMedplumProfile();
-  const history = useFhirList('Observation', { category: 'vital-signs', _sort: '-date' }, 'Observation');
+  const history = useFhirList('Observation', { code: VITALS.map((v) => v.loinc).join(','), _sort: '-date' }, 'Observation');
   const [key, setKey] = useState<VitalKey>('bp');
   const [value, setValue] = useState('');
   const [diastolic, setDiastolic] = useState('');

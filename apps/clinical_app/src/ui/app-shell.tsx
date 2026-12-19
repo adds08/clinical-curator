@@ -3,6 +3,7 @@ import { TabList, TabSlot, TabTrigger, Tabs, type TabTriggerSlotProps } from 'ex
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { APP_SURFACE } from '@/app-surface';
 import { useAuth, type UserRole } from '@/auth/auth-context';
 import { useNotifications } from '@/fhir/alerts';
 import { shadow, Tk, TkText } from '@/theme/tokens';
@@ -13,39 +14,52 @@ import { go } from './nav';
 
 type NavItem = { name: string; href: string; label: string; icon: IconName };
 
-/** Patient navigation (bottom tabs / pill). */
+/** PHR navigation (patient/caregiver app surface). */
 const patientNav: NavItem[] = [
   { name: 'index', href: '/', label: 'Home', icon: 'home-outline' },
   { name: 'appointments', href: '/appointments', label: 'Appointments', icon: 'calendar-outline' },
   { name: 'records', href: '/records', label: 'Records', icon: 'folder-open-outline' },
   { name: 'services', href: '/services', label: 'Services', icon: 'apps-outline' },
-  { name: 'alerts', href: '/alerts', label: 'Alerts', icon: 'notifications-outline' },
+  { name: 'more', href: '/more', label: 'More', icon: 'ellipsis-horizontal-circle-outline' },
 ];
 
-/**
- * Practitioner navigation. Only routes that exist are listed; further slices
- * (Patients, Schedule, …) are added as the C-series features are built.
- */
+/** EMR / Practitioner navigation (clinical workspace). */
 const practitionerNav: NavItem[] = [
   { name: 'index', href: '/', label: 'Overview', icon: 'grid-outline' },
+  { name: 'queue', href: '/queue', label: 'Queue', icon: 'list-outline' },
   { name: 'patients', href: '/patients', label: 'Patients', icon: 'people-outline' },
-  { name: 'schedule', href: '/schedule', label: 'Schedule', icon: 'calendar-outline' },
-  { name: 'ncd', href: '/ncd', label: 'NCD', icon: 'pulse-outline' },
-  { name: 'profile', href: '/profile', label: 'Profile', icon: 'person-circle-outline' },
+  { name: 'results', href: '/results', label: 'Results', icon: 'flask-outline' },
+  { name: 'more', href: '/more', label: 'More', icon: 'ellipsis-horizontal-circle-outline' },
 ];
 
-/** Admin console navigation (A1–A5 in the same app; Audit reachable from home). */
+/** Ops console navigation (tenant/facility operations). */
 const adminNav: NavItem[] = [
   { name: 'index', href: '/', label: 'Overview', icon: 'grid-outline' },
-  { name: 'verification', href: '/admin/verification', label: 'Queue', icon: 'shield-checkmark-outline' },
+  { name: 'verification', href: '/admin/verification', label: 'Verification', icon: 'shield-checkmark-outline' },
   { name: 'facilities', href: '/admin/facilities', label: 'Facilities', icon: 'business-outline' },
   { name: 'users', href: '/admin/users', label: 'Users', icon: 'people-outline' },
-  { name: 'analytics', href: '/admin/analytics', label: 'Analytics', icon: 'bar-chart-outline' },
+  { name: 'more', href: '/more', label: 'More', icon: 'ellipsis-horizontal-circle-outline' },
+];
+
+const APP_BRAND: Record<UserRole, { name: string; surface: string }> = {
+  patient: { name: 'Clinical Curator', surface: 'PHR' },
+  practitioner: { name: 'Clinical Curator', surface: 'EMR' },
+  admin: { name: 'Clinical Curator', surface: 'Ops' },
+};
+
+/** Personal practitioner workspace when built as the standalone Practitioner app. */
+const practitionerPersonalNav: NavItem[] = [
+  { name: 'index', href: '/', label: 'Overview', icon: 'grid-outline' },
+  { name: 'schedule', href: '/schedule', label: 'Schedule', icon: 'calendar-outline' },
+  { name: 'patients', href: '/patients', label: 'Patients', icon: 'people-outline' },
+  { name: 'verify', href: '/verify', label: 'Credentials', icon: 'shield-checkmark-outline' },
+  { name: 'more', href: '/more', label: 'More', icon: 'ellipsis-horizontal-circle-outline' },
 ];
 
 function navForRole(role: UserRole | undefined): NavItem[] {
   if (role === 'patient') return patientNav;
   if (role === 'admin') return adminNav;
+  if (role === 'practitioner' && APP_SURFACE === 'practitioner') return practitionerPersonalNav;
   return practitionerNav;
 }
 
@@ -63,6 +77,7 @@ export function AppShell() {
   const { compact } = useLayout();
   const { user } = useAuth();
   const nav = navForRole(user?.role);
+  const brand = APP_BRAND[user?.role ?? 'patient'];
   const insets = useSafeAreaInsets();
   // SDK 58: web uses CSS env() for safe areas; native uses safe-area-context.
   const top = Platform.OS === 'web' ? 0 : insets.top;
@@ -79,7 +94,7 @@ export function AppShell() {
     return (
       <Tabs style={styles.root}>
         <View style={[styles.topBar, { paddingTop: top + Tk.s12 }]}>
-          <Logo />
+          <Logo surface={brand.surface} />
           <Actions compact />
         </View>
         <TabSlot style={styles.flex} />
@@ -96,7 +111,7 @@ export function AppShell() {
       {/* Logo + actions row; the pill nav is overlaid centred on it. */}
       <View style={styles.header}>
         <View style={styles.headerInner}>
-          <Logo />
+          <Logo surface={brand.surface} />
           <Actions />
         </View>
       </View>
@@ -130,13 +145,16 @@ function BottomTab({ item, isFocused, ...props }: TabProps) {
   );
 }
 
-function Logo() {
+function Logo({ surface }: { surface: string }) {
   return (
     <View style={styles.logoRow}>
       <View style={styles.logo}>
         <Ionicons name="pulse" size={16} color={Tk.onAccent} />
       </View>
       <Text style={TkText.subtitle}>Clinical Curator</Text>
+      <View style={styles.surfaceBadge}>
+        <Text style={[TkText.meta, { color: Tk.accent }]}>{surface}</Text>
+      </View>
     </View>
   );
 }
@@ -212,6 +230,12 @@ const styles = StyleSheet.create({
   bottomTab: { flex: 1, alignItems: 'center', gap: Tk.s4, minHeight: 48 },
   bottomIcon: { paddingHorizontal: Tk.s16, paddingVertical: 6, borderRadius: Tk.rPill },
   logoRow: { flexDirection: 'row', alignItems: 'center', gap: Tk.s8 },
+  surfaceBadge: {
+    paddingHorizontal: Tk.s8,
+    paddingVertical: 2,
+    borderRadius: Tk.rPill,
+    backgroundColor: Tk.accentTint,
+  },
   logo: {
     width: 28,
     height: 28,

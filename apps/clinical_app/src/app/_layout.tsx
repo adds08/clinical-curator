@@ -31,6 +31,9 @@ export const unstable_settings = {
 const CONFIG_ERROR =
   'No ClientApplication id was found. Start the stack with docker compose, then either set EXPO_PUBLIC_CLIENT_ID in apps/clinical_app/.env (printed by the setup job) or open the app through the docker web container.';
 
+/** D03 reference flows are mounted only in the explicit fixture build. */
+const REFERENCE_FLOWS_ENABLED = process.env.EXPO_PUBLIC_REFERENCE_FLOWS === '1';
+
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
     Outfit_300Light,
@@ -46,6 +49,10 @@ export default function RootLayout() {
   }, [fontError]);
 
   useEffect(() => {
+    if (REFERENCE_FLOWS_ENABLED) {
+      void SplashScreen.hideAsync();
+      return;
+    }
     let cancelled = false;
     (async () => {
       const clientId = await resolveClientId();
@@ -64,6 +71,14 @@ export default function RootLayout() {
   useEffect(() => {
     if (configError) SplashScreen.hideAsync();
   }, [configError]);
+
+  if (REFERENCE_FLOWS_ENABLED) {
+    return (
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: Tk.canvas } }}>
+        <Stack.Screen name="reference" />
+      </Stack>
+    );
+  }
 
   if (!fontsLoaded && !fontError) return null;
   if (configError) return <ConfigError message={configError} />;

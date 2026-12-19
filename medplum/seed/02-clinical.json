@@ -22,7 +22,7 @@
         "verificationStatus": {
           "coding": [
             {
-              "system": "http://terminology.hl7.org/CodeSystem/condition-verification",
+              "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
               "code": "confirmed"
             }
           ]
@@ -30,9 +30,9 @@
         "code": {
           "coding": [
             {
-              "system": "http://hl7.org/fhir/sid/icd-10",
-              "code": "E11.9",
-              "display": "Type 2 diabetes mellitus without complications"
+              "system": "http://id.who.int/icd/release/11/mms",
+              "code": "5A11",
+              "display": "Type 2 diabetes mellitus"
             }
           ],
           "text": "Type 2 diabetes mellitus without complications"
@@ -40,7 +40,12 @@
         "subject": {
           "reference": "urn:uuid:{{ID:patient-krishna}}"
         },
-        "onsetDateTime": "__REL:-1825:0:0"
+        "onsetDateTime": "__REL:-1825:0:0",
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-condition"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -69,7 +74,7 @@
         "verificationStatus": {
           "coding": [
             {
-              "system": "http://terminology.hl7.org/CodeSystem/condition-verification",
+              "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
               "code": "confirmed"
             }
           ]
@@ -77,9 +82,9 @@
         "code": {
           "coding": [
             {
-              "system": "http://hl7.org/fhir/sid/icd-10",
-              "code": "I10",
-              "display": "Essential (primary) hypertension"
+              "system": "http://id.who.int/icd/release/11/mms",
+              "code": "BA00",
+              "display": "Essential hypertension"
             }
           ],
           "text": "Essential (primary) hypertension"
@@ -87,7 +92,12 @@
         "subject": {
           "reference": "urn:uuid:{{ID:patient-sunita}}"
         },
-        "onsetDateTime": "__REL:-730:0:0"
+        "onsetDateTime": "__REL:-730:0:0",
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-condition"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -116,7 +126,7 @@
         "verificationStatus": {
           "coding": [
             {
-              "system": "http://terminology.hl7.org/CodeSystem/condition-verification",
+              "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
               "code": "confirmed"
             }
           ]
@@ -124,9 +134,9 @@
         "code": {
           "coding": [
             {
-              "system": "http://hl7.org/fhir/sid/icd-10",
-              "code": "J44.1",
-              "display": "Chronic obstructive pulmonary disease with acute exacerbation"
+              "system": "http://id.who.int/icd/release/11/mms",
+              "code": "CA22",
+              "display": "Chronic obstructive pulmonary disease"
             }
           ],
           "text": "Chronic obstructive pulmonary disease with acute exacerbation"
@@ -134,7 +144,12 @@
         "subject": {
           "reference": "urn:uuid:{{ID:patient-maya}}"
         },
-        "onsetDateTime": "__REL:-3650:0:0"
+        "onsetDateTime": "__REL:-3650:0:0",
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-condition"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -163,7 +178,7 @@
         "verificationStatus": {
           "coding": [
             {
-              "system": "http://terminology.hl7.org/CodeSystem/condition-verification",
+              "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
               "code": "confirmed"
             }
           ]
@@ -171,9 +186,9 @@
         "code": {
           "coding": [
             {
-              "system": "http://hl7.org/fhir/sid/icd-10",
-              "code": "O80",
-              "display": "Encounter for full-term uncomplicated delivery"
+              "system": "http://id.who.int/icd/release/11/mms",
+              "code": "JB40",
+              "display": "Single spontaneous delivery"
             }
           ],
           "text": "Encounter for full-term uncomplicated delivery"
@@ -181,7 +196,12 @@
         "subject": {
           "reference": "urn:uuid:{{ID:patient-priya}}"
         },
-        "onsetDateTime": "__REL:-60:0:0"
+        "onsetDateTime": "__REL:-60:0:0",
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-condition"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -210,7 +230,7 @@
         "verificationStatus": {
           "coding": [
             {
-              "system": "http://terminology.hl7.org/CodeSystem/condition-verification",
+              "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
               "code": "provisional"
             }
           ]
@@ -218,9 +238,9 @@
         "code": {
           "coding": [
             {
-              "system": "http://hl7.org/fhir/sid/icd-10",
-              "code": "F32.1",
-              "display": "Major depressive disorder, single episode, moderate"
+              "system": "http://id.who.int/icd/release/11/mms",
+              "code": "6A70",
+              "display": "Single episode depressive disorder"
             }
           ],
           "text": "Major depressive disorder, single episode, moderate"
@@ -228,7 +248,12 @@
         "subject": {
           "reference": "urn:uuid:{{ID:patient-deepak}}"
         },
-        "onsetDateTime": "__REL:-90:0:0"
+        "onsetDateTime": "__REL:-90:0:0",
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-condition"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -257,7 +282,7 @@
         "verificationStatus": {
           "coding": [
             {
-              "system": "http://terminology.hl7.org/CodeSystem/condition-verification",
+              "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
               "code": "confirmed"
             }
           ]
@@ -265,8 +290,8 @@
         "code": {
           "coding": [
             {
-              "system": "http://hl7.org/fhir/sid/icd-10",
-              "code": "M54.5",
+              "system": "http://id.who.int/icd/release/11/mms",
+              "code": "ME84",
               "display": "Low back pain"
             }
           ],
@@ -275,7 +300,12 @@
         "subject": {
           "reference": "urn:uuid:{{ID:patient-ram}}"
         },
-        "onsetDateTime": "__REL:-180:0:0"
+        "onsetDateTime": "__REL:-180:0:0",
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-condition"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -304,7 +334,7 @@
         "verificationStatus": {
           "coding": [
             {
-              "system": "http://terminology.hl7.org/CodeSystem/condition-verification",
+              "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
               "code": "confirmed"
             }
           ]
@@ -312,8 +342,8 @@
         "code": {
           "coding": [
             {
-              "system": "http://hl7.org/fhir/sid/icd-10",
-              "code": "J06.9",
+              "system": "http://id.who.int/icd/release/11/mms",
+              "code": "CA06",
               "display": "Acute upper respiratory infection, unspecified"
             }
           ],
@@ -322,7 +352,12 @@
         "subject": {
           "reference": "urn:uuid:{{ID:patient-arjun}}"
         },
-        "onsetDateTime": "__REL:-30:0:0"
+        "onsetDateTime": "__REL:-30:0:0",
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-condition"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -351,7 +386,7 @@
         "verificationStatus": {
           "coding": [
             {
-              "system": "http://terminology.hl7.org/CodeSystem/condition-verification",
+              "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
               "code": "confirmed"
             }
           ]
@@ -359,9 +394,9 @@
         "code": {
           "coding": [
             {
-              "system": "http://hl7.org/fhir/sid/icd-10",
-              "code": "E78.5",
-              "display": "Hyperlipidemia, unspecified"
+              "system": "http://id.who.int/icd/release/11/mms",
+              "code": "5C80",
+              "display": "Disorder of lipoprotein metabolism"
             }
           ],
           "text": "Hyperlipidemia, unspecified"
@@ -369,7 +404,12 @@
         "subject": {
           "reference": "urn:uuid:{{ID:patient-arjun}}"
         },
-        "onsetDateTime": "__REL:-365:0:0"
+        "onsetDateTime": "__REL:-365:0:0",
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-condition"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -423,6 +463,11 @@
         },
         "recorder": {
           "reference": "urn:uuid:{{ID:practitioner-elena}}"
+        },
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-allergyintolerance"
+          ]
         }
       },
       "request": {
@@ -477,6 +522,11 @@
         },
         "recorder": {
           "reference": "urn:uuid:{{ID:practitioner-bikesh}}"
+        },
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-allergyintolerance"
+          ]
         }
       },
       "request": {
@@ -531,6 +581,11 @@
         },
         "recorder": {
           "reference": "urn:uuid:{{ID:practitioner-nisha}}"
+        },
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-allergyintolerance"
+          ]
         }
       },
       "request": {
@@ -585,6 +640,11 @@
         },
         "recorder": {
           "reference": "urn:uuid:{{ID:practitioner-rajesh}}"
+        },
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-allergyintolerance"
+          ]
         }
       },
       "request": {
@@ -639,6 +699,11 @@
         },
         "recorder": {
           "reference": "urn:uuid:{{ID:practitioner-elena}}"
+        },
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-allergyintolerance"
+          ]
         }
       },
       "request": {
@@ -661,18 +726,30 @@
         "vaccineCode": {
           "coding": [
             {
-              "system": "http://hl7.org/fhir/sid/cvx",
-              "code": "140",
-              "display": "Influenza Vaccine (Quadrivalent)"
+              "system": "http://snomed.info/sct",
+              "code": "1181000221105",
+              "display": "Influenza virus antigen only vaccine product"
             }
           ],
-          "text": "Influenza Vaccine (Quadrivalent)"
+          "text": "Influenza virus antigen only vaccine product"
         },
         "patient": {
           "reference": "urn:uuid:{{ID:patient-arjun}}"
         },
         "occurrenceDateTime": "__REL:-30:0:0",
-        "lotNumber": "FL2025-KTM-001"
+        "lotNumber": "FL2025-KTM-001",
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-immunization"
+          ]
+        },
+        "primarySource": true,
+        "protocolApplied": [
+          {
+            "series": "EPI Schedule",
+            "doseNumberPositiveInt": 1
+          }
+        ]
       },
       "request": {
         "method": "POST",
@@ -694,18 +771,30 @@
         "vaccineCode": {
           "coding": [
             {
-              "system": "http://hl7.org/fhir/sid/cvx",
-              "code": "208",
-              "display": "COVID-19 Vaccine (Pfizer-BioNTech)"
+              "system": "http://snomed.info/sct",
+              "code": "28531000087107",
+              "display": "COVID-19 vaccine"
             }
           ],
-          "text": "COVID-19 Vaccine (Pfizer-BioNTech)"
+          "text": "COVID-19 vaccine"
         },
         "patient": {
           "reference": "urn:uuid:{{ID:patient-arjun}}"
         },
         "occurrenceDateTime": "__REL:-180:0:0",
-        "lotNumber": "CV2024-KTM-4521"
+        "lotNumber": "CV2024-KTM-4521",
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-immunization"
+          ]
+        },
+        "primarySource": true,
+        "protocolApplied": [
+          {
+            "series": "EPI Schedule",
+            "doseNumberPositiveInt": 1
+          }
+        ]
       },
       "request": {
         "method": "POST",
@@ -727,18 +816,30 @@
         "vaccineCode": {
           "coding": [
             {
-              "system": "http://hl7.org/fhir/sid/cvx",
-              "code": "19",
-              "display": "BCG Vaccine"
+              "system": "http://snomed.info/sct",
+              "code": "1861000221106",
+              "display": "Bacillus Calmette-Guerin antigen only vaccine product"
             }
           ],
-          "text": "BCG Vaccine"
+          "text": "Bacillus Calmette-Guerin antigen only vaccine product"
         },
         "patient": {
           "reference": "urn:uuid:{{ID:patient-priya}}"
         },
         "occurrenceDateTime": "__REL:-9125:0:0",
-        "lotNumber": "BCG1998-NPL-001"
+        "lotNumber": "BCG1998-NPL-001",
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-immunization"
+          ]
+        },
+        "primarySource": true,
+        "protocolApplied": [
+          {
+            "series": "EPI Schedule",
+            "doseNumberPositiveInt": 1
+          }
+        ]
       },
       "request": {
         "method": "POST",
@@ -760,18 +861,30 @@
         "vaccineCode": {
           "coding": [
             {
-              "system": "http://hl7.org/fhir/sid/cvx",
-              "code": "20",
-              "display": "DPT Vaccine"
+              "system": "http://snomed.info/sct",
+              "code": "871875004",
+              "display": "Bordetella pertussis and Clostridium tetani and Corynebacterium diphtheriae antigens only vaccine product"
             }
           ],
-          "text": "DPT Vaccine"
+          "text": "Bordetella pertussis and Clostridium tetani and Corynebacterium diphtheriae antigens only vaccine product"
         },
         "patient": {
           "reference": "urn:uuid:{{ID:patient-ram}}"
         },
         "occurrenceDateTime": "__REL:-21900:0:0",
-        "lotNumber": "DPT1965-NPL-012"
+        "lotNumber": "DPT1965-NPL-012",
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-immunization"
+          ]
+        },
+        "primarySource": true,
+        "protocolApplied": [
+          {
+            "series": "EPI Schedule",
+            "doseNumberPositiveInt": 1
+          }
+        ]
       },
       "request": {
         "method": "POST",
@@ -793,18 +906,30 @@
         "vaccineCode": {
           "coding": [
             {
-              "system": "http://hl7.org/fhir/sid/cvx",
-              "code": "08",
-              "display": "Hepatitis B Vaccine"
+              "system": "http://snomed.info/sct",
+              "code": "871822003",
+              "display": "Hepatitis B virus antigen only vaccine product"
             }
           ],
-          "text": "Hepatitis B Vaccine"
+          "text": "Hepatitis B virus antigen only vaccine product"
         },
         "patient": {
           "reference": "urn:uuid:{{ID:patient-deepak}}"
         },
         "occurrenceDateTime": "__REL:-365:0:0",
-        "lotNumber": "HB2025-KTM-789"
+        "lotNumber": "HB2025-KTM-789",
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-immunization"
+          ]
+        },
+        "primarySource": true,
+        "protocolApplied": [
+          {
+            "series": "EPI Schedule",
+            "doseNumberPositiveInt": 1
+          }
+        ]
       },
       "request": {
         "method": "POST",
@@ -851,6 +976,11 @@
           "unit": "/min",
           "system": "http://unitsofmeasure.org",
           "code": "/min"
+        },
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-heart-rate-observation"
+          ]
         }
       },
       "request": {
@@ -884,8 +1014,8 @@
           "coding": [
             {
               "system": "http://loinc.org",
-              "code": "8535-0",
-              "display": "Blood pressure systolic and diastolic"
+              "code": "85354-9",
+              "display": "Blood pressure panel with all children optional"
             }
           ]
         },
@@ -928,7 +1058,12 @@
               "code": "mm[Hg]"
             }
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-blood-pressure-observation"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -971,10 +1106,15 @@
         },
         "effectiveDateTime": "__REL:0:8:0",
         "valueQuantity": {
-          "value": 98.6,
-          "unit": "[degF]",
+          "value": 37,
+          "unit": "�C",
           "system": "http://unitsofmeasure.org",
-          "code": "[degF]"
+          "code": "Cel"
+        },
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-body-temperature-observation"
+          ]
         }
       },
       "request": {
@@ -1022,6 +1162,11 @@
           "unit": "%",
           "system": "http://unitsofmeasure.org",
           "code": "%"
+        },
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-oxygen-saturation-observation"
+          ]
         }
       },
       "request": {
@@ -1069,6 +1214,11 @@
           "unit": "/min",
           "system": "http://unitsofmeasure.org",
           "code": "/min"
+        },
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-heart-rate-observation"
+          ]
         }
       },
       "request": {
@@ -1102,8 +1252,8 @@
           "coding": [
             {
               "system": "http://loinc.org",
-              "code": "8535-0",
-              "display": "Blood pressure systolic and diastolic"
+              "code": "85354-9",
+              "display": "Blood pressure panel with all children optional"
             }
           ]
         },
@@ -1146,7 +1296,12 @@
               "code": "mm[Hg]"
             }
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-blood-pressure-observation"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -1193,6 +1348,11 @@
           "unit": "%",
           "system": "http://unitsofmeasure.org",
           "code": "%"
+        },
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-oxygen-saturation-observation"
+          ]
         }
       },
       "request": {
@@ -1240,6 +1400,11 @@
           "unit": "/min",
           "system": "http://unitsofmeasure.org",
           "code": "/min"
+        },
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-heart-rate-observation"
+          ]
         }
       },
       "request": {
@@ -1283,10 +1448,15 @@
         },
         "effectiveDateTime": "__REL:0:8:0",
         "valueQuantity": {
-          "value": 99.1,
-          "unit": "[degF]",
+          "value": 37.3,
+          "unit": "�C",
           "system": "http://unitsofmeasure.org",
-          "code": "[degF]"
+          "code": "Cel"
+        },
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-body-temperature-observation"
+          ]
         }
       },
       "request": {
@@ -1320,8 +1490,8 @@
           "coding": [
             {
               "system": "http://loinc.org",
-              "code": "8535-0",
-              "display": "Blood pressure systolic and diastolic"
+              "code": "85354-9",
+              "display": "Blood pressure panel with all children optional"
             }
           ]
         },
@@ -1364,7 +1534,12 @@
               "code": "mm[Hg]"
             }
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-blood-pressure-observation"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -1411,6 +1586,11 @@
           "unit": "%",
           "system": "http://unitsofmeasure.org",
           "code": "%"
+        },
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-oxygen-saturation-observation"
+          ]
         }
       },
       "request": {
@@ -1444,8 +1624,8 @@
           "coding": [
             {
               "system": "http://loinc.org",
-              "code": "8535-0",
-              "display": "Blood pressure systolic and diastolic"
+              "code": "85354-9",
+              "display": "Blood pressure panel with all children optional"
             }
           ]
         },
@@ -1488,7 +1668,12 @@
               "code": "mm[Hg]"
             }
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-blood-pressure-observation"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -1535,6 +1720,11 @@
           "unit": "/min",
           "system": "http://unitsofmeasure.org",
           "code": "/min"
+        },
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-heart-rate-observation"
+          ]
         }
       },
       "request": {
@@ -1582,6 +1772,11 @@
           "unit": "%",
           "system": "http://unitsofmeasure.org",
           "code": "%"
+        },
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-lab-result-observation"
+          ]
         }
       },
       "request": {
@@ -1629,6 +1824,11 @@
           "unit": "mg/dL",
           "system": "http://unitsofmeasure.org",
           "code": "mg/dL"
+        },
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-lab-result-observation"
+          ]
         }
       },
       "request": {
@@ -1676,6 +1876,11 @@
           "unit": "m[IU]/L",
           "system": "http://unitsofmeasure.org",
           "code": "m[IU]/L"
+        },
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-lab-result-observation"
+          ]
         }
       },
       "request": {
@@ -1723,6 +1928,11 @@
           "unit": "U/L",
           "system": "http://unitsofmeasure.org",
           "code": "U/L"
+        },
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-lab-result-observation"
+          ]
         }
       },
       "request": {
@@ -1770,6 +1980,11 @@
           "unit": "mg/dL",
           "system": "http://unitsofmeasure.org",
           "code": "mg/dL"
+        },
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-lab-result-observation"
+          ]
         }
       },
       "request": {
@@ -1817,6 +2032,11 @@
           "unit": "g/dL",
           "system": "http://unitsofmeasure.org",
           "code": "g/dL"
+        },
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-lab-result-observation"
+          ]
         }
       },
       "request": {
@@ -1854,6 +2074,31 @@
           {
             "reference": "urn:uuid:{{ID:obs-arjun-chol}}"
           }
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-lab-report"
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                "code": "LAB",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "encounter": {
+          "reference": "urn:uuid:{{ID:enc-arjun-cardio-01}}"
+        },
+        "issued": "__REL:-14:12:0",
+        "performer": [
+          {
+            "reference": "urn:uuid:{{ID:org-nepal-mediciti}}"
+          }
         ]
       },
       "request": {
@@ -1886,7 +2131,37 @@
           "reference": "urn:uuid:{{ID:patient-maya}}"
         },
         "effectiveDateTime": "__REL:-2:8:0",
-        "conclusion": "Hyperinflated lungs consistent with COPD. No acute infiltrates."
+        "conclusion": "Hyperinflated lungs consistent with COPD. No acute infiltrates.",
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-radiology-report"
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                "code": "RAD",
+                "display": "Radiology"
+              }
+            ]
+          }
+        ],
+        "encounter": {
+          "reference": "urn:uuid:{{ID:enc-maya-copd-01}}"
+        },
+        "issued": "__REL:-2:11:0",
+        "performer": [
+          {
+            "reference": "urn:uuid:{{ID:org-bir-hospital}}"
+          }
+        ],
+        "resultsInterpreter": [
+          {
+            "reference": "urn:uuid:{{ID:practitioner-arpan}}"
+          }
+        ]
       },
       "request": {
         "method": "POST",
@@ -1950,7 +2225,37 @@
           "reference": "urn:uuid:{{ID:patient-priya}}"
         },
         "effectiveDateTime": "__REL:-5:11:0",
-        "conclusion": "Single viable intrauterine pregnancy at 28 weeks. Normal fetal biometry."
+        "conclusion": "Single viable intrauterine pregnancy at 28 weeks. Normal fetal biometry.",
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-radiology-report"
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                "code": "RAD",
+                "display": "Radiology"
+              }
+            ]
+          }
+        ],
+        "encounter": {
+          "reference": "urn:uuid:{{ID:enc-priya-prenatal-01}}"
+        },
+        "issued": "__REL:-5:12:0",
+        "performer": [
+          {
+            "reference": "urn:uuid:{{ID:org-grande-hospital}}"
+          }
+        ],
+        "resultsInterpreter": [
+          {
+            "reference": "urn:uuid:{{ID:practitioner-nisha}}"
+          }
+        ]
       },
       "request": {
         "method": "POST",
@@ -1965,6 +2270,11 @@
         "identifier": [
           {
             "system": "urn:clinical-curator:seed",
+            "value": "enc-arjun-cardio-01"
+          },
+          {
+            "use": "official",
+            "system": "http://nhfr.digitalhealth.gov.np/DEMO-NHFR-0001",
             "value": "enc-arjun-cardio-01"
           }
         ],
@@ -2012,6 +2322,11 @@
         "period": {
           "start": "__REL:-14:9:0",
           "end": "__REL:-14:10:0"
+        },
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-encounter"
+          ]
         }
       },
       "request": {
@@ -2027,6 +2342,11 @@
         "identifier": [
           {
             "system": "urn:clinical-curator:seed",
+            "value": "enc-sunita-htn-01"
+          },
+          {
+            "use": "official",
+            "system": "http://nhfr.digitalhealth.gov.np/DEMO-NHFR-0001",
             "value": "enc-sunita-htn-01"
           }
         ],
@@ -2074,6 +2394,11 @@
         "period": {
           "start": "__REL:-10:10:0",
           "end": "__REL:-10:10:45"
+        },
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-encounter"
+          ]
         }
       },
       "request": {
@@ -2089,6 +2414,11 @@
         "identifier": [
           {
             "system": "urn:clinical-curator:seed",
+            "value": "enc-ram-knee-01"
+          },
+          {
+            "use": "official",
+            "system": "http://nhfr.digitalhealth.gov.np/DEMO-NHFR-0001",
             "value": "enc-ram-knee-01"
           }
         ],
@@ -2136,6 +2466,11 @@
         "period": {
           "start": "__REL:-7:10:0",
           "end": "__REL:-7:10:30"
+        },
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-encounter"
+          ]
         }
       },
       "request": {
@@ -2151,6 +2486,11 @@
         "identifier": [
           {
             "system": "urn:clinical-curator:seed",
+            "value": "enc-priya-prenatal-01"
+          },
+          {
+            "use": "official",
+            "system": "http://nhfr.digitalhealth.gov.np/DEMO-NHFR-0001",
             "value": "enc-priya-prenatal-01"
           }
         ],
@@ -2198,6 +2538,11 @@
         "period": {
           "start": "__REL:-5:11:0",
           "end": "__REL:-5:11:40"
+        },
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-encounter"
+          ]
         }
       },
       "request": {
@@ -2213,6 +2558,11 @@
         "identifier": [
           {
             "system": "urn:clinical-curator:seed",
+            "value": "enc-krishna-diabetes-01"
+          },
+          {
+            "use": "official",
+            "system": "http://nhfr.digitalhealth.gov.np/DEMO-NHFR-0001",
             "value": "enc-krishna-diabetes-01"
           }
         ],
@@ -2260,6 +2610,11 @@
         "period": {
           "start": "__REL:-4:9:0",
           "end": "__REL:-4:9:30"
+        },
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-encounter"
+          ]
         }
       },
       "request": {
@@ -2275,6 +2630,11 @@
         "identifier": [
           {
             "system": "urn:clinical-curator:seed",
+            "value": "enc-maya-copd-01"
+          },
+          {
+            "use": "official",
+            "system": "http://nhfr.digitalhealth.gov.np/DEMO-NHFR-0001",
             "value": "enc-maya-copd-01"
           }
         ],
@@ -2322,6 +2682,11 @@
         "period": {
           "start": "__REL:-2:8:0",
           "end": "__REL:-2:11:0"
+        },
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-encounter"
+          ]
         }
       },
       "request": {
@@ -2337,6 +2702,11 @@
         "identifier": [
           {
             "system": "urn:clinical-curator:seed",
+            "value": "enc-deepak-anxiety-01"
+          },
+          {
+            "use": "official",
+            "system": "http://nhfr.digitalhealth.gov.np/DEMO-NHFR-0001",
             "value": "enc-deepak-anxiety-01"
           }
         ],
@@ -2384,6 +2754,11 @@
         "period": {
           "start": "__REL:-3:14:0",
           "end": "__REL:-3:14:50"
+        },
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-encounter"
+          ]
         }
       },
       "request": {
@@ -2399,6 +2774,11 @@
         "identifier": [
           {
             "system": "urn:clinical-curator:seed",
+            "value": "enc-sita-physical-01"
+          },
+          {
+            "use": "official",
+            "system": "http://nhfr.digitalhealth.gov.np/DEMO-NHFR-0001",
             "value": "enc-sita-physical-01"
           }
         ],
@@ -2446,6 +2826,11 @@
         "period": {
           "start": "__REL:-6:11:0",
           "end": "__REL:-6:12:0"
+        },
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-encounter"
+          ]
         }
       },
       "request": {
@@ -2976,7 +3361,12 @@
         "encounter": {
           "reference": "urn:uuid:{{ID:enc-krishna-diabetes-01}}"
         },
-        "occurrenceDateTime": "__REL:3:9:0"
+        "occurrenceDateTime": "__REL:3:9:0",
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-servicerequest"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -3026,7 +3416,12 @@
         "encounter": {
           "reference": "urn:uuid:{{ID:enc-maya-copd-01}}"
         },
-        "occurrenceDateTime": "__REL:-2:8:0"
+        "occurrenceDateTime": "__REL:-2:8:0",
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-servicerequest"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -3076,7 +3471,12 @@
         "encounter": {
           "reference": "urn:uuid:{{ID:enc-priya-prenatal-01}}"
         },
-        "occurrenceDateTime": "__REL:2:9:0"
+        "occurrenceDateTime": "__REL:2:9:0",
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-servicerequest"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -3117,7 +3517,12 @@
           {
             "text": "500mg orally three times daily for 7 days"
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-medicationrequest"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -3140,9 +3545,9 @@
         "medicationCodeableConcept": {
           "coding": [
             {
-              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
-              "code": "861007",
-              "display": "Metformin 500mg"
+              "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/nepal-drug",
+              "code": "metformin",
+              "display": "Metformin"
             }
           ],
           "text": "Metformin 500mg"
@@ -3158,7 +3563,12 @@
           {
             "text": "500mg orally twice daily with meals"
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-medicationrequest"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -3181,9 +3591,9 @@
         "medicationCodeableConcept": {
           "coding": [
             {
-              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
-              "code": "329528",
-              "display": "Amlodipine 5mg"
+              "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/nepal-drug",
+              "code": "amlodipine",
+              "display": "Amlodipine"
             }
           ],
           "text": "Amlodipine 5mg"
@@ -3199,7 +3609,12 @@
           {
             "text": "5mg once daily in the morning"
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-medicationrequest"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -3222,9 +3637,9 @@
         "medicationCodeableConcept": {
           "coding": [
             {
-              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
-              "code": "435",
-              "display": "Salbutamol inhaler"
+              "system": "http://fhir.digitalhealth.gov.np/core/CodeSystem/nepal-drug",
+              "code": "salbutamol",
+              "display": "Salbutamol"
             }
           ],
           "text": "Salbutamol inhaler"
@@ -3240,7 +3655,12 @@
           {
             "text": "2 puffs every 4-6 hours as needed"
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-medicationrequest"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -3281,7 +3701,12 @@
           {
             "text": "1 tablet daily"
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-medicationrequest"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -3322,7 +3747,12 @@
           {
             "text": "50mg once daily in the morning"
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-medicationrequest"
+          ]
+        }
       },
       "request": {
         "method": "POST",
@@ -3363,7 +3793,12 @@
           {
             "text": "400mg orally three times daily with food"
           }
-        ]
+        ],
+        "meta": {
+          "profile": [
+            "http://fhir.digitalhealth.gov.np/core/StructureDefinition/np-core-medicationrequest"
+          ]
+        }
       },
       "request": {
         "method": "POST",

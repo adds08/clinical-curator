@@ -6,6 +6,7 @@ import { Text, View } from 'react-native';
 
 import { useAuth } from '@/auth/auth-context';
 import { PatientPicker } from '@/features/practitioner/patient-picker';
+import { NP_CORE_SYSTEM, npMeta } from '@/fhir/np-core';
 import { conceptText } from '@/fhir/records';
 import { useFhirList } from '@/fhir/use-list';
 import { Tk, TkText } from '@/theme/tokens';
@@ -24,19 +25,18 @@ const TESTS = [
   { key: '3016-3', label: 'TSH' },
 ] as const;
 const IMAGING = [
-  { key: 'cxr-2view', label: 'Chest X-ray (2 views)' },
-  { key: 'us-abdomen', label: 'Abdominal ultrasound' },
-  { key: 'ct-head', label: 'CT head' },
-  { key: 'ecg-12', label: '12-lead ECG' },
+  { key: '399208008', label: 'Chest X-ray (2 views)' },
+  { key: '418394000', label: 'Abdominal ultrasound' },
+  { key: '303653007', label: 'CT head' },
+  { key: '29303009', label: '12-lead ECG' },
 ] as const;
-const IMAGING_SYSTEM = 'urn:clinical-curator:imaging';
 const MEDICATIONS = [
-  { key: '1191', label: 'Paracetamol 500mg' },
-  { key: '723', label: 'Amoxicillin 500mg' },
-  { key: '6809', label: 'Metformin 500mg' },
-  { key: '83367', label: 'Atorvastatin 20mg' },
-  { key: '17767', label: 'Amlodipine 5mg' },
-  { key: '7646', label: 'Omeprazole 20mg' },
+  { key: 'paracetamol', label: 'Paracetamol 500mg', system: NP_CORE_SYSTEM.nepalDrug, display: 'Paracetamol' },
+  { key: '723', label: 'Amoxicillin 500mg', system: RXNORM, display: 'Amoxicillin 500mg' },
+  { key: 'metformin', label: 'Metformin 500mg', system: NP_CORE_SYSTEM.nepalDrug, display: 'Metformin' },
+  { key: 'atorvastatin', label: 'Atorvastatin 20mg', system: NP_CORE_SYSTEM.nepalDrug, display: 'Atorvastatin' },
+  { key: 'amlodipine', label: 'Amlodipine 5mg', system: NP_CORE_SYSTEM.nepalDrug, display: 'Amlodipine' },
+  { key: '7646', label: 'Omeprazole 20mg', system: RXNORM, display: 'Omeprazole 20mg' },
 ] as const;
 
 type OrderType = 'lab' | 'imaging' | 'prescription';
@@ -77,11 +77,13 @@ export default function NewOrderScreen() {
     const picked = options.find((o) => o.key === item) ?? options[0];
     try {
       if (type === 'prescription') {
+        const med = picked as (typeof MEDICATIONS)[number];
         await medplum.createResource({
           resourceType: 'MedicationRequest',
+          meta: npMeta('medicationRequest'),
           status: 'active',
           intent: 'order',
-          medicationCodeableConcept: { coding: [{ system: RXNORM, code: picked.key, display: picked.label }], text: picked.label },
+          medicationCodeableConcept: { coding: [{ system: med.system, code: med.key, display: med.display }], text: med.label },
           subject: subjectRef,
           requester: requesterRef,
           authoredOn: new Date().toISOString(),
@@ -90,12 +92,14 @@ export default function NewOrderScreen() {
         const imaging = type === 'imaging';
         await medplum.createResource({
           resourceType: 'ServiceRequest',
+          meta: npMeta('serviceRequest'),
           status: 'active',
           intent: 'order',
           category: [{ coding: imaging ? [{ system: SNOMED, code: '397712008', display: 'Imaging' }] : [{ system: SNOMED, code: '108252007', display: 'Laboratory procedure' }] }],
+          priority: 'routine',
           code: {
             coding: imaging
-              ? [{ system: IMAGING_SYSTEM, code: picked.key, display: picked.label }]
+              ? [{ system: SNOMED, code: picked.key, display: picked.label }]
               : [{ system: LOINC, code: picked.key, display: picked.label }],
             text: picked.label,
           },
@@ -141,6 +145,7 @@ function DispenseSection({ patientRef }: { patientRef: string }) {
     try {
       await medplum.createResource({
         resourceType: 'MedicationDispense',
+        meta: npMeta('medicationDispense'),
         status: 'completed',
         medicationCodeableConcept: medReq.medicationCodeableConcept,
         subject: medReq.subject,

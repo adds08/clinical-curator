@@ -1,0 +1,43 @@
+{
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "local"
+  },
+  "build": {
+    "phr": {
+      "env": {
+        "APP_SURFACE": "phr",
+        "EXPO_PUBLIC_APP_SURFACE": "phr"
+      },
+      "android": { "buildType": "apk" },
+      "ios": { "simulator": false }
+    },
+    "emr": {
+      "env": {
+        "APP_SURFACE": "emr",
+        "EXPO_PUBLIC_APP_SURFACE": "emr"
+      },
+      "android": { "buildType": "apk" },
+      "ios": { "simulator": false }
+    },
+    "practitioner": {
+      "env": {
+        "APP_SURFACE": "practitioner",
+        "EXPO_PUBLIC_APP_SURFACE": "practitioner"
+      },
+      "android": { "buildType": "apk" },
+      "ios": { "simulator": false }
+    },
+    "ops": {
+      "env": {
+        "APP_SURFACE": "ops",
+        "EXPO_PUBLIC_APP_SURFACE": "ops"
+      },
+      "android": { "buildType": "apk" },
+      "ios": { "simulator": false }
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}

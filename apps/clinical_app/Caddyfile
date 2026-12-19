@@ -11,6 +11,33 @@
 		file_server
 	}
 
+	# Platform service: tenant API, FHIR gateway, device ingest, directory.
+	handle /api/* {
+		reverse_proxy platform:4000
+	}
+	handle /devices/* {
+		reverse_proxy platform:4000
+	}
+	handle /fhir/* {
+		reverse_proxy platform:4000
+	}
+	handle /t/* {
+		reverse_proxy platform:4000
+	}
+	handle /platform/* {
+		reverse_proxy platform:4000
+	}
+	# Medplum auth/OAuth/storage proxied through the tenant-aware platform gateway.
+	handle /oauth2/* {
+		reverse_proxy platform:4000
+	}
+	handle /auth/* {
+		reverse_proxy platform:4000
+	}
+	handle /storage/* {
+		reverse_proxy platform:4000
+	}
+
 	handle {
 		root * /srv
 		try_files {path} /index.html

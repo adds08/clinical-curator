@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   app:
-    name: Clinical app (tsc + lint)
+    name: Clinical app (typecheck + lint)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,14 +29,46 @@ jobs:
 
       - name: Typecheck
         working-directory: apps/clinical_app
-        run: npx tsc --noEmit
+        run: npm run typecheck
 
       - name: Lint
         working-directory: apps/clinical_app
-        run: npx expo lint
+        run: npm run lint
+
+  platform:
+    name: Platform service (build + discovered tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: services/platform/package-lock.json
+
+      - name: Install dependencies
+        working-directory: services/platform
+        run: npm ci
+
+      - name: Build
+        working-directory: services/platform
+        run: npm run build
+
+      - name: Tests (auto-discovered)
+        working-directory: services/platform
+        run: npm test -- --label platform --report ../../tooling/reports/platform-tests.json
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: platform-test-report
+          path: tooling/reports/platform-tests.json
+          if-no-files-found: ignore
 
   setup:
-    name: Medplum setup job (build + tests)
+    name: Medplum setup (build + bot/fixture tests)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -54,6 +86,53 @@ jobs:
       - name: Build
         working-directory: medplum/setup
         run: npm run build
+
+      - name: Tests (bots, fixtures, NP Core)
+        working-directory: medplum/setup
+        run: npm test -- --label setup --report ../../tooling/reports/setup-tests.json
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: setup-test-report
+          path: tooling/reports/setup-tests.json
+          if-no-files-found: ignore
+
+  tooling:
+    name: Tooling tests + benchmark
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Token drift and contrast check
+        run: node tooling/design-tokens.mjs --check
+
+      - name: Discovered tooling tests
+        run: node tooling/run-tests.mjs tooling --label tooling --report tooling/reports/tooling-tests.json
+
+      - name: Build platform for benchmark modules
+        working-directory: services/platform
+        run: |
+          npm ci
+          npm run build
+
+      - name: Benchmark
+        run: node tooling/benchmark.mjs --iterations 200 --out tooling/reports/benchmark.json
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tooling-reports
+          path: |
+            tooling/reports/tooling-tests.json
+            tooling/reports/benchmark.json
+          if-no-files-found: ignore
 
   compose:
     name: Compose images build

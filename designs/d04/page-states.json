@@ -1,0 +1,328 @@
+{
+  "schemaVersion": 1,
+  "kind": "page-state-inventory",
+  "generatedAt": "2026-12-16T22:51:52.376Z",
+  "fixedTime": "2026-05-12T09:41:00+05:45",
+  "viewports": {
+    "desktop": {
+      "width": 1440,
+      "height": 1000
+    },
+    "narrow": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  "states": [
+    {
+      "id": "phr-home",
+      "surface": "phr",
+      "locale": "en",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "route": "/reference?surface=phr&screen=home&locale=en",
+      "waitFor": "phr-home",
+      "actions": [],
+      "afterWaitFor": null
+    },
+    {
+      "id": "phr-home-narrow",
+      "surface": "phr",
+      "locale": "en",
+      "viewport": "narrow",
+      "width": 390,
+      "height": 844,
+      "route": "/reference?surface=phr&screen=home&locale=en",
+      "waitFor": "phr-home",
+      "actions": [],
+      "afterWaitFor": null
+    },
+    {
+      "id": "phr-home-ne",
+      "surface": "phr",
+      "locale": "ne",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "route": "/reference?surface=phr&screen=home&locale=ne",
+      "waitFor": "phr-home",
+      "actions": [],
+      "afterWaitFor": null
+    },
+    {
+      "id": "phr-book",
+      "surface": "phr",
+      "locale": "en",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "route": "/reference?surface=phr&screen=book&slot=slot-0&service=General+medicine&locale=en",
+      "waitFor": "phr-book-screen",
+      "actions": [],
+      "afterWaitFor": null
+    },
+    {
+      "id": "phr-book-narrow",
+      "surface": "phr",
+      "locale": "en",
+      "viewport": "narrow",
+      "width": 390,
+      "height": 844,
+      "route": "/reference?surface=phr&screen=book&slot=slot-0&service=General+medicine&locale=en",
+      "waitFor": "phr-book-screen",
+      "actions": [],
+      "afterWaitFor": null
+    },
+    {
+      "id": "phr-book-error",
+      "surface": "phr",
+      "locale": "en",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "route": "/reference?surface=phr&screen=book&slot=slot-0&service=General+medicine&locale=en",
+      "waitFor": "phr-book-screen",
+      "actions": [
+        {
+          "click": "phr-simulate-failure"
+        },
+        {
+          "click": "phr-book-confirm"
+        }
+      ],
+      "afterWaitFor": "phr-book-error"
+    },
+    {
+      "id": "phr-receipt",
+      "surface": "phr",
+      "locale": "en",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "route": "/reference?surface=phr&screen=receipt&slot=slot-0&service=General+medicine&locale=en",
+      "waitFor": "phr-receipt",
+      "actions": [],
+      "afterWaitFor": null
+    },
+    {
+      "id": "phr-emergency",
+      "surface": "phr",
+      "locale": "en",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "route": "/reference?surface=phr&screen=emergency&locale=en",
+      "waitFor": "phr-emergency-screen",
+      "actions": [],
+      "afterWaitFor": null
+    },
+    {
+      "id": "emr-queue",
+      "surface": "emr",
+      "locale": "en",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "route": "/reference?surface=emr&screen=queue&locale=en",
+      "waitFor": "emr-queue-screen",
+      "actions": [],
+      "afterWaitFor": null
+    },
+    {
+      "id": "emr-queue-narrow",
+      "surface": "emr",
+      "locale": "en",
+      "viewport": "narrow",
+      "width": 390,
+      "height": 844,
+      "route": "/reference?surface=emr&screen=queue&locale=en",
+      "waitFor": "emr-queue-screen",
+      "actions": [],
+      "afterWaitFor": null
+    },
+    {
+      "id": "emr-queue-ne",
+      "surface": "emr",
+      "locale": "ne",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "route": "/reference?surface=emr&screen=queue&locale=ne",
+      "waitFor": "emr-queue-screen",
+      "actions": [],
+      "afterWaitFor": null
+    },
+    {
+      "id": "emr-queue-error",
+      "surface": "emr",
+      "locale": "en",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "route": "/reference?surface=emr&screen=queue&locale=en",
+      "waitFor": "emr-queue-screen",
+      "actions": [
+        {
+          "click": "emr-simulate-load-failure"
+        }
+      ],
+      "afterWaitFor": "emr-queue-error"
+    },
+    {
+      "id": "emr-chart",
+      "surface": "emr",
+      "locale": "en",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "route": "/reference?surface=emr&screen=chart&patient=maya&tab=summary&locale=en",
+      "waitFor": "emr-chart-screen",
+      "actions": [],
+      "afterWaitFor": null
+    },
+    {
+      "id": "emr-chart-narrow",
+      "surface": "emr",
+      "locale": "en",
+      "viewport": "narrow",
+      "width": 390,
+      "height": 844,
+      "route": "/reference?surface=emr&screen=chart&patient=maya&tab=summary&locale=en",
+      "waitFor": "emr-chart-screen",
+      "actions": [],
+      "afterWaitFor": null
+    },
+    {
+      "id": "emr-results",
+      "surface": "emr",
+      "locale": "en",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "route": "/reference?surface=emr&screen=chart&patient=maya&tab=results&locale=en",
+      "waitFor": "emr-results-tab",
+      "actions": [],
+      "afterWaitFor": null
+    },
+    {
+      "id": "emr-result-review",
+      "surface": "emr",
+      "locale": "en",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "route": "/reference?surface=emr&screen=result&patient=maya&locale=en",
+      "waitFor": "emr-result-review",
+      "actions": [],
+      "afterWaitFor": null
+    },
+    {
+      "id": "emr-result-released",
+      "surface": "emr",
+      "locale": "en",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "route": "/reference?surface=emr&screen=result&patient=maya&locale=en",
+      "waitFor": "emr-result-review",
+      "actions": [
+        {
+          "click": "emr-result-ack"
+        },
+        {
+          "click": "emr-result-release"
+        }
+      ],
+      "afterWaitFor": "emr-result-released"
+    },
+    {
+      "id": "ops-list",
+      "surface": "ops",
+      "locale": "en",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "route": "/reference?surface=ops&screen=list&locale=en",
+      "waitFor": "ops-verification-list",
+      "actions": [],
+      "afterWaitFor": null
+    },
+    {
+      "id": "ops-list-narrow",
+      "surface": "ops",
+      "locale": "en",
+      "viewport": "narrow",
+      "width": 390,
+      "height": 844,
+      "route": "/reference?surface=ops&screen=list&locale=en",
+      "waitFor": "ops-verification-list",
+      "actions": [],
+      "afterWaitFor": null
+    },
+    {
+      "id": "ops-list-ne",
+      "surface": "ops",
+      "locale": "ne",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "route": "/reference?surface=ops&screen=list&locale=ne",
+      "waitFor": "ops-verification-list",
+      "actions": [],
+      "afterWaitFor": null
+    },
+    {
+      "id": "ops-list-error",
+      "surface": "ops",
+      "locale": "en",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "route": "/reference?surface=ops&screen=list&locale=en",
+      "waitFor": "ops-verification-list",
+      "actions": [
+        {
+          "click": "ops-simulate-load-failure"
+        }
+      ],
+      "afterWaitFor": "ops-list-error"
+    },
+    {
+      "id": "ops-evidence",
+      "surface": "ops",
+      "locale": "en",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "route": "/reference?surface=ops&screen=evidence&request=v-1&locale=en",
+      "waitFor": "ops-evidence",
+      "actions": [],
+      "afterWaitFor": null
+    },
+    {
+      "id": "ops-decision",
+      "surface": "ops",
+      "locale": "en",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "route": "/reference?surface=ops&screen=decision&request=v-1&intent=changes&locale=en",
+      "waitFor": "ops-decision",
+      "actions": [],
+      "afterWaitFor": null
+    },
+    {
+      "id": "ops-decision-done",
+      "surface": "ops",
+      "locale": "en",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "route": "/reference?surface=ops&screen=done&request=v-1&intent=changes&locale=en",
+      "waitFor": "ops-decision-done",
+      "actions": [],
+      "afterWaitFor": null
+    }
+  ]
+}

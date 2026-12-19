@@ -1,0 +1,1039 @@
+{
+  "schemaVersion": 1,
+  "kind": "visual-review",
+  "generatedAt": "2026-12-16T22:42:24.392Z",
+  "failures": [
+    "phr-home: 1 accessibility violation(s): aria-required-parent",
+    "phr-book: 1 accessibility violation(s): aria-required-parent",
+    "phr-book-error: 1 accessibility violation(s): aria-required-parent",
+    "phr-receipt: 1 accessibility violation(s): aria-required-parent",
+    "phr-emergency: 1 accessibility violation(s): aria-required-parent",
+    "emr-queue: 1 accessibility violation(s): aria-required-parent",
+    "emr-queue-error: 1 accessibility violation(s): aria-required-parent",
+    "emr-chart: 2 accessibility violation(s): aria-required-parent, color-contrast",
+    "emr-results: 2 accessibility violation(s): aria-required-parent, color-contrast",
+    "emr-result-review: 3 accessibility violation(s): aria-required-attr, aria-required-parent, color-contrast",
+    "emr-result-released: 3 accessibility violation(s): aria-required-attr, aria-required-parent, color-contrast",
+    "ops-list: 1 accessibility violation(s): aria-required-parent",
+    "ops-list-error: 1 accessibility violation(s): aria-required-parent",
+    "ops-evidence: 1 accessibility violation(s): aria-required-parent",
+    "ops-decision: 1 accessibility violation(s): aria-required-parent",
+    "ops-decision-done: 1 accessibility violation(s): aria-required-parent",
+    "phr-home-narrow: 1 accessibility violation(s): aria-required-parent",
+    "phr-book-narrow: 1 accessibility violation(s): aria-required-parent",
+    "emr-queue-narrow: 2 accessibility violation(s): aria-required-parent, nested-interactive",
+    "emr-chart-narrow: 1 accessibility violation(s): aria-required-parent",
+    "ops-list-narrow: 2 accessibility violation(s): aria-required-parent, nested-interactive",
+    "phr-home-ne: 1 accessibility violation(s): aria-required-parent",
+    "emr-queue-ne: 1 accessibility violation(s): aria-required-parent",
+    "ops-list-ne: 1 accessibility violation(s): aria-required-parent"
+  ],
+  "states": [
+    {
+      "id": "phr-home",
+      "route": "/reference?surface=phr&screen=home&locale=en",
+      "surface": "phr",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "locale": "en",
+      "actions": [],
+      "ok": false,
+      "overflowPx": 0,
+      "axeViolations": [
+        {
+          "id": "aria-required-parent",
+          "impact": "critical",
+          "help": "Certain ARIA roles must be contained by particular parents",
+          "nodes": [
+            {
+              "target": "div[aria-label=\"PHR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"EMR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"OPS reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            }
+          ]
+        }
+      ],
+      "baseline": "updated"
+    },
+    {
+      "id": "phr-book",
+      "route": "/reference?surface=phr&screen=book&slot=slot-0&service=General+medicine&locale=en",
+      "surface": "phr",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "locale": "en",
+      "actions": [],
+      "ok": false,
+      "overflowPx": 0,
+      "axeViolations": [
+        {
+          "id": "aria-required-parent",
+          "impact": "critical",
+          "help": "Certain ARIA roles must be contained by particular parents",
+          "nodes": [
+            {
+              "target": "div[aria-label=\"PHR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"EMR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"OPS reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            }
+          ]
+        }
+      ],
+      "baseline": "updated"
+    },
+    {
+      "id": "phr-book-error",
+      "route": "/reference?surface=phr&screen=book&slot=slot-0&service=General+medicine&locale=en",
+      "surface": "phr",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "locale": "en",
+      "actions": [
+        {
+          "click": "phr-simulate-failure"
+        },
+        {
+          "click": "phr-book-confirm"
+        }
+      ],
+      "ok": false,
+      "overflowPx": 0,
+      "axeViolations": [
+        {
+          "id": "aria-required-parent",
+          "impact": "critical",
+          "help": "Certain ARIA roles must be contained by particular parents",
+          "nodes": [
+            {
+              "target": "div[aria-label=\"PHR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"EMR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"OPS reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            }
+          ]
+        }
+      ],
+      "baseline": "updated"
+    },
+    {
+      "id": "phr-receipt",
+      "route": "/reference?surface=phr&screen=receipt&slot=slot-0&service=General+medicine&locale=en",
+      "surface": "phr",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "locale": "en",
+      "actions": [],
+      "ok": false,
+      "overflowPx": 0,
+      "axeViolations": [
+        {
+          "id": "aria-required-parent",
+          "impact": "critical",
+          "help": "Certain ARIA roles must be contained by particular parents",
+          "nodes": [
+            {
+              "target": "div[aria-label=\"PHR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"EMR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"OPS reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            }
+          ]
+        }
+      ],
+      "baseline": "updated"
+    },
+    {
+      "id": "phr-emergency",
+      "route": "/reference?surface=phr&screen=emergency&locale=en",
+      "surface": "phr",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "locale": "en",
+      "actions": [],
+      "ok": false,
+      "overflowPx": 0,
+      "axeViolations": [
+        {
+          "id": "aria-required-parent",
+          "impact": "critical",
+          "help": "Certain ARIA roles must be contained by particular parents",
+          "nodes": [
+            {
+              "target": "div[aria-label=\"PHR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"EMR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"OPS reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            }
+          ]
+        }
+      ],
+      "baseline": "updated"
+    },
+    {
+      "id": "emr-queue",
+      "route": "/reference?surface=emr&screen=queue&locale=en",
+      "surface": "emr",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "locale": "en",
+      "actions": [],
+      "ok": false,
+      "overflowPx": 0,
+      "axeViolations": [
+        {
+          "id": "aria-required-parent",
+          "impact": "critical",
+          "help": "Certain ARIA roles must be contained by particular parents",
+          "nodes": [
+            {
+              "target": "div[aria-label=\"PHR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"EMR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"OPS reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"Today\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            }
+          ]
+        }
+      ],
+      "baseline": "updated"
+    },
+    {
+      "id": "emr-queue-error",
+      "route": "/reference?surface=emr&screen=queue&locale=en",
+      "surface": "emr",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "locale": "en",
+      "actions": [
+        {
+          "click": "emr-simulate-load-failure"
+        }
+      ],
+      "ok": false,
+      "overflowPx": 0,
+      "axeViolations": [
+        {
+          "id": "aria-required-parent",
+          "impact": "critical",
+          "help": "Certain ARIA roles must be contained by particular parents",
+          "nodes": [
+            {
+              "target": "div[aria-label=\"PHR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"EMR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"OPS reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"Today\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            }
+          ]
+        }
+      ],
+      "baseline": "updated"
+    },
+    {
+      "id": "emr-chart",
+      "route": "/reference?surface=emr&screen=chart&patient=maya&tab=summary&locale=en",
+      "surface": "emr",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "locale": "en",
+      "actions": [],
+      "ok": false,
+      "overflowPx": 0,
+      "axeViolations": [
+        {
+          "id": "aria-required-parent",
+          "impact": "critical",
+          "help": "Certain ARIA roles must be contained by particular parents",
+          "nodes": [
+            {
+              "target": "div[aria-label=\"PHR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"EMR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"OPS reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"Today\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            }
+          ]
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": "div[data-testid=\"emr-patient-context\"] > .css-146c3p1[dir=\"auto\"]",
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.34 (foreground color: #64748b, background color: #f1f5f9, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ],
+      "baseline": "updated"
+    },
+    {
+      "id": "emr-results",
+      "route": "/reference?surface=emr&screen=chart&patient=maya&tab=results&locale=en",
+      "surface": "emr",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "locale": "en",
+      "actions": [],
+      "ok": false,
+      "overflowPx": 0,
+      "axeViolations": [
+        {
+          "id": "aria-required-parent",
+          "impact": "critical",
+          "help": "Certain ARIA roles must be contained by particular parents",
+          "nodes": [
+            {
+              "target": "div[aria-label=\"PHR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"EMR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"OPS reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"Today\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            }
+          ]
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": "div[data-testid=\"emr-patient-context\"] > .css-146c3p1[dir=\"auto\"]",
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.34 (foreground color: #64748b, background color: #f1f5f9, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ],
+      "baseline": "updated"
+    },
+    {
+      "id": "emr-result-review",
+      "route": "/reference?surface=emr&screen=result&patient=maya&locale=en",
+      "surface": "emr",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "locale": "en",
+      "actions": [],
+      "ok": false,
+      "overflowPx": 0,
+      "axeViolations": [
+        {
+          "id": "aria-required-attr",
+          "impact": "critical",
+          "help": "Required ARIA attributes must be provided",
+          "nodes": [
+            {
+              "target": ".r-uaa2di",
+              "summary": "Fix any of the following:\n  Required ARIA attribute not present: aria-checked"
+            }
+          ]
+        },
+        {
+          "id": "aria-required-parent",
+          "impact": "critical",
+          "help": "Certain ARIA roles must be contained by particular parents",
+          "nodes": [
+            {
+              "target": "div[aria-label=\"PHR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"EMR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"OPS reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"Today\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            }
+          ]
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": "div[data-testid=\"emr-patient-context\"] > .css-146c3p1[dir=\"auto\"]",
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.34 (foreground color: #64748b, background color: #f1f5f9, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ],
+      "baseline": "updated"
+    },
+    {
+      "id": "emr-result-released",
+      "route": "/reference?surface=emr&screen=result&patient=maya&locale=en",
+      "surface": "emr",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "locale": "en",
+      "actions": [
+        {
+          "click": "emr-result-ack"
+        },
+        {
+          "click": "emr-result-release"
+        }
+      ],
+      "ok": false,
+      "overflowPx": 0,
+      "axeViolations": [
+        {
+          "id": "aria-required-attr",
+          "impact": "critical",
+          "help": "Required ARIA attributes must be provided",
+          "nodes": [
+            {
+              "target": ".r-uaa2di",
+              "summary": "Fix any of the following:\n  Required ARIA attribute not present: aria-checked"
+            }
+          ]
+        },
+        {
+          "id": "aria-required-parent",
+          "impact": "critical",
+          "help": "Certain ARIA roles must be contained by particular parents",
+          "nodes": [
+            {
+              "target": "div[aria-label=\"PHR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"EMR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"OPS reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"Today\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            }
+          ]
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": "div[data-testid=\"emr-patient-context\"] > .css-146c3p1[dir=\"auto\"]",
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.34 (foreground color: #64748b, background color: #f1f5f9, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ],
+      "baseline": "updated"
+    },
+    {
+      "id": "ops-list",
+      "route": "/reference?surface=ops&screen=list&locale=en",
+      "surface": "ops",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "locale": "en",
+      "actions": [],
+      "ok": false,
+      "overflowPx": 0,
+      "axeViolations": [
+        {
+          "id": "aria-required-parent",
+          "impact": "critical",
+          "help": "Certain ARIA roles must be contained by particular parents",
+          "nodes": [
+            {
+              "target": "div[aria-label=\"PHR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"EMR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"OPS reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"Work queue\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            }
+          ]
+        }
+      ],
+      "baseline": "updated"
+    },
+    {
+      "id": "ops-list-error",
+      "route": "/reference?surface=ops&screen=list&locale=en",
+      "surface": "ops",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "locale": "en",
+      "actions": [
+        {
+          "click": "ops-simulate-load-failure"
+        }
+      ],
+      "ok": false,
+      "overflowPx": 0,
+      "axeViolations": [
+        {
+          "id": "aria-required-parent",
+          "impact": "critical",
+          "help": "Certain ARIA roles must be contained by particular parents",
+          "nodes": [
+            {
+              "target": "div[aria-label=\"PHR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"EMR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"OPS reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"Work queue\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            }
+          ]
+        }
+      ],
+      "baseline": "updated"
+    },
+    {
+      "id": "ops-evidence",
+      "route": "/reference?surface=ops&screen=evidence&request=v-1&locale=en",
+      "surface": "ops",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "locale": "en",
+      "actions": [],
+      "ok": false,
+      "overflowPx": 0,
+      "axeViolations": [
+        {
+          "id": "aria-required-parent",
+          "impact": "critical",
+          "help": "Certain ARIA roles must be contained by particular parents",
+          "nodes": [
+            {
+              "target": "div[aria-label=\"PHR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"EMR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"OPS reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"Work queue\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            }
+          ]
+        }
+      ],
+      "baseline": "updated"
+    },
+    {
+      "id": "ops-decision",
+      "route": "/reference?surface=ops&screen=decision&request=v-1&intent=changes&locale=en",
+      "surface": "ops",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "locale": "en",
+      "actions": [],
+      "ok": false,
+      "overflowPx": 0,
+      "axeViolations": [
+        {
+          "id": "aria-required-parent",
+          "impact": "critical",
+          "help": "Certain ARIA roles must be contained by particular parents",
+          "nodes": [
+            {
+              "target": "div[aria-label=\"PHR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"EMR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"OPS reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"Work queue\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            }
+          ]
+        }
+      ],
+      "baseline": "updated"
+    },
+    {
+      "id": "ops-decision-done",
+      "route": "/reference?surface=ops&screen=done&request=v-1&intent=changes&locale=en",
+      "surface": "ops",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "locale": "en",
+      "actions": [],
+      "ok": false,
+      "overflowPx": 0,
+      "axeViolations": [
+        {
+          "id": "aria-required-parent",
+          "impact": "critical",
+          "help": "Certain ARIA roles must be contained by particular parents",
+          "nodes": [
+            {
+              "target": "div[aria-label=\"PHR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"EMR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"OPS reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"Work queue\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            }
+          ]
+        }
+      ],
+      "baseline": "updated"
+    },
+    {
+      "id": "phr-home-narrow",
+      "route": "/reference?surface=phr&screen=home&locale=en",
+      "surface": "phr",
+      "viewport": "narrow",
+      "width": 390,
+      "height": 844,
+      "locale": "en",
+      "actions": [],
+      "ok": false,
+      "overflowPx": 0,
+      "axeViolations": [
+        {
+          "id": "aria-required-parent",
+          "impact": "critical",
+          "help": "Certain ARIA roles must be contained by particular parents",
+          "nodes": [
+            {
+              "target": "div[aria-label=\"PHR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"EMR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"OPS reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            }
+          ]
+        }
+      ],
+      "baseline": "updated"
+    },
+    {
+      "id": "phr-book-narrow",
+      "route": "/reference?surface=phr&screen=book&slot=slot-0&service=General+medicine&locale=en",
+      "surface": "phr",
+      "viewport": "narrow",
+      "width": 390,
+      "height": 844,
+      "locale": "en",
+      "actions": [],
+      "ok": false,
+      "overflowPx": 0,
+      "axeViolations": [
+        {
+          "id": "aria-required-parent",
+          "impact": "critical",
+          "help": "Certain ARIA roles must be contained by particular parents",
+          "nodes": [
+            {
+              "target": "div[aria-label=\"PHR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"EMR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"OPS reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            }
+          ]
+        }
+      ],
+      "baseline": "updated"
+    },
+    {
+      "id": "emr-queue-narrow",
+      "route": "/reference?surface=emr&screen=queue&locale=en",
+      "surface": "emr",
+      "viewport": "narrow",
+      "width": 390,
+      "height": 844,
+      "locale": "en",
+      "actions": [],
+      "ok": false,
+      "overflowPx": 0,
+      "axeViolations": [
+        {
+          "id": "aria-required-parent",
+          "impact": "critical",
+          "help": "Certain ARIA roles must be contained by particular parents",
+          "nodes": [
+            {
+              "target": "div[aria-label=\"PHR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"EMR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"OPS reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"Today\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            }
+          ]
+        },
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "help": "Interactive controls must not be nested",
+          "nodes": [
+            {
+              "target": "button[data-testid=\"emr-queue-row-maya\"]",
+              "summary": "Fix any of the following:\n  Element has focusable descendants"
+            },
+            {
+              "target": "button[data-testid=\"emr-queue-row-arjun\"]",
+              "summary": "Fix any of the following:\n  Element has focusable descendants"
+            },
+            {
+              "target": "button[data-testid=\"emr-queue-row-sunita\"]",
+              "summary": "Fix any of the following:\n  Element has focusable descendants"
+            }
+          ]
+        }
+      ],
+      "baseline": "updated"
+    },
+    {
+      "id": "emr-chart-narrow",
+      "route": "/reference?surface=emr&screen=chart&patient=maya&tab=summary&locale=en",
+      "surface": "emr",
+      "viewport": "narrow",
+      "width": 390,
+      "height": 844,
+      "locale": "en",
+      "actions": [],
+      "ok": false,
+      "overflowPx": 0,
+      "axeViolations": [
+        {
+          "id": "aria-required-parent",
+          "impact": "critical",
+          "help": "Certain ARIA roles must be contained by particular parents",
+          "nodes": [
+            {
+              "target": "div[aria-label=\"PHR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"EMR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"OPS reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"Today\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            }
+          ]
+        }
+      ],
+      "baseline": "updated"
+    },
+    {
+      "id": "ops-list-narrow",
+      "route": "/reference?surface=ops&screen=list&locale=en",
+      "surface": "ops",
+      "viewport": "narrow",
+      "width": 390,
+      "height": 844,
+      "locale": "en",
+      "actions": [],
+      "ok": false,
+      "overflowPx": 0,
+      "axeViolations": [
+        {
+          "id": "aria-required-parent",
+          "impact": "critical",
+          "help": "Certain ARIA roles must be contained by particular parents",
+          "nodes": [
+            {
+              "target": "div[aria-label=\"PHR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"EMR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"OPS reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"Work queue\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            }
+          ]
+        },
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "help": "Interactive controls must not be nested",
+          "nodes": [
+            {
+              "target": "button[data-testid=\"ops-verif-row-0\"]",
+              "summary": "Fix any of the following:\n  Element has focusable descendants"
+            },
+            {
+              "target": "button[data-testid=\"ops-verif-row-1\"]",
+              "summary": "Fix any of the following:\n  Element has focusable descendants"
+            },
+            {
+              "target": "button[data-testid=\"ops-verif-row-2\"]",
+              "summary": "Fix any of the following:\n  Element has focusable descendants"
+            }
+          ]
+        }
+      ],
+      "baseline": "updated"
+    },
+    {
+      "id": "phr-home-ne",
+      "route": "/reference?surface=phr&screen=home&locale=ne",
+      "surface": "phr",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "locale": "ne",
+      "actions": [],
+      "ok": false,
+      "overflowPx": 0,
+      "axeViolations": [
+        {
+          "id": "aria-required-parent",
+          "impact": "critical",
+          "help": "Certain ARIA roles must be contained by particular parents",
+          "nodes": [
+            {
+              "target": "div[aria-label=\"PHR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"EMR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"OPS reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            }
+          ]
+        }
+      ],
+      "baseline": "updated"
+    },
+    {
+      "id": "emr-queue-ne",
+      "route": "/reference?surface=emr&screen=queue&locale=ne",
+      "surface": "emr",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "locale": "ne",
+      "actions": [],
+      "ok": false,
+      "overflowPx": 0,
+      "axeViolations": [
+        {
+          "id": "aria-required-parent",
+          "impact": "critical",
+          "help": "Certain ARIA roles must be contained by particular parents",
+          "nodes": [
+            {
+              "target": "div[aria-label=\"PHR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"EMR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"OPS reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"आज\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            }
+          ]
+        }
+      ],
+      "baseline": "updated"
+    },
+    {
+      "id": "ops-list-ne",
+      "route": "/reference?surface=ops&screen=list&locale=ne",
+      "surface": "ops",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "locale": "ne",
+      "actions": [],
+      "ok": false,
+      "overflowPx": 0,
+      "axeViolations": [
+        {
+          "id": "aria-required-parent",
+          "impact": "critical",
+          "help": "Certain ARIA roles must be contained by particular parents",
+          "nodes": [
+            {
+              "target": "div[aria-label=\"PHR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"EMR reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"OPS reference flow\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            },
+            {
+              "target": "div[aria-label=\"कार्य सूची\"]",
+              "summary": "Fix any of the following:\n  Required ARIA parent role not present: tablist"
+            }
+          ]
+        }
+      ],
+      "baseline": "updated"
+    }
+  ]
+}

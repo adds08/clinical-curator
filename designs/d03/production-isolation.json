@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "kind": "production-fixture-isolation",
+  "generatedAt": "2026-12-16T22:51:40.301Z",
+  "patternsChecked": [
+    "CC_REFERENCE_FIXTURE_SYNTHETIC_ONLY_9F3A",
+    "Maya Tamang",
+    "Synthetic availability",
+    "SYN-REF-1042",
+    "Sunita Rai — verification evidence",
+    "phr-book-screen",
+    "emr-queue-screen",
+    "ops-verification-list",
+    "Synthetic reference receipt",
+    "phr-receipt"
+  ],
+  "hits": {
+    "CC_REFERENCE_FIXTURE_SYNTHETIC_ONLY_9F3A": [],
+    "Maya Tamang": [],
+    "Synthetic availability": [],
+    "SYN-REF-1042": [],
+    "Sunita Rai — verification evidence": [],
+    "phr-book-screen": [],
+    "emr-queue-screen": [],
+    "ops-verification-list": [],
+    "Synthetic reference receipt": [],
+    "phr-receipt": []
+  },
+  "referenceChunk": "reference-0b1d8bae40afb36470da5cb2cb3f2d90.js",
+  "referenceChunkBytes": 25243,
+  "note": "The production reference route chunk contains only the explanatory fallback; fixture marker, synthetic data and flow test IDs are absent.",
+  "ok": true
+}

@@ -6,7 +6,8 @@
   "type": "commonjs",
   "scripts": {
     "build": "tsc -p tsconfig.json && tsc -p tsconfig.bots.json",
-    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.bots.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.bots.json --noEmit",
+    "test": "node ../../tooling/run-tests.mjs test"
   },
   "dependencies": {
     "@medplum/core": "5.2.19",

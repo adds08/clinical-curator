@@ -70,6 +70,9 @@ function Overview({ id }: { id: string }) {
       </Card>
       <View style={styles.actions}>
         <PillButton label="Pre-visit brief" tone="light" icon="document-text-outline" onPress={() => go(`/patients/${id}/brief`)} />
+        <PillButton label="Record vitals" tone="light" icon="pulse-outline" onPress={() => go(`/patients/${id}/vitals`)} />
+        <PillButton label="Add problem" tone="light" icon="add" onPress={() => go(`/patients/${id}/problem`)} />
+        <PillButton label="Immunize" tone="light" icon="shield-checkmark-outline" onPress={() => go(`/patients/${id}/immunization`)} />
         <PillButton label="New order" tone="light" icon="add" onPress={() => go(`/orders/new?patientId=${id}`)} />
         <PillButton label="Start encounter" tone="accent" icon="medkit-outline" onPress={() => go(`/encounters/new?patientId=${id}`)} />
       </View>

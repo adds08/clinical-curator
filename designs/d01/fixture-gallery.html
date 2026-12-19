@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D01 Before Gallery — local fixture reconstruction</title>
+<style>
+  body { margin: 0; font-family: Outfit, system-ui, sans-serif; background: #F3F3F1; color: #111; }
+  .banner { background: #FFF7ED; border-bottom: 2px solid #E8603C; padding: 10px 16px; font-size: 13px; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+  .panel { background: #fff; border-radius: 24px; padding: 18px; box-shadow: 0 8px 24px rgba(0,0,0,.04); }
+  .surface { font-size: 11px; color: #E8603C; background: #FDEDE7; border-radius: 999px; display: inline-block; padding: 2px 8px; }
+  h2 { font-size: 20px; margin: 8px 0 12px; }
+  .hero { background: #E8603C; color: #fff; border-radius: 24px; padding: 18px; margin-bottom: 12px; }
+  .hero .label { font-size: 11px; opacity: .85; }
+  .hero .number { font-size: 40px; font-weight: 300; }
+  .row { border-top: 1px solid #ECECEC; padding: 10px 0; display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+  .meta { color: #6B6B6B; font-size: 12px; }
+  .pill { display: inline-block; background: #161616; color: #fff; border-radius: 999px; padding: 5px 12px; font-size: 11px; margin: 3px 4px 3px 0; }
+  .more { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tile { border: 1px solid #ECECEC; border-radius: 16px; padding: 10px; font-size: 12px; }
+  .tile b { display: block; font-size: 13px; margin-bottom: 2px; }
+  .swatch { height: 28px; border-radius: 8px; display: inline-block; width: 28px; margin-right: 4px; border: 1px solid #ddd; }
+</style>
+</head>
+<body>
+<div class="banner">LOCAL FIXTURE RECONSTRUCTION — current live app stack was stopped; these are not live screenshots. Built from current <code>theme/tokens.ts</code>, <code>app-shell.tsx</code> and <code>more.tsx</code> with synthetic data.</div>
+<div class="wrap">
+  <section class="panel" aria-label="Current patient shell">
+    <span class="surface">PHR · current</span>
+    <h2>Hello, Maya</h2>
+    <div class="hero">
+      <div class="label">Next Appointment</div>
+      <div class="number">10:30</div>
+      <div>Tomorrow · Dr. Sunita Rai · 30 min</div>
+    </div>
+    <div class="row"><span>Vital signs</span><span class="meta">Observation ×4</span></div>
+    <div class="row"><span>Medications</span><span class="meta">active</span></div>
+    <div class="row"><span>Allergies</span><span class="meta">no known allergies</span></div>
+    <div style="margin-top:12px">
+      <span class="pill">Home</span><span class="pill">Appointments</span><span class="pill">Records</span><span class="pill">Services</span><span class="pill">More</span>
+    </div>
+    <p class="meta" style="margin-top:10px">Top bar: logo + Clinical Curator PHR + icon-only bell + profile chip.Orange #E8603C · radius 24 · Outfit · black active pills.</p>
+    <p class="meta">Tokens: <span class="swatch" style="background:#E8603C"></span><span class="swatch" style="background:#FDEDE7"></span><span class="swatch" style="background:#111"></span><span class="swatch" style="background:#F3F3F1"></span></p>
+  </section>
+
+  <section class="panel" aria-label="Current More list">
+    <span class="surface">PHR/EMR/Ops · current More</span>
+    <h2>All modules (catch-all)</h2>
+    <div class="more">
+      <div class="tile"><b>Front desk queue</b>Check-in, arrivals</div>
+      <div class="tile"><b>Ward &amp; ADT</b>Admit, transfer, discharge</div>
+      <div class="tile"><b>Results inbox</b>Review &amp; release</div>
+      <div class="tile"><b>Emergency dispatch</b>Ambulance board</div>
+      <div class="tile"><b>Pharmacy &amp; MAR</b>Dispense &amp; administration</div>
+      <div class="tile"><b>Billing &amp; insurance</b>Coverage, claims</div>
+      <div class="tile"><b>New order</b>Lab, imaging, Rx</div>
+      <div class="tile"><b>Start encounter</b>Live encounter</div>
+      <div class="tile"><b>NCD program</b>Chronic care</div>
+      <div class="tile"><b>Telemedicine</b>Virtual visit</div>
+      <div class="tile"><b>Council verification</b>NMC/NNC…</div>
+      <div class="tile"><b>Connect health records</b>FHIR import</div>
+      <div class="tile"><b>Connected devices</b>Vitals devices</div>
+      <div class="tile"><b>Tenants</b>Multi-tenant registry</div>
+      <div class="tile"><b>Interop &amp; connectors</b>FHIR/HL7/C-CDA</div>
+      <div class="tile"><b>Vitals</b>NP Core signs</div>
+      <div class="tile"><b>Lab tests</b>Book &amp; view</div>
+      <div class="tile"><b>Pharmacy</b>Refills</div>
+      <div class="tile"><b>Ambulance</b>Emergency SOS</div>
+      <div class="tile"><b>Hospitals</b>Care network</div>
+      <div class="tile"><b>Insurance</b>Coverage &amp; claims</div>
+      <div class="tile"><b>Health ID</b>Nepal QR</div>
+      <div class="tile"><b>Consent</b>Sharing permissions</div>
+      <div class="tile"><b>Verification queue</b>Review documents</div>
+      <div class="tile"><b>Facilities</b>Locations &amp; services</div>
+      <div class="tile"><b>Users</b>Members &amp; roles</div>
+      <div class="tile"><b>NP Core conformance</b>IG report</div>
+      <div class="tile"><b>Analytics</b>Operational reports</div>
+      <div class="tile"><b>Audit log</b>AuditEvent trail</div>
+      <div class="tile"><b>Alerts</b>Notifications</div>
+    </div>
+    <p class="meta" style="margin-top:10px">30 role-filtered tiles in one grid; duplicates with Services/detail routes; no severity ordering or owner/age columns.</p>
+  </section>
+
+  <section class="panel" aria-label="Current EMR and Ops shells">
+    <span class="surface">EMR · current</span>
+    <h2>Practitioner Overview</h2>
+    <div class="row"><span>Today's Appointments</span><span class="meta">dashboard cards</span></div>
+    <div class="row"><span>Notes awaiting signature</span><span class="meta">accent card</span></div>
+    <div class="row"><span>7-day Encounter trend</span><span class="meta">bar chart</span></div>
+    <div class="row"><span>Scheduled this week</span><span class="meta">derived figure</span></div>
+    <div style="margin-top:12px"><span class="pill">Overview</span><span class="pill">Queue</span><span class="pill">Patients</span><span class="pill">Results</span><span class="pill">More</span></div>
+    <hr style="border:0;border-top:1px solid #ECECEC;margin:16px 0">
+    <span class="surface">Ops · current</span>
+    <h2>Admin home</h2>
+    <div class="row"><span>Verification</span><span class="meta">queue</span></div>
+    <div class="row"><span>Facilities</span><span class="meta">organizations/locations</span></div>
+    <div class="row"><span>Users</span><span class="meta">members &amp; roles</span></div>
+    <div class="row"><span>Tenants / Interop / Conformance / Analytics / Audit</span><span class="meta">hidden in More</span></div>
+    <div style="margin-top:12px"><span class="pill">Overview</span><span class="pill">Verification</span><span class="pill">Facilities</span><span class="pill">Users</span><span class="pill">More</span></div>
+  </section>
+</div>
+</body>
+</html>

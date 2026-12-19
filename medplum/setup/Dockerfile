@@ -17,5 +17,6 @@ COPY --from=build /setup/node_modules ./node_modules
 COPY --from=build /setup/dist ./dist
 COPY access-policies ./access-policies
 COPY seed ./seed
+COPY profiles ./profiles
 COPY medplum.config.json ./medplum.config.json
 CMD ["node", "dist/index.js"]

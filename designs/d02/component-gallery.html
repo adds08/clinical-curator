@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clinical Curator — D02 Component Gallery</title>
+<link rel="stylesheet" href="../tokens/clinical-curator.css">
+<style>
+  * { box-sizing: border-box; }
+  html { font-family: var(--cc-font-sans); color: var(--cc-color-text-primary); background: var(--cc-color-bg-canvas); }
+  body { margin: 0; padding: var(--cc-space-6); }
+  .page-head { max-width: 1280px; margin: 0 auto var(--cc-space-6); display: flex; justify-content: space-between; gap: 16px; align-items: baseline; flex-wrap: wrap; }
+  .page-head h1 { margin: 0; font-size: var(--cc-type-h1-size); line-height: var(--cc-type-h1-line-height); font-weight: var(--cc-type-h1-weight); }
+  .meta { color: var(--cc-color-text-secondary); font-size: var(--cc-type-caption-size); line-height: var(--cc-type-caption-line-height); font-weight: var(--cc-type-caption-weight); }
+  main { max-width: 1280px; margin: 0 auto; display: grid; gap: var(--cc-space-6); }
+  .themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: var(--cc-space-5); }
+  .theme-panel { background: var(--cc-color-bg-surface); color: var(--cc-color-text-primary); border: 1px solid var(--cc-color-border-default); border-radius: var(--cc-radius-xl); padding: var(--cc-space-5); }
+  .theme-panel[data-theme="dark"] { background: var(--cc-color-bg-surface); color: var(--cc-color-text-primary); }
+  h2 { margin: 0 0 var(--cc-space-4); font-size: var(--cc-type-h2-size); line-height: var(--cc-type-h2-line-height); font-weight: var(--cc-type-h2-weight); }
+  h3 { margin: 0 0 var(--cc-space-3); font-size: var(--cc-type-h3-size); line-height: var(--cc-type-h3-line-height); font-weight: var(--cc-type-h3-weight); }
+  .case { background: var(--cc-color-bg-surface); border: 1px solid var(--cc-color-border-default); border-radius: var(--cc-radius-xl); padding: var(--cc-space-5); }
+  .case-label { color: var(--cc-color-text-tertiary); font-size: var(--cc-type-overline-size); letter-spacing: var(--cc-type-overline-letter-spacing); font-weight: var(--cc-type-overline-weight); text-transform: uppercase; margin-bottom: var(--cc-space-3); }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--cc-space-5); }
+  .body { font-size: var(--cc-type-body-size); line-height: var(--cc-type-body-line-height); font-weight: var(--cc-type-body-weight); }
+  .small { font-size: var(--cc-type-small-size); line-height: var(--cc-type-small-line-height); color: var(--cc-color-text-secondary); }
+  .ne { font-family: var(--cc-font-devanagari); }
+  .btn { font-family: var(--cc-font-sans); background: var(--cc-color-primary-bg); color: var(--cc-color-primary-text); border: 1px solid var(--cc-color-primary-bg); border-radius: var(--cc-radius-lg); padding: 0 var(--cc-space-5); min-height: var(--cc-density-control-height, 40px); font-size: var(--cc-type-label-size); font-weight: var(--cc-type-label-weight); cursor: pointer; }
+  .btn:hover { background: var(--cc-color-primary-hover-bg); }
+  .btn.secondary { background: var(--cc-color-bg-surface); color: var(--cc-color-text-primary); border-color: var(--cc-color-border-strong); }
+  .btn.danger { background: var(--cc-color-critical-text); border-color: var(--cc-color-critical-text); color: var(--cc-color-bg-surface); }
+  .btn:disabled { background: var(--cc-color-neutral-bg); color: var(--cc-color-text-tertiary); border-color: var(--cc-color-border-default); cursor: not-allowed; }
+  .field-label { display: block; font-size: var(--cc-type-label-size); font-weight: var(--cc-type-label-weight); margin-bottom: 4px; }
+  .input { width: 100%; min-height: var(--cc-density-control-height, 40px); border: 1px solid var(--cc-color-border-strong); border-radius: var(--cc-radius-md); padding: 8px 12px; font: inherit; font-size: var(--cc-type-body-size); color: var(--cc-color-text-primary); background: var(--cc-color-bg-surface); }
+  .input:focus-visible, .btn:focus-visible, a:focus-visible { outline: 2px solid var(--cc-focus-ring); outline-offset: 2px; }
+  .input[aria-invalid="true"] { border-color: var(--cc-color-critical-text); }
+  .error-text { color: var(--cc-color-critical-text); font-size: var(--cc-type-small-size); margin-top: 4px; display: block; }
+  .demo-focus { outline: 2px solid var(--cc-focus-ring); outline-offset: 2px; }
+  .banner { border-radius: var(--cc-radius-md); padding: var(--cc-space-3) var(--cc-space-4); font-size: var(--cc-type-small-size); border: 1px solid transparent; display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+  .banner.offline { background: var(--cc-color-warning-bg); color: var(--cc-color-warning-text); border-color: currentColor; }
+  .banner.error { background: var(--cc-color-critical-bg); color: var(--cc-color-critical-text); border-color: currentColor; }
+  .banner.success { background: var(--cc-color-success-bg); color: var(--cc-color-success-text); border-color: currentColor; }
+  .banner.info { background: var(--cc-color-info-bg); color: var(--cc-color-info-text); border-color: currentColor; }
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--cc-radius-pill); font-size: var(--cc-type-caption-size); line-height: var(--cc-type-caption-line-height); font-weight: var(--cc-type-label-weight); }
+  .badge.success { background: var(--cc-color-success-bg); color: var(--cc-color-success-text); }
+  .badge.warning { background: var(--cc-color-warning-bg); color: var(--cc-color-warning-text); }
+  .badge.critical { background: var(--cc-color-critical-bg); color: var(--cc-color-critical-text); }
+  .badge.info { background: var(--cc-color-info-bg); color: var(--cc-color-info-text); }
+  .badge.neutral { background: var(--cc-color-neutral-bg); color: var(--cc-color-neutral-text); }
+  .nav-demo { border: 1px solid var(--cc-nav-border); background: var(--cc-nav-surface); border-radius: var(--cc-radius-xl); padding: var(--cc-space-3); color: var(--cc-nav-text); }
+  .phr-nav { display: flex; gap: 4px; justify-content: space-around; }
+  .phr-nav a { flex: 1; text-align: center; text-decoration: none; color: var(--cc-nav-muted); padding: 8px 4px; border-radius: var(--cc-radius-md); font-size: var(--cc-type-caption-size); }
+  .phr-nav a.active { color: var(--cc-nav-active-text); background: var(--cc-nav-active-bg); box-shadow: inset 0 0 0 1px var(--cc-nav-active-border); font-weight: 600; }
+  .emr-rail { display: grid; gap: 4px; max-width: 216px; }
+  .emr-rail a { text-decoration: none; color: var(--cc-nav-text); padding: 8px 10px; border-radius: var(--cc-radius-md); font-size: var(--cc-type-small-size); }
+  .emr-rail a.active { background: var(--cc-nav-active-bg); color: var(--cc-nav-active-text); border-left: 3px solid var(--cc-nav-active-border); font-weight: 600; }
+  .emr-rail a:focus-visible { outline: 2px solid var(--cc-focus-ring); outline-offset: 2px; }
+  .nav-badge { background: var(--cc-nav-badge-bg); color: var(--cc-nav-badge-text); border-radius: var(--cc-radius-pill); padding: 1px 6px; font-size: var(--cc-type-caption-size); margin-left: 4px; }
+  table { width: 100%; border-collapse: collapse; font-size: var(--cc-type-small-size); }
+  th { text-align: left; color: var(--cc-color-text-secondary); font-size: var(--cc-type-caption-size); text-transform: uppercase; letter-spacing: .04em; padding: 6px var(--cc-density-cell-padding-x, 12px); border-bottom: 1px solid var(--cc-color-border-default); }
+  td { padding: var(--cc-density-cell-padding-y, 10px) var(--cc-density-cell-padding-x, 12px); border-bottom: 1px solid var(--cc-color-border-default); height: var(--cc-density-row-height, 44px); vertical-align: middle; }
+  .table-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--cc-space-3); }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { border: 1px solid var(--cc-color-border-strong); border-radius: var(--cc-radius-pill); padding: 3px 10px; font-size: var(--cc-type-caption-size); color: var(--cc-color-text-secondary); }
+  .chip.on { background: var(--cc-color-primary-subtle-bg); color: var(--cc-color-primary-subtle-text); border-color: var(--cc-color-primary-bg); }
+  .dynamic-box { border: 1px dashed var(--cc-color-border-strong); border-radius: var(--cc-radius-md); padding: var(--cc-space-4); }
+  .dynamic-box p { margin: 0 0 8px; }
+  .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .swatch { border-radius: var(--cc-radius-md); padding: 8px; font-size: var(--cc-type-caption-size); border: 1px solid var(--cc-color-border-default); min-height: 64px; }
+  .swatch.light-swatch { background: var(--cc-color-bg-surface); color: var(--cc-color-text-primary); }
+  .swatch .dot { display: block; height: 18px; border-radius: 4px; margin-bottom: 4px; }
+  .chart-palette { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .chart-item { flex: 1; min-width: 84px; font-size: var(--cc-type-caption-size); }
+  .chart-item .bar { height: 32px; border-radius: 6px; margin-bottom: 4px; }
+  .skeleton { height: 14px; border-radius: 6px; background: var(--cc-color-bg-subtle); margin: 8px 0; }
+  .skeleton.short { width: 45%; }
+  .spinner { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--cc-color-border-strong); border-top-color: var(--cc-color-primary-bg); display: inline-block; }
+  .empty { border: 1px dashed var(--cc-color-border-strong); border-radius: var(--cc-radius-lg); padding: var(--cc-space-6); text-align: center; color: var(--cc-color-text-secondary); }
+  .long-name { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .theme-strip { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .foot { max-width: 1280px; margin: var(--cc-space-6) auto 0; }
+</style>
+</head>
+<body>
+<header class="page-head">
+  <div>
+    <h1>Clinical Curator — Design foundation</h1>
+    <div class="meta">D02 component gallery · tokens v1.0.0 · single source: designs/tokens/design-tokens.json · legacy adapter retained at src/theme/tokens.ts</div>
+  </div>
+  <div class="theme-strip">
+    <span class="badge info">Light</span>
+    <span class="badge neutral">Dark</span>
+    <span class="badge success">Compact table</span>
+  </div>
+</header>
+
+<main>
+  <section class="themes">
+    <article class="theme-panel" data-theme="light" aria-label="Light navigation surfaces">
+      <h2>Light navigation surfaces</h2>
+      <h3>PHR bottom navigation</h3>
+      <nav class="nav-demo phr-nav" aria-label="Patient primary navigation">
+        <a href="#" class="active">Home</a>
+        <a href="#">Appointments</a>
+        <a href="#">Records</a>
+        <a href="#">Messages<span class="nav-badge">2</span></a>
+      </nav>
+      <h3 style="margin-top:16px">EMR side rail</h3>
+      <nav class="nav-demo emr-rail" aria-label="Practitioner navigation">
+        <a href="#" class="active">Today</a>
+        <a href="#">Schedule</a>
+        <a href="#">Patients</a>
+        <a href="#">Results<span class="nav-badge">3</span></a>
+        <a href="#">Inbox</a>
+      </nav>
+      <div class="theme-strip" style="margin-top:16px">
+        <button class="btn" type="button">Book appointment</button>
+        <button class="btn secondary" type="button">Secondary</button>
+        <span class="badge success">Verified</span>
+        <span class="badge warning">Needs review</span>
+        <span class="badge critical">Critical</span>
+      </div>
+      <div class="meta" style="margin-top:12px">Body: #0f172a on #ffffff · active text #004ac6 on #eff6ff</div>
+    </article>
+
+    <article class="theme-panel" data-theme="dark" aria-label="Dark navigation surfaces">
+      <h2>Dark navigation surfaces</h2>
+      <h3>EMR dark rail</h3>
+      <nav class="nav-demo emr-rail" aria-label="Dark practitioner navigation">
+        <a href="#" class="active">Today</a>
+        <a href="#">Schedule</a>
+        <a href="#">Patients</a>
+        <a href="#">Results<span class="nav-badge">3</span></a>
+        <a href="#">Inbox</a>
+      </nav>
+      <h3 style="margin-top:16px">Ops surface strip</h3>
+      <nav class="nav-demo" aria-label="Ops navigation">
+        <div class="chips">
+          <span class="chip on">Work queue</span>
+          <span class="chip">People</span>
+          <span class="chip">Facilities</span>
+          <span class="chip">Connections</span>
+          <span class="chip">Reports</span>
+          <span class="chip">Audit</span>
+        </div>
+      </nav>
+      <div class="theme-strip" style="margin-top:16px">
+        <button class="btn" type="button">Save changes</button>
+        <button class="btn secondary" type="button">Cancel</button>
+        <span class="badge success">Online</span>
+        <span class="badge warning">Stale</span>
+        <span class="badge critical">Failed</span>
+        <span class="badge info">Synced</span>
+      </div>
+      <div class="meta" style="margin-top:12px">Dark canvas #0b1220 · surface #111a2e · primary #1d4ed8 with #ffffff text</div>
+    </article>
+  </section>
+
+  <section class="case" id="case-long-en" aria-label="Long English content and long patient names">
+    <div class="case-label">case-long-en · real-world long names and facility labels</div>
+    <div class="grid2">
+      <div>
+        <h3>Mrs. Pemba Dorje Sherpa-Limbu (Preferred: Pemba)</h3>
+        <div class="body">Kathmandu Model Hospital — Outpatient Department, Pulmonary Medicine and Critical Care, Block B, Floor 3, Room 312</div>
+        <div class="small">MRN 2026-00412 · Identifier system: urn:clinical-curator:seed · Referring clinician: Dr. Sunita Rai (NMC 12345)</div>
+        <div class="theme-strip" style="margin-top:10px">
+          <button class="btn" type="button">Open patient chart</button>
+          <button class="btn secondary" type="button">Reschedule visit</button>
+        </div>
+      </div>
+      <div>
+        <label class="field-label" for="long-parent">Full legal name (as printed on health ID)</label>
+        <input class="input" id="long-parent" value="Pemba Dorje Sherpa-Limbu (Mrs.) — Bahun/Chhetri household registration name" />
+        <div class="error-text" role="alert">Name exceeds the 120-character record field. Shorten or record an alias separately.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="case" id="case-long-ne" aria-label="Long Nepali content">
+    <div class="case-label">case-long-ne · Devanagari stack and wrapping</div>
+    <div class="grid2">
+      <div class="ne">
+        <h3>श्रीमती पेम्बा दोर्जे शेर्पा-लिम्बू</h3>
+        <div class="body">काठमाडौं मोडेल अस्पताल — बहिरंग विभाग, श्वासप्रश्वास र गम्भीर उपचार सेवा, ब्लक बी, तेस्रो तल्ला, कोठा ३१२</div>
+        <div class="small">दर्ता नम्बर २०२६-००४१२ · उपचारकर्ता: डा. सुनिता राई · सेवा प्रकार: दीर्घरोग व्यवस्थापन</div>
+        <div class="theme-strip" style="margin-top:10px">
+          <button class="btn ne" type="button">अपोइन्टमेन्ट बुक गर्नुहोस्</button>
+          <button class="btn secondary ne" type="button">पहुँच व्यवस्थापन</button>
+        </div>
+      </div>
+      <div class="ne">
+        <div class="banner offline" role="status">
+          <span>तपाईं अफलाइन हुनुहुन्छ। सुरक्षित जानकारी देखाइएको छ।</span>
+          <button class="btn secondary" type="button">पुनः प्रयास</button>
+        </div>
+        <p class="small" style="margin-top:10px">फन्ट परिवार: Noto Sans Devanagari मुख्य, Inter ल्याटिनको लागि। पाठ काट्नु हुँदैन; लेबल दुई लाइनमा बदल्न सक्छ।</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="case" id="case-dynamic-type" aria-label="Dynamic type">
+    <div class="case-label">case-dynamic-type · 100% / 115% / 130% text scaling</div>
+    <div class="grid2">
+      <div class="dynamic-box" style="--cc-type-scale:1">
+        <div class="meta">100%</div>
+        <h3>Today's patients</h3>
+        <p class="body">Maya Tamang · MRN 00412 · Follow-up</p>
+        <button class="btn" type="button">Check in</button>
+      </div>
+      <div class="dynamic-box" style="--cc-type-scale:1.15">
+        <div class="meta">115%</div>
+        <h3>Today's patients</h3>
+        <p class="body">Maya Tamang · MRN 00412 · Follow-up</p>
+        <button class="btn" type="button">Check in</button>
+      </div>
+      <div class="dynamic-box" style="--cc-type-scale:1.3">
+        <div class="meta">130%</div>
+        <h3>Today's patients</h3>
+        <p class="body">Maya Tamang · MRN 00412 · Follow-up</p>
+        <button class="btn" type="button">Check in</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="case" id="case-keyboard-focus" aria-label="Keyboard focus">
+    <div class="case-label">case-keyboard-focus · 2px focus ring with 2px offset on every interactive control</div>
+    <div class="theme-strip">
+      <button class="btn demo-focus" type="button">Focused primary action</button>
+      <button class="btn secondary demo-focus" type="button">Focused secondary</button>
+      <a href="#" class="demo-focus" style="color:var(--cc-color-link)">Focused link</a>
+    </div>
+    <div style="max-width:320px;margin-top:10px">
+      <label class="field-label" for="focus-input">Phone number</label>
+      <input class="input demo-focus" id="focus-input" autofocus aria-label="Phone number, focus ring demonstration" />
+    </div>
+    <div class="small" style="margin-top:8px">Focus ring uses --cc-focus-ring (#1d4ed8 light, #93c5fd dark) and is never removed without a replacement.</div>
+  </section>
+
+  <section class="case" id="case-disabled" aria-label="Disabled state">
+    <div class="case-label">case-disabled · disabled controls keep readable labels</div>
+    <div class="theme-strip">
+      <button class="btn" type="button" disabled>Save changes</button>
+      <button class="btn secondary" type="button" disabled>Send for review</button>
+      <input class="input" style="width:240px" disabled value="Locked by sync" aria-label="Disabled input example" />
+    </div>
+    <div class="small" style="margin-top:8px">Disabled state uses neutral surface + tertiary text; reason is shown next to the form, not only via color.</div>
+  </section>
+
+  <section class="case" id="case-error" aria-label="Validation error state">
+    <div class="case-label">case-error · inline validation with accessible error text</div>
+    <div class="grid2">
+      <div>
+        <label class="field-label" for="phone-error">Phone number</label>
+        <input class="input" id="phone-error" aria-invalid="true" aria-describedby="phone-error-text" value="98AB" />
+        <span class="error-text" id="phone-error-text" role="alert">Enter a 10-digit Nepal mobile number, e.g. 98XXXXXXXX.</span>
+      </div>
+      <div>
+        <div class="banner error" role="alert">
+          <span>Could not save the appointment. Check the highlighted field.</span>
+          <button class="btn secondary" type="button">Retry</button>
+        </div>
+        <div class="banner info" style="margin-top:10px" role="status">Changes are saved as a draft until you confirm.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="case" id="case-offline" aria-label="Offline state">
+    <div class="case-label">case-offline · persistent offline banner with saved-data context</div>
+    <div class="banner offline" role="status">
+      <span>You're offline. Showing saved information from 10:28 AM. New writes will wait until you reconnect.</span>
+      <button class="btn secondary" type="button">Retry connection</button>
+    </div>
+  </section>
+
+  <section class="case" id="case-high-density" aria-label="High-density table">
+    <div class="case-label">case-high-density · compact EMR table (34px rows, 32px controls) vs comfortable</div>
+    <div class="grid2">
+      <div>
+        <div class="table-toolbar">
+          <strong class="body">Compact · data-density="compact"</strong>
+          <button class="btn secondary" type="button" style="min-height:32px">Columns</button>
+        </div>
+        <div data-density="compact">
+          <table>
+            <thead><tr><th>Time</th><th>Patient / MRN</th><th>Visit</th><th>Status</th><th>Next</th></tr></thead>
+            <tbody>
+              <tr><td>10:30</td><td class="long-name" title="Maya Tamang">Maya Tamang · 00412</td><td>Follow-up</td><td><span class="badge warning">Waiting</span></td><td><a href="#" style="color:var(--cc-color-link)">Open chart</a></td></tr>
+              <tr><td>10:45</td><td class="long-name" title="Pemba Dorje Sherpa-Limbu">Pemba Dorje Sherpa-Limbu · 00913</td><td>New visit</td><td><span class="badge info">Arrived</span></td><td><a href="#" style="color:var(--cc-color-link)">Open chart</a></td></tr>
+              <tr><td>11:00</td><td class="long-name">Arjun Poudel · 00914</td><td>Lab review</td><td><span class="badge success">Done</span></td><td><a href="#" style="color:var(--cc-color-link)">Summary</a></td></tr>
+              <tr><td>11:15</td><td class="long-name">Sunita Gurung · 00915</td><td>Vaccination</td><td><span class="badge critical">Urgent</span></td><td><a href="#" style="color:var(--cc-color-link)">Triage</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="table-toolbar">
+          <strong class="body">Touch · data-density="touch" (PHR)</strong>
+          <button class="btn secondary" type="button">Filter</button>
+        </div>
+        <div data-density="touch">
+          <table>
+            <thead><tr><th>Appointment</th><th>Clinic</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>Tomorrow · 10:30</td><td>Central Clinic (Synthetic)</td><td><span class="badge success">Confirmed</span></td></tr>
+              <tr><td>Fri · 14:00</td><td>Patan Community Clinic</td><td><span class="badge neutral">Completed</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="case" id="case-chart-palette" aria-label="Chart palette">
+    <div class="case-label">case-chart-palette · distinct hues, labeled directly; never color alone</div>
+    <div class="grid2">
+      <div>
+        <h3>Light surface</h3>
+        <div class="chart-palette" data-theme="light">
+          <div class="chart-item"><div class="bar" style="background:var(--cc-chart-light-1)"></div>OPD 42%</div>
+          <div class="chart-item"><div class="bar" style="background:var(--cc-chart-light-2)"></div>Follow-up 21%</div>
+          <div class="chart-item"><div class="bar" style="background:var(--cc-chart-light-3)"></div>Lab 14%</div>
+          <div class="chart-item"><div class="bar" style="background:var(--cc-chart-light-4)"></div>Emergency 11%</div>
+          <div class="chart-item"><div class="bar" style="background:var(--cc-chart-light-5)"></div>Referral 8%</div>
+          <div class="chart-item"><div class="bar" style="background:var(--cc-chart-light-6)"></div>Pharmacy 4%</div>
+        </div>
+      </div>
+      <div>
+        <h3>Dark surface</h3>
+        <div class="chart-palette" data-theme="dark">
+          <div class="chart-item"><div class="bar" style="background:var(--cc-chart-dark-1)"></div>OPD 42%</div>
+          <div class="chart-item"><div class="bar" style="background:var(--cc-chart-dark-2)"></div>Follow-up 21%</div>
+          <div class="chart-item"><div class="bar" style="background:var(--cc-chart-dark-3)"></div>Lab 14%</div>
+          <div class="chart-item"><div class="bar" style="background:var(--cc-chart-dark-4)"></div>Emergency 11%</div>
+          <div class="chart-item"><div class="bar" style="background:var(--cc-chart-dark-5)"></div>Referral 8%</div>
+          <div class="chart-item"><div class="bar" style="background:var(--cc-chart-dark-6)"></div>Pharmacy 4%</div>
+        </div>
+        <div class="small" style="margin-top:8px">Synthetic distribution used only to show palette separation; not a live metric.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="case" id="case-loading" aria-label="Loading and empty states">
+    <div class="case-label">case-loading · loading, partial and empty states</div>
+    <div class="grid2">
+      <div>
+        <h3><span class="spinner" role="status" aria-label="Loading"></span> Loading results</h3>
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+        <div class="skeleton short"></div>
+        <div class="small">Loading…</div>
+      </div>
+      <div class="empty">
+        <strong>Nothing here yet.</strong>
+        <p class="small">When a hospital shares records with you after consent, they will appear here.</p>
+        <button class="btn secondary" type="button">Connect a hospital</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot meta">
+  Generated CSS variables: designs/tokens/clinical-curator.css · Typed native tokens: apps/clinical_app/src/theme/tokens.generated.ts · Labels: apps/clinical_app/src/i18n/labels.generated.ts · Legacy adapter: apps/clinical_app/src/theme/legacy-adapter.ts
+</footer>
+</body>
+</html>

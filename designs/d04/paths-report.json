@@ -1,0 +1,167 @@
+{
+  "schemaVersion": 1,
+  "kind": "first-use-automation",
+  "generatedAt": "2026-12-16T22:51:52.323Z",
+  "budgets": [
+    {
+      "id": "phr.emergency",
+      "goal": "I need emergency help",
+      "expectedFirstChoice": "Emergency",
+      "choices": 1,
+      "maxChoices": 1,
+      "actions": 1,
+      "steps": [
+        "Home",
+        "Emergency"
+      ],
+      "ok": true
+    },
+    {
+      "id": "phr.book",
+      "goal": "I want to see a doctor next week",
+      "expectedFirstChoice": "Book appointment",
+      "choices": 1,
+      "maxChoices": 1,
+      "actions": 3,
+      "steps": [
+        "Home",
+        "Book appointment",
+        "Select slot",
+        "Confirm"
+      ],
+      "ok": true
+    },
+    {
+      "id": "phr.message",
+      "goal": "Read a message from my clinic",
+      "expectedFirstChoice": "Messages",
+      "choices": 1,
+      "maxChoices": 1,
+      "actions": 1,
+      "steps": [
+        "Home",
+        "Messages"
+      ],
+      "ok": true
+    },
+    {
+      "id": "emr.next_waiting",
+      "goal": "See the next waiting patient",
+      "expectedFirstChoice": "Worklist row",
+      "choices": 1,
+      "maxChoices": 1,
+      "actions": 1,
+      "steps": [
+        "Today queue row",
+        "Patient chart"
+      ],
+      "ok": true
+    },
+    {
+      "id": "emr.check_in",
+      "goal": "Check in someone who just arrived",
+      "expectedFirstChoice": "Arrivals or check-in action",
+      "choices": 1,
+      "maxChoices": 1,
+      "actions": 1,
+      "steps": [
+        "Today",
+        "Check in"
+      ],
+      "ok": true
+    },
+    {
+      "id": "emr.corrected_result",
+      "goal": "Review a corrected result",
+      "expectedFirstChoice": "Results",
+      "choices": 2,
+      "maxChoices": 2,
+      "actions": 2,
+      "steps": [
+        "Results rail",
+        "Review corrected result"
+      ],
+      "ok": true
+    },
+    {
+      "id": "ops.failed_import",
+      "goal": "Find a failed import",
+      "expectedFirstChoice": "Work queue or Jobs",
+      "choices": 1,
+      "maxChoices": 2,
+      "actions": 1,
+      "steps": [
+        "Work queue verification row",
+        "Evidence detail"
+      ],
+      "ok": true
+    }
+  ],
+  "directLinks": [
+    {
+      "label": "phr-receipt",
+      "route": "/reference?surface=phr&screen=receipt&slot=slot-1&service=General%20medicine&locale=en",
+      "waitFor": "phr-receipt",
+      "expectedText": "11:15 AM",
+      "ok": true
+    },
+    {
+      "label": "emr-chart-results",
+      "route": "/reference?surface=emr&screen=chart&patient=maya&tab=results&locale=en",
+      "waitFor": "emr-results-tab",
+      "expectedText": "HbA1c",
+      "ok": true
+    },
+    {
+      "label": "emr-result-review",
+      "route": "/reference?surface=emr&screen=result&patient=maya&locale=en",
+      "waitFor": "emr-result-review",
+      "expectedText": "corrected report",
+      "ok": true
+    },
+    {
+      "label": "ops-evidence",
+      "route": "/reference?surface=ops&screen=evidence&request=v-1&locale=en",
+      "waitFor": "ops-evidence",
+      "expectedText": "Sunita Rai",
+      "ok": true
+    },
+    {
+      "label": "ops-decision",
+      "route": "/reference?surface=ops&screen=decision&request=v-1&intent=changes&locale=en",
+      "waitFor": "ops-decision",
+      "expectedText": "Reason for practitioner",
+      "ok": true
+    }
+  ],
+  "browserBack": [
+    {
+      "flow": "phr",
+      "steps": [
+        "Home",
+        "Book",
+        "Receipt"
+      ],
+      "backRestoresSelectedSlot": true,
+      "secondBackRestoresHome": true
+    },
+    {
+      "flow": "emr",
+      "backToTodayPreservesPatientContext": true,
+      "browserBackRestoresChartResultsTab": true
+    },
+    {
+      "flow": "ops",
+      "browserBackRestoresEvidenceThenList": true
+    }
+  ],
+  "locale": [
+    {
+      "route": "/reference?surface=phr&screen=home&locale=ne",
+      "nepaliLabelsVisible": true,
+      "toggleBackToEnglish": true
+    }
+  ],
+  "ok": true,
+  "failures": []
+}
